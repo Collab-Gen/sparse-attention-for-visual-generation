@@ -1,0 +1,28 @@
+{
+  "survey_sections": {
+    "A1": "Architectural and structural patterns",
+    "A2": "Calibrated templates",
+    "B1": "Source",
+    "B2": "Evidence construction",
+    "B3": "Support specification",
+    "C1": "Reuse",
+    "C2": "Correction",
+    "D1": "Static support",
+    "D2": "Dynamic support",
+    "D3": "General sparse execution",
+    "D4": "System feedback on algorithm design",
+    "D5": "Co-design across generation paradigms"
+  },
+  "support": ["static", "dynamic", "multiple", "unspecified"],
+  "training": ["training-free", "native", "trained", "both", "unspecified"],
+  "framework": {
+    "source": ["structural", "calibration", "current", "history", "conditioning"],
+    "evidence": ["scoring", "projection", "sampling", "pooling", "clustering", "hashing", "network"],
+    "granularity": ["token", "block", "region", "cluster", "bucket", "frame", "chunk", "segment"],
+    "selection": ["template", "search", "mandatory", "randomized", "membership", "threshold", "ranked", "hierarchical", "top-k", "top-p"],
+    "auxiliary": ["mask-reuse", "intermediate-reuse", "output-reuse", "residual", "rescale", "low-rank", "pooled", "linear", "taylor", "fallback"],
+    "organization": ["list", "interval", "bitmap", "implicit", "symbols", "permutation", "packing", "stride-remapping", "bank-mapping"],
+    "execution": ["kernel", "tiling", "query-grouping", "batching", "cost-dispatch", "persistent", "migration", "mixed-precision"],
+    "dataflow": ["cooperative-gather", "coalesced", "selective-communication", "prefetch", "asynchronous", "double-buffering", "warp-specialization"]
+  }
+}

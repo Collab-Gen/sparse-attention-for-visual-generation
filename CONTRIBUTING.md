@@ -1,40 +1,49 @@
 # Contributing
 
-Suggestions for new papers, corrections, and official implementation links are welcome. [Open an issue](https://github.com/Collab-Gen/sparse-attention-for-visual-generation/issues/new/choose) or submit a pull request against `main`.
+[Open an issue](https://github.com/Collab-Gen/sparse-attention-for-visual-generation/issues/new/choose) to suggest a paper, correction or official implementation. For a pull request, edit the source data and regenerate the affected pages.
 
-## Adding a paper
+## Add or update a paper
 
-1. Search [data/papers.json](data/papers.json) by title, arXiv ID, or DOI. If a published version supersedes a preprint, update the same record. Keep its existing ID so links and section memberships carry over.
-2. Add the title, bibliographic year, and `first_public` date. Use the arXiv v1 submission date or the earliest date you can verify from the paper's public record. Use `YYYY-MM` if you can verify only the month. The tables sort by this date and display the bibliographic year.
-3. Give the record an `arxiv:<id>` or `doi:<doi>` identifier. For a paper with neither, use a unique `venue:<slug>` and include its proceedings URL. An optional `url` overrides the default arXiv or DOI link. Add a `code` object with `label` and `url` when an official implementation is available.
-4. Add the relevant section tags. One record can appear in several tables. Explain the paper's connection to the [4+1+3 framework](README.md#the-413-framework) in your pull request.
-5. Regenerate the README and include both the catalog and the generated diff in your pull request.
+1. Search [papers.json](data/papers.json) by title, arXiv ID and DOI. Keep the ID when a preprint is published. Use `arxiv:<id>`, `doi:<doi>` or a unique `venue:<slug>`. A venue-only ID needs a proceedings `url`. Other IDs use the matching arXiv or DOI page unless you supply an override.
+2. Include the full `title`, a distinct display name in `method`, and one sentence in `summary` explaining the mechanism or the resource's purpose. Disambiguate shared acronyms with the task or model.
+3. Set `first_public` to the earliest verified date in YYYY-MM-DD or YYYY-MM form. Use the bibliographic `year` and `venue` for the version cited. If only the preprint is verified, use arXiv. A `publication_note` can record acceptance while the publication year is pending. Cite a primary source for changes in your PR.
+4. Choose one or more `sections` below. A benchmark or background work can use an empty list. The [catalog](docs/papers.md) includes every record. The [homepage](README.md) shows the six most recent by first public date. Use the optional `featured` object with `name` and `note` for curated [Start here](docs/guide.md#start-here) picks.
+5. For a verified release, include a `code` object with a short `label`, HTTPS `url` and `scope`. Use `implementation` for method code, `framework` for shared frameworks and models, `kernels` for operators and `benchmark` for evaluation tools. When several papers share a repository, use the same label for its URL. A repository with only a demo, project description, auxiliary assets or a release announcement belongs in `project` as an HTTPS URL. Check both the authorship and the files available before listing code. Give the supporting paper or author link in your PR.
+
+| Reading guide section | Tags |
+| --- | --- |
+| Static attention | `mechanism-structural`, `mechanism-calibrated` |
+| Dynamic evidence | `mechanism-pooling`, `mechanism-sampling`, `mechanism-clustering`, `mechanism-learned` |
+| Applications | `application-image`, `application-video`, `application-long-video`, `application-streaming`, `application-video-editing`, `application-world-models`, `application-3d-4d`, `application-audio-visual` |
+| Related work | `related-training-free`, `related-trainable`, `related-systems` |
+
+## Survey profiles
+
+The [section index](docs/guide.md#survey-reading-index) follows direct citations in the text of §V of the revised manuscript, through September 2026. The broader catalog includes additional papers. Keep later work and figure-only examples outside the section index unless the manuscript changes. When updating the manuscript snapshot, reconcile the paper and citation counts in the coverage test against the new text.
+
+Check each named method against its citation key. A paper can belong to a topic in the broader guide even when that subsection of §V does not cite it. Use `sections` for these reading topics and `survey_sections` for the direct citations. A profile can also describe mechanisms from the original paper, such as LiteVAR's output reuse, without adding a survey citation.
+
+For each paper covered in the text, provide all four fields below. See [taxonomy.json](data/taxonomy.json) for the allowed terms and [method profiles](docs/framework.md) for comparisons.
+
+- `survey_sections` lists every relevant subsection, e.g. `["A2", "D1"]` for a calibrated method discussed under static execution.
+- `support` describes dependence on runtime content. Use `multiple` for a system that accepts several regimes.
+- `training` describes the configuration discussed. Use `native` for training with the attention mechanism, `trained` for learned or tuned components, `training-free` for direct use and `both` for training-free and tuned options. Use `unspecified` when the paper does not establish a regime.
+- `framework` contains eight arrays. Record the source, evidence, decision granularity, selection rule, auxiliary mechanisms, data organization, execution and dataflow. Leave an array empty if that dimension is inapplicable or undocumented. Give section or table references when revising a classification.
+
+## Reported results
+
+[HunyuanVideo results](data/hunyuanvideo.csv) follow Table VII. Each `source_id` identifies the study that measured the configuration. Preserve the study's dense baseline. Sparsity is a percentage, the two ratios are dense divided by sparse, and the VBench delta is sparse minus dense in percentage points.
+
+## Regenerate and check
+
+Run from the repository root with Python 3.8 or later. No dependencies are required.
 
 ```bash
 python3 scripts/render_readme.py
 python3 scripts/render_readme.py --check
-python3 -B -m unittest discover -s tests
+python3 -B -m unittest discover -s tests -v
 ```
 
-The generator uses Python 3.8 or newer and its standard library. Edit the catalog for changes to a generated paper table. For a paper mentioned in README prose or in an example, use `[Display label][paper:arxiv:2605.22718]` with the record's ID. The generator updates the link definition.
+Edit prose in [README.md](README.md) and [docs/guide.md](docs/guide.md) outside the generated markers. Cite catalog records as `[WorldKV][paper:arxiv:2605.22718]`. The generator maintains link definitions in each file independently. It also writes the complete paper, method and implementation indexes under `docs/`. Include generated changes with the data in your PR.
 
-### Section tags
-
-| README area | Tags |
-| --- | --- |
-| Static sparse attention | `mechanism-structural`, `mechanism-calibrated` |
-| Dynamic evidence construction | `mechanism-pooling`, `mechanism-sampling`, `mechanism-clustering`, `mechanism-learned` |
-| Applications | `application-image`, `application-video`, `application-long-video`, `application-streaming`, `application-video-editing`, `application-world-models`, `application-3d-4d`, `application-audio-visual` |
-| Additional references | `related-training-free`, `related-trainable`, `related-systems` |
-
-The optional `featured` object controls the **Start here** table. It contains the method's short `name` and a brief `note` on what to look for. A paper cited only in prose or in an example can use an empty `sections` array.
-
-## Keeping the survey and the collection distinct
-
-The [survey index](README.md#survey-reading-index) tracks citations in the body of §V of the revised manuscript. Update its subsection rows only when the manuscript changes. Keep figure and table examples with their respective comparisons. Add later papers to the relevant catalog sections.
-
-The [HunyuanVideo table](README.md#hunyuanvideo-results) is generated from [data/hunyuanvideo.csv](data/hunyuanvideo.csv) in manuscript Table VII order. Each `source_id` identifies the paper that **measured** that configuration, which can differ from the paper that introduced the method. Sparsity is a percentage. FLOPs reduction and speedup are dense-to-sparse ratios. The VBench delta is sparse minus dense in percentage points. Preserve each source's dense baseline. Regenerate the README and run the checks above after edits.
-
-## Correcting an entry
-
-Point to the affected record and include a primary source, such as the paper, proceedings page, or authors’ repository. For a classification change, identify the relevant figure, section, or experiment in the paper.
+The [catalog workflow](.github/workflows/catalog.yml) checks generated files, metadata, internal links and tests on pushes and pull requests. Checks run offline after Python setup. External URLs are validated for format. Verify destination content manually.

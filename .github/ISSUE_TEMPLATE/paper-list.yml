@@ -14,19 +14,20 @@ body:
   - type: input
     id: paper
     attributes:
-      label: Paper link or affected README section
-      placeholder: https://arxiv.org/abs/...
+      label: Paper link or affected page and section
+      placeholder: https://arxiv.org/abs/... or docs/guide.md#support-specification
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
       label: Proposed change
-      description: For a new paper, include its title, year, suggested section, and the sparse attention mechanism it illustrates.
+      description: For a new paper, include its title, short name, venue or preprint year, suggested section and a one-sentence description.
     validations:
       required: true
   - type: input
     id: implementation
     attributes:
       label: Official code or project page
+      description: Identify the method, framework, kernel, benchmark or project page. Include a link from the authors confirming the release.
       placeholder: https://github.com/...

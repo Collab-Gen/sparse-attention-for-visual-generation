@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update the paper tables and reported results in README.md."""
+"""Validate the catalog and regenerate the reading guide and paper indexes."""
 
 import argparse
 import csv
@@ -16,7 +16,13 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "data" / "papers.json"
 RESULTS = ROOT / "data" / "hunyuanvideo.csv"
-SPECIAL_BLOCKS = {"featured", "references", "hunyuanvideo"}
+TAXONOMY = ROOT / "data" / "taxonomy.json"
+DOCS = ROOT / "docs"
+GUIDE = DOCS / "guide.md"
+HOME_BLOCKS = {"stats", "recent", "hunyuanvideo", "references"}
+GUIDE_BLOCKS = {"featured", "index", "hunyuanvideo", "references"}
+DIMENSIONS = ("source", "evidence", "granularity", "selection",
+              "auxiliary", "organization", "execution", "dataflow")
 README = ROOT / "README.md"
 BLOCK = re.compile(
     r"^<!-- BEGIN PAPERS: (?P<name>[a-z0-9-]+) -->\n"
@@ -30,6 +36,12 @@ DOI = re.compile(r"doi:(10\.\d{4,9}/[a-z0-9._;()/:+-]+)", re.IGNORECASE)
 VENUE_ID = re.compile(r"venue:[a-z0-9]+(?:-[a-z0-9]+)+")
 PUBLIC_DATE = re.compile(r"\d{4}-\d{2}(?:-\d{2})?")
 SECTION = re.compile(r"(?:mechanism|application|related)-[a-z0-9-]+")
+CODE_SCOPES = {
+    "implementation": "Method implementations",
+    "kernels": "Kernel releases",
+    "framework": "Shared frameworks and models",
+    "benchmark": "Evaluation benchmarks",
+}
 
 
 def paper_url(paper):
@@ -47,7 +59,7 @@ def require_url(url, field):
     if not isinstance(url, str) or any(char.isspace() or char in "<>" for char in url):
         raise ValueError(f"{field}: expected an HTTPS URL")
     parsed = urlsplit(url)
-    if parsed.scheme != "https" or not parsed.hostname:
+    if parsed.scheme != "https" or not parsed.hostname or parsed.username is not None:
         raise ValueError(f"{field}: expected an HTTPS URL")
 
 
@@ -56,12 +68,37 @@ def require_text(value, field):
         raise ValueError(f"{field}: expected nonempty text on one line")
 
 
-def load_catalog(sections):
+def validate_profile(paper, taxonomy):
+    identifier = paper["id"]
+    fields = ("survey_sections", "support", "training", "framework")
+    if not any(field in paper for field in fields):
+        return
+    if not all(field in paper for field in fields):
+        raise ValueError(f"{identifier}: incomplete survey profile")
+    for field in ("support", "training"):
+        if paper[field] not in taxonomy[field]:
+            raise ValueError(f"{identifier}: invalid {field}")
+    framework = paper["framework"]
+    if not isinstance(framework, dict) or set(framework) != set(DIMENSIONS):
+        raise ValueError(f"{identifier}: expected all eight framework dimensions")
+    items = [("survey_sections", paper["survey_sections"], taxonomy["survey_sections"])]
+    items.extend((k, framework[k], taxonomy["framework"][k]) for k in DIMENSIONS)
+    for field, values, allowed in items:
+        if not isinstance(values, list) or (field == "survey_sections" and not values):
+            raise ValueError(f"{identifier}: invalid list for {field}")
+        if not all(isinstance(v, str) and v in allowed for v in values):
+            raise ValueError(f"{identifier}: unknown tag in {field}")
+        if len(set(values)) != len(values):
+            raise ValueError(f"{identifier}: duplicate tag in {field}")
+
+
+def load_catalog(sections, taxonomy):
     entries = json.loads(CATALOG.read_text(encoding="utf-8"))
     if not isinstance(entries, list):
         raise ValueError("papers.json must contain an array of paper records")
 
     papers = {}
+    methods = set()
     urls = set()
     titles = {}
     for paper in entries:
@@ -103,7 +140,20 @@ def load_catalog(sections):
         if unknown := set(tags) - sections:
             raise ValueError(f"{identifier}: unknown sections: {', '.join(sorted(unknown))}")
 
+        for field in ("method", "summary", "venue"):
+            require_text(paper[field], f"{identifier} {field}")
+        method = paper["method"].casefold()
+        if method in methods:
+            raise ValueError(f"{identifier}: duplicate method label {paper['method']}")
+        methods.add(method)
+        validate_profile(paper, taxonomy)
+        if "publication_note" in paper:
+            require_text(paper["publication_note"], f"{identifier} publication note")
+        if "project" in paper:
+            require_url(paper["project"], f"{identifier} project")
         if "code" in paper:
+            if paper["code"]["scope"] not in CODE_SCOPES:
+                raise ValueError(f"{identifier}: invalid code scope")
             require_url(paper["code"]["url"], f"{identifier} code")
             require_text(paper["code"]["label"], f"{identifier} code label")
         if "featured" in paper:
@@ -132,7 +182,7 @@ def render_results(papers):
         for row in csv.DictReader(stream, strict=True):
             if None in row or None in row.values():
                 raise ValueError("Inconsistent column count in hunyuanvideo.csv")
-            method, setting, source = row["method"], row["setting"], row["source_id"]
+            method, setting, source = row["method"], row["setting"], row["source_id"].casefold()
             require_text(method, "method")
             require_text(setting, "setting")
             key = (method, setting, source)
@@ -151,7 +201,7 @@ def render_results(papers):
             ):
                 raise ValueError(f"{method}: invalid result for {setting}")
             paper = papers[source]
-            label = paper.get("featured", {}).get("name", source)
+            label = paper.get("method", source)
             lines.append(
                 f"| {cell(method)} | {cell(setting)} | {sparsity:.2f}% | {flops:.2f}× | "
                 f"{speedup:.2f}× | {delta:+.1f} | {link(label, paper_url(paper))} |"
@@ -161,76 +211,197 @@ def render_results(papers):
     return lines
 
 
-def render_readme(source):
+def venue(paper):
+    return cell(f"{paper['venue']} {paper['year']}")
+
+
+def resource(paper):
+    if "code" in paper:
+        code = paper["code"]
+        return link(code["label"], code["url"])
+    if "project" in paper:
+        return link("Project only", paper["project"])
+    return "—"
+
+
+def paper_table(records, full_title=False, featured=False):
+    lines = ["| Paper | Venue | Key idea | Code or project |", "| --- | --- | --- | --- |"]
+    for p in records:
+        label = p["title"] if full_title else p["method"]
+        idea = p["summary"]
+        if featured:
+            label, idea = p["featured"]["name"], p["featured"]["note"]
+        lines.append(
+            f"| {link(label, paper_url(p))} | {venue(p)} | {cell(idea)} | {resource(p)} |"
+        )
+    return lines
+
+
+def render_index(core, taxonomy):
+    lines = [
+        "<details>",
+        f"<summary>{len(core)} papers discussed in the text of §V, grouped by subsection</summary>",
+        "", "| Section | Topic | Papers |", "| --- | --- | --- |",
+    ]
+    for key, title in taxonomy["survey_sections"].items():
+        papers = [link(p["method"], paper_url(p)) for p in core if key in p["survey_sections"]]
+        if not papers:
+            raise ValueError(f"No papers assigned to §V-{key}")
+        lines.append(f"| V-{key} | {cell(title)} | {', '.join(papers)} |")
+    return lines + ["", "</details>"]
+
+
+def blocks(source, required):
     matches = list(BLOCK.finditer(source))
     names = {match["name"] for match in matches}
     if (
         len(names) != len(matches)
         or source.count("<!-- BEGIN PAPERS: ") != len(matches)
         or source.count("<!-- END PAPERS: ") != len(matches)
-        or not SPECIAL_BLOCKS <= names
+        or not required <= names
     ):
-        raise ValueError("README paper blocks must have unique, matching markers")
-    sections = names - SPECIAL_BLOCKS
-    if invalid := sorted(name for name in sections if not SECTION.fullmatch(name)):
-        raise ValueError(f"Invalid README paper blocks: {', '.join(invalid)}")
+        raise ValueError("Missing, duplicate or mismatched paper block markers")
+    return names - required
 
-    papers = load_catalog(sections)
-    referenced = {key.casefold() for key in PAPER_REFERENCE.findall(BLOCK.sub("", source))}
-    if unknown := referenced - papers.keys():
-        raise ValueError(f"README cites unknown papers: {', '.join(sorted(unknown))}")
-    unlisted = {
-        key for key, paper in papers.items()
-        if not paper["sections"] and "featured" not in paper and key not in referenced
-    }
-    if unlisted:
-        raise ValueError(f"Papers need a section or a README citation: {', '.join(sorted(unlisted))}")
-    newest_first = sorted(
-        papers.values(), key=lambda paper: (paper["first_public"], paper["id"].casefold()),
-        reverse=True,
-    )
 
-    def replace_block(match):
+def render_page(source, papers, tables):
+    references = {key.casefold() for key in PAPER_REFERENCE.findall(BLOCK.sub("", source))}
+    if unknown := references - papers.keys():
+        raise ValueError(f"Unknown paper references: {', '.join(sorted(unknown))}")
+
+    def replace(match):
         name = match["name"]
+        lines = tables.get(name)
         if name == "references":
-            lines = [f"[paper:{key}]: <{paper_url(papers[key])}>" for key in sorted(referenced)]
-        elif name == "hunyuanvideo":
-            lines = render_results(papers)
-        elif name == "featured":
-            lines = ["| Method | What to look for | Paper | Official code |", "| --- | --- | --- | --- |"]
-            for paper in newest_first:
-                if featured := paper.get("featured"):
-                    code = paper.get("code")
-                    implementation = link(code["label"], code["url"]) if code else "—"
-                    lines.append(
-                        f"| {cell(featured['name'])} | {cell(featured['note'])} | "
-                        f"{link('Paper', paper_url(paper))} | {implementation} |"
-                    )
-        else:
-            lines = ["| Year | Paper |", "| ---: | --- |"]
-            lines.extend(
-                f"| {paper['year']} | {link(paper['title'], paper_url(paper))} |"
-                for paper in newest_first if name in paper["sections"]
-            )
+            lines = [f"[paper:{k}]: <{paper_url(papers[k])}>" for k in sorted(references)]
         return f"<!-- BEGIN PAPERS: {name} -->\n\n" + "\n".join(lines) + f"\n\n<!-- END PAPERS: {name} -->"
 
-    return BLOCK.sub(replace_block, source)
+    return BLOCK.sub(replace, source)
+
+
+def document(title, lines):
+    return "\n".join([
+        f"# {title}", "",
+        "[Home](../README.md) · [Guide](guide.md) · [Papers](papers.md) · "
+        "[Profiles](framework.md) · [Code](implementations.md)", "",
+        "<!-- Generated by scripts/render_readme.py. Edit data/papers.json. -->", "",
+        *lines, "",
+    ])
+
+
+def catalog_page(ordered):
+    years = sorted({p["first_public"][:4] for p in ordered}, reverse=True)
+    lines = [
+        f"Browse {len(ordered)} papers by **first public year**. The venue column gives the "
+        "bibliographic year, which can differ. An arXiv entry identifies the version indexed "
+        "here. A dash means we have no verified link on file.",
+        "", " · ".join(f"[{year}](#{year})" for year in years),
+    ]
+    for year in years:
+        lines.extend(["", f"## {year}", "", "| Method | Paper | Venue | Key idea | Code or project |",
+                      "| --- | --- | --- | --- | --- |"])
+        for p in ordered:
+            if p["first_public"].startswith(year):
+                note = f"<br>{cell(p['publication_note'])}" if "publication_note" in p else ""
+                lines.append(
+                    f"| {cell(p['method'])} | {link(p['title'], paper_url(p))} | {venue(p)}{note} "
+                    f"| {cell(p['summary'])} | {resource(p)} |"
+                )
+    return document("Paper catalog", lines)
+
+
+def implementations_page(records):
+    lines = [
+        "These links point to author or project repositories. Some methods share a codebase. "
+        "Availability does not imply that we reproduced the reported results.",
+    ]
+    for scope, title in CODE_SCOPES.items():
+        group = [p for p in records if p["code"]["scope"] == scope]
+        if group:
+            lines.extend(["", f"## {title} ({len(group)})", "", *paper_table(group)])
+    return document("Official code", lines)
+
+
+def framework_page(core):
+    lines = [
+        f"These {len(core)} profiles cover the text of [§V](guide.md#survey-reading-index). "
+        "The tags describe the configuration discussed in the guide. A dash means the source "
+        "does not establish a separate mechanism here. See the [tag definitions](../CONTRIBUTING.md#survey-profiles) and [controlled vocabulary](../data/taxonomy.json).",
+        "", "Support depends on runtime content for dynamic methods. Training is independent. "
+        "The **native** label covers models trained with the pattern. **Trained** covers learned or tuned components, "
+        "and **both** denotes training-free and tuned options.",
+        "", "[Support construction](#support-construction) · [Auxiliary mechanisms and systems](#auxiliary-mechanisms-and-systems)",
+        "", "## Support construction", "",
+        "| Method | §V | Support / training | Source | Evidence | Unit | Selection |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
+
+    def tags(paper, dimensions):
+        return " | ".join(", ".join(paper["framework"][d]) or "—" for d in dimensions)
+
+    for p in core:
+        lines.append(
+            f"| {link(p['method'], paper_url(p))} | {', '.join(p['survey_sections'])} "
+            f"| {p['support']} / {p['training']} | {tags(p, DIMENSIONS[:4])} |"
+        )
+    lines.extend(["", "## Auxiliary mechanisms and systems", "",
+                  "| Method | Reuse or correction | Data organization | Execution | Dataflow | Code or project |",
+                  "| --- | --- | --- | --- | --- | --- |"])
+    for p in core:
+        lines.append(f"| {link(p['method'], paper_url(p))} | {tags(p, DIMENSIONS[4:])} | {resource(p)} |")
+    return document("4+1+3 method profiles", lines)
+
+
+def render_documents(home, guide):
+    if blocks(home, HOME_BLOCKS):
+        raise ValueError("Unknown homepage blocks")
+    sections = blocks(guide, GUIDE_BLOCKS)
+    if not sections or not all(SECTION.fullmatch(k) for k in sections):
+        raise ValueError("Invalid reading guide sections")
+    taxonomy = json.loads(TAXONOMY.read_text(encoding="utf-8"))
+    if set(taxonomy["framework"]) != set(DIMENSIONS):
+        raise ValueError("Taxonomy must define all eight framework dimensions")
+    papers = load_catalog(sections, taxonomy)
+    ordered = sorted(papers.values(), key=lambda p: (p["first_public"], p["id"]), reverse=True)
+    core = sorted((p for p in ordered if "framework" in p), key=lambda p: p["method"].casefold())
+    code = [p for p in ordered if "code" in p]
+    tables = {
+        "stats": [f"**{len(ordered)} papers** · **{len(core)} core profiles** · "
+                  f"**{len(code)} papers with official code**"],
+        "recent": paper_table(ordered[:6]),
+        "featured": paper_table([p for p in ordered if "featured" in p], featured=True),
+        "index": render_index(core, taxonomy),
+        "hunyuanvideo": render_results(papers),
+    }
+    for section in sections:
+        group = [p for p in ordered if section in p["sections"]]
+        tables[section] = paper_table(group, full_title=True)
+
+    return {
+        README: render_page(home, papers, tables),
+        GUIDE: render_page(guide, papers, tables),
+        DOCS / "papers.md": catalog_page(ordered),
+        DOCS / "framework.md": framework_page(core),
+        DOCS / "implementations.md": implementations_page(code),
+    }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="fail if README.md needs regeneration")
+    parser.add_argument("--check", action="store_true", help="fail on missing or stale output without writing")
     args = parser.parse_args()
     try:
-        source = README.read_text(encoding="utf-8")
-        expected = render_readme(source)
-        if expected != source:
-            if args.check:
-                print("README.md is out of date. Run python3 scripts/render_readme.py.", file=sys.stderr)
-                return 1
-            README.write_text(expected, encoding="utf-8")
+        documents = render_documents(README.read_text(encoding="utf-8"), GUIDE.read_text(encoding="utf-8"))
+        stale = [p for p, content in documents.items()
+                 if not p.exists() or p.read_text(encoding="utf-8") != content]
+        if args.check and stale:
+            print("Out of date: " + ", ".join(str(p.relative_to(ROOT)) for p in stale)
+                  + ". Run python3 scripts/render_readme.py.", file=sys.stderr)
+            return 1
+        for path in stale:
+            path.write_text(documents[path], encoding="utf-8")
     except (OSError, ValueError, KeyError, TypeError, csv.Error) as error:
-        print(f"Cannot render README: {error}", file=sys.stderr)
+        print(f"Cannot render catalog: {error}", file=sys.stderr)
         return 1
     return 0
 
