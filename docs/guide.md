@@ -1,26 +1,19 @@
 # Survey guide
 
-[Home](../README.md) · [All papers](papers.md) · [Method profiles](framework.md) · [Official code](implementations.md)
+<!-- BEGIN PAPERS: nav -->
 
-The revised survey covers work through September 2026. The lists by mechanism and application also include later papers. The section index tracks the text of §V only.
+<p align="center"><a href="../README.md">Home</a>&nbsp;·&nbsp;<strong>Guide</strong>&nbsp;·&nbsp;<a href="papers.md">Papers</a> &emsp; <a href="framework.md">Profiles</a>&nbsp;·&nbsp;<a href="implementations.md">Code</a>&nbsp;·&nbsp;<a href="../CONTRIBUTING.md">Contribute</a></p>
+
+<!-- END PAPERS: nav -->
+
+The revised survey covers work through September 2026. The section index follows §V. The mechanism and application lists also include later papers.
 
 ## Contents
 
-- [Development timeline](#development-timeline)
-- [Start here](#start-here)
-- [Survey reading index](#survey-reading-index)
-- [The 4+1+3 framework](#the-413-framework)
-- [Support patterns](#support-patterns)
-- [Static sparse attention](#static-sparse-attention)
-- [Dynamic sparse attention](#dynamic-sparse-attention)
-- [Auxiliary mechanisms](#auxiliary-mechanisms)
-- [Algorithm–system co-design](#algorithmsystem-co-design)
-- [Evaluation benchmarks and metrics](#evaluation-benchmarks-and-metrics)
-- [HunyuanVideo results](#hunyuanvideo-results)
-- [Open research questions](#open-research-questions)
-- [Applications](#applications)
-- [Additional references](#additional-references)
-- [Cite the survey](../README.md#cite-the-survey)
+- **Overview** · [Timeline](#development-timeline) · [Start here](#start-here) · [§V index](#survey-reading-index) · [Framework](#the-413-framework) · [Patterns](#support-patterns)
+- **Methods** · [Static](#static-sparse-attention) · [Dynamic](#dynamic-sparse-attention) · [Reuse and correction](#auxiliary-mechanisms) · [System design](#algorithmsystem-co-design)
+- **Evaluation** · [Benchmarks and metrics](#evaluation-benchmarks-and-metrics) · [HunyuanVideo results](#hunyuanvideo-results) · [Open questions](#open-research-questions)
+- **Explore** · [Applications](#applications) · [Related work](#additional-references) · [Cite the survey](../README.md#cite-the-survey)
 
 ## Development timeline
 
@@ -34,21 +27,23 @@ These papers illustrate the main design choices in the [framework](#the-413-fram
 
 <!-- BEGIN PAPERS: featured -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [WorldKV](https://arxiv.org/abs/2605.22718) | arXiv 2026 | Retrieval of historical KV chunks using camera and action correspondence | [WorldKV](https://github.com/cvlab-kaist/WorldKV) |
-| [Light Forcing](https://arxiv.org/abs/2602.04789) | ICML 2026 | Frame retrieval followed by block selection in autoregressive video diffusion | [Light Forcing](https://github.com/chengtao-lv/LightForcing) |
-| [PISA](https://arxiv.org/abs/2602.01077) | NeurIPS 2026 | Taylor approximation of contributions from unselected blocks | [PISA](https://github.com/xie-lab-ml/piecewise-sparse-attention) |
-| [db-SP](https://arxiv.org/abs/2511.23113) | arXiv 2025 | Workload balancing across attention heads and blocks in sequence parallelism | [db-SP](https://github.com/thu-nics/db-SP) |
-| [LiteAttention](https://arxiv.org/abs/2511.11062) | arXiv 2025 | Reuse of tile-skip decisions across denoising steps | [LiteAttention](https://github.com/moonmath-ai/LiteAttention) |
-| [Sparse VideoGen2](https://arxiv.org/abs/2505.18875) | NeurIPS 2025 | Semantic clustering and token permutation for variable-length sparse blocks | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
-| [Direct3D-S2](https://arxiv.org/abs/2505.17412) | NeurIPS 2025 | Spatial block selection in sparse 3D volumes | [Direct3D-S2](https://github.com/DreamTechAI/Direct3D-S2) |
-| [VSA](https://arxiv.org/abs/2505.13389) | NeurIPS 2025 | End-to-end training with coarse selection and fine-grained attention inside selected tiles | [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
-| [DraftAttention](https://arxiv.org/abs/2505.14708) | arXiv 2025 | Pooled queries and keys estimate which regions to retain | [DraftAttention](https://github.com/shawnricecake/draft-attention) |
-| [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922) | arXiv 2025 | Kernel support for multidimensional sparse neighborhoods | [NATTEN](https://github.com/SHI-Labs/NATTEN) |
-| [Sliding Tile Attention](https://arxiv.org/abs/2502.04507) | ICML 2025 | Prescribed spatiotemporal windows aligned to hardware tiles | [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
+| Paper | Key idea | Code or project |
+| --- | --- | --- |
+| [WorldKV](https://arxiv.org/abs/2605.22718)<br>arXiv 2026 | Retrieval of historical KV chunks using camera and action correspondence | [WorldKV](https://github.com/cvlab-kaist/WorldKV) |
+| [Light Forcing](https://arxiv.org/abs/2602.04789)<br>ICML 2026 | Frame retrieval followed by block selection in autoregressive video diffusion | [Light Forcing](https://github.com/chengtao-lv/LightForcing) |
+| [PISA](https://arxiv.org/abs/2602.01077)<br>NeurIPS 2026 | Taylor approximation of contributions from unselected blocks | [PISA](https://github.com/xie-lab-ml/piecewise-sparse-attention) |
+| [db-SP](https://arxiv.org/abs/2511.23113)<br>arXiv 2025 | Workload balancing across attention heads and blocks in sequence parallelism | [db-SP](https://github.com/thu-nics/db-SP) |
+| [LiteAttention](https://arxiv.org/abs/2511.11062)<br>arXiv 2025 | Reuse of tile-skip decisions across denoising steps | [LiteAttention](https://github.com/moonmath-ai/LiteAttention) |
+| [Sparse VideoGen2](https://arxiv.org/abs/2505.18875)<br>NeurIPS 2025 | Semantic clustering and token permutation for variable-length sparse blocks | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
+| [Direct3D-S2](https://arxiv.org/abs/2505.17412)<br>NeurIPS 2025 | Spatial block selection in sparse 3D volumes | [Direct3D-S2](https://github.com/DreamTechAI/Direct3D-S2) |
+| [VSA](https://arxiv.org/abs/2505.13389)<br>NeurIPS 2025 | End-to-end training with coarse selection and fine-grained attention inside selected tiles | [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
+| [DraftAttention](https://arxiv.org/abs/2505.14708)<br>arXiv 2025 | Pooled queries and keys estimate which regions to retain | [DraftAttention](https://github.com/shawnricecake/draft-attention) |
+| [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922)<br>arXiv 2025 | Kernel support for multidimensional sparse neighborhoods | [NATTEN](https://github.com/SHI-Labs/NATTEN) |
+| [Sliding Tile Attention](https://arxiv.org/abs/2502.04507)<br>ICML 2025 | Prescribed spatiotemporal windows aligned to hardware tiles | [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
 
 <!-- END PAPERS: featured -->
+
+[↑ Back to top](#survey-guide)
 
 ## Survey reading index
 
@@ -56,23 +51,73 @@ Find a method by its role in §V, [compare the eight dimensions](framework.md), 
 
 <!-- BEGIN PAPERS: index -->
 
-<details>
-<summary>106 papers discussed in the text of §V, grouped by subsection</summary>
+**106 papers** grouped by their citations in §V.
 
-| Section | Topic | Papers |
-| --- | --- | --- |
-| V-A1 | Architectural and structural patterns | [Avatar V](https://arxiv.org/abs/2606.13872), [CogView](https://arxiv.org/abs/2105.13290), [DALL·E](https://arxiv.org/abs/2102.12092), [Hallo-Live](https://arxiv.org/abs/2604.23632), [Helix4D](https://arxiv.org/abs/2605.26109), [Image Transformer](https://arxiv.org/abs/1802.05751), [JoyAI-Echo-1.5](https://arxiv.org/abs/2608.23383), [LVSA](https://arxiv.org/abs/2605.31057), [MM-Diffusion](https://arxiv.org/abs/2212.09478), [MSC](https://arxiv.org/abs/2412.09828), [NUWA-Infinity](https://arxiv.org/abs/2207.09814), [NÜWA](https://arxiv.org/abs/2111.12417), [Open-Sora](https://arxiv.org/abs/2412.20404), [Open-Sora Plan](https://arxiv.org/abs/2412.00131), [Radial Attention](https://arxiv.org/abs/2506.19852), [Sculpt4D](https://arxiv.org/abs/2604.21592), [Sparse Transformer](https://arxiv.org/abs/1904.10509), [TalkingMachines](https://arxiv.org/abs/2506.03099), [VideoGPT](https://arxiv.org/abs/2104.10157), [W.A.L.T.](https://arxiv.org/abs/2312.06662), [Your Local GAN](https://arxiv.org/abs/1911.12287) |
-| V-A2 | Calibrated templates | [CalibAtt](https://arxiv.org/abs/2603.05503), [Compact Attention](https://arxiv.org/abs/2508.12969), [DiTFastAttn](https://arxiv.org/abs/2406.08552), [DiTFastAttnV2](https://arxiv.org/abs/2503.22796), [Efficient-vDiT](https://arxiv.org/abs/2502.06155), [LiteVAR](https://arxiv.org/abs/2411.17178), [PAROAttention](https://arxiv.org/abs/2506.16054), [ScalingAttention](https://arxiv.org/abs/2606.23019), [Sparse-vDiT](https://arxiv.org/abs/2506.03065), [STA](https://arxiv.org/abs/2502.04507) |
-| V-B1 | Source | [ADSA](https://arxiv.org/abs/2506.18226), [DraftAttention](https://arxiv.org/abs/2505.14708), [DSV](https://arxiv.org/abs/2502.07590), [DynSparse](https://arxiv.org/abs/2606.16317), [Focused Forcing](https://arxiv.org/abs/2605.18346), [Input-Aware Sparse Attention](https://arxiv.org/abs/2510.02617), [SpargeAttention](https://arxiv.org/abs/2502.18137), [SVG2](https://arxiv.org/abs/2505.18875), [WorldKV](https://arxiv.org/abs/2605.22718) |
-| V-B2 | Evidence construction | [AdaCluster](https://arxiv.org/abs/2604.18348), [BLADE](https://arxiv.org/abs/2508.10774), [ClusterAttention](https://arxiv.org/abs/2608.26965), [Direct3D-S2](https://arxiv.org/abs/2505.17412), [DraftAttention](https://arxiv.org/abs/2505.14708), [DSA](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf), [DSV](https://arxiv.org/abs/2502.07590), [DynSparse](https://arxiv.org/abs/2606.16317), [ElasticDiT](https://arxiv.org/abs/2605.15684), [FAST-AR](https://arxiv.org/abs/2602.01801), [FG-Attn](https://arxiv.org/abs/2509.16518), [LongCat-Video](https://arxiv.org/abs/2510.22200), [MoGA](https://arxiv.org/abs/2510.18692), [MotionCraft](https://arxiv.org/abs/2608.08553), [PSA](https://arxiv.org/abs/2512.04025), [RainFusion](https://arxiv.org/abs/2505.21036), [Reformer](https://arxiv.org/abs/2001.04451), [Routing Transformer](https://arxiv.org/abs/2003.05997), [SCOPE](https://arxiv.org/abs/2608.12780), [SLA2](https://arxiv.org/abs/2602.12675), [SpargeAttention](https://arxiv.org/abs/2502.18137), [Sparse Sinkhorn](https://arxiv.org/abs/2002.11296), [SparsePR](https://arxiv.org/abs/2608.18484), [SVG](https://arxiv.org/abs/2502.01776), [SVG2](https://arxiv.org/abs/2505.18875), [SVOO](https://arxiv.org/abs/2603.18636), [Token Radius Attention](https://arxiv.org/abs/2608.02504), [VecAttention](https://arxiv.org/abs/2603.29494), [Veda](https://arxiv.org/abs/2605.30325), [VSA](https://arxiv.org/abs/2505.13389), [XAttention](https://arxiv.org/abs/2503.16428) |
-| V-B3 | Support specification | [ADSA](https://arxiv.org/abs/2506.18226), [BSA](https://arxiv.org/abs/2509.01085), [DraftAttention](https://arxiv.org/abs/2505.14708), [DSV](https://arxiv.org/abs/2502.07590), [DynSparse](https://arxiv.org/abs/2606.16317), [FAST-AR](https://arxiv.org/abs/2602.01801), [FG-Attn](https://arxiv.org/abs/2509.16518), [HeadCast](https://arxiv.org/abs/2607.20125), [High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288), [Jenga](https://arxiv.org/abs/2505.16864), [Light Forcing](https://arxiv.org/abs/2602.04789), [Light Interaction](https://arxiv.org/abs/2605.31158), [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615), [MoGA](https://arxiv.org/abs/2510.18692), [PASA](https://arxiv.org/abs/2604.12219), [RainFusion](https://arxiv.org/abs/2505.21036), [RainFusion2.0](https://arxiv.org/abs/2512.24086), [Reformer](https://arxiv.org/abs/2001.04451), [ReWorld](https://arxiv.org/abs/2608.23565), [Routing Transformer](https://arxiv.org/abs/2003.05997), [SCOPE](https://arxiv.org/abs/2608.12780), [Sol-Attn](https://arxiv.org/abs/2607.24027), [SpargeAttention](https://arxiv.org/abs/2502.18137), [SpargeAttention2](https://arxiv.org/abs/2602.13515), [SVG](https://arxiv.org/abs/2502.01776), [SVG2](https://arxiv.org/abs/2505.18875), [Token Radius Attention](https://arxiv.org/abs/2608.02504), [USV](https://arxiv.org/abs/2512.05754), [VecAttention](https://arxiv.org/abs/2603.29494), [ViewRoPE](https://arxiv.org/abs/2602.07854), [Wonder](https://arxiv.org/abs/2607.26037), [XAttention](https://arxiv.org/abs/2503.16428) |
-| V-C1 | Reuse | [AdaCluster](https://arxiv.org/abs/2604.18348), [AdaSpa](https://arxiv.org/abs/2502.21079), [Chorus II](https://arxiv.org/abs/2606.25040), [DFSAttn](https://arxiv.org/abs/2605.23445), [HEART](https://arxiv.org/abs/2605.14513), [LiteAttention](https://arxiv.org/abs/2511.11062), [MOD-DiT](https://arxiv.org/abs/2601.11641), [RAPID](https://openaccess.thecvf.com/content/CVPR2026/papers/Lin_RAPID_Reusing_Attention_Sparsity_with_Inter-step_Adaptation_for_Efficient_Video_CVPR_2026_paper.pdf), [SVG2](https://arxiv.org/abs/2505.18875), [SVOO](https://arxiv.org/abs/2603.18636), [Token Radius Attention](https://arxiv.org/abs/2608.02504) |
-| V-C2 | Correction | [ClusterAttention](https://arxiv.org/abs/2608.26965), [DiTFastAttn](https://arxiv.org/abs/2406.08552), [HeadCast](https://arxiv.org/abs/2607.20125), [LIVEditor-14B](https://arxiv.org/abs/2605.04569), [PASA](https://arxiv.org/abs/2604.12219), [PISA](https://arxiv.org/abs/2602.01077), [QuantSparse](https://arxiv.org/abs/2509.23681), [Re-ttention](https://arxiv.org/abs/2505.22918), [Rectified SpaAttn](https://arxiv.org/abs/2511.19835), [SLA](https://arxiv.org/abs/2509.24006), [Sparse-vDiT](https://arxiv.org/abs/2506.03065), [SparsePR](https://arxiv.org/abs/2608.18484), [SparVAR](https://arxiv.org/abs/2602.04361), [SVG-EAR](https://arxiv.org/abs/2603.08982) |
-| V-D1 | Static support | [CalibAtt](https://arxiv.org/abs/2603.05503), [HilbertA](https://proceedings.mlr.press/v306/zheng26m.html), [ScalingAttention](https://arxiv.org/abs/2606.23019), [Sparse Transformer](https://arxiv.org/abs/1904.10509), [Sparse-vDiT](https://arxiv.org/abs/2506.03065) |
-| V-D2 | Dynamic support | [DSV](https://arxiv.org/abs/2502.07590), [FAST-AR](https://arxiv.org/abs/2602.01801), [FVAttn](https://arxiv.org/abs/2607.16190), [HyperVAttention](https://arxiv.org/abs/2607.03012), [Light Interaction](https://arxiv.org/abs/2605.31158), [LIVEditor-14B](https://arxiv.org/abs/2605.04569), [MoGA](https://arxiv.org/abs/2510.18692), [Sol-Attn](https://arxiv.org/abs/2607.24027), [SVG-EAR](https://arxiv.org/abs/2603.08982), [SVG2](https://arxiv.org/abs/2505.18875) |
-| V-D3 | General sparse execution | [BSA](https://arxiv.org/abs/2509.01085), [CogView](https://arxiv.org/abs/2105.13290), [DiSC](https://arxiv.org/abs/2605.25798), [DSA](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf), [FG-Attn](https://arxiv.org/abs/2509.16518), [FlashOmni](https://arxiv.org/abs/2509.25401), [FPSAttention](https://arxiv.org/abs/2506.04648), [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922), [GRAT](https://arxiv.org/abs/2505.14687), [Jenga](https://arxiv.org/abs/2505.16864), [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615), [PAROAttention](https://arxiv.org/abs/2506.16054), [PASA](https://arxiv.org/abs/2604.12219), [PISA](https://arxiv.org/abs/2602.01077), [PSA](https://arxiv.org/abs/2512.04025), [ReWorld](https://arxiv.org/abs/2608.23565), [SPADE](https://arxiv.org/abs/2608.03335), [STA](https://arxiv.org/abs/2502.04507), [Veda](https://arxiv.org/abs/2605.30325) |
-| V-D4 | System feedback on algorithm design | [ClusterAttention](https://arxiv.org/abs/2608.26965), [DFSAttn](https://arxiv.org/abs/2605.23445), [DSA](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf), [DSV](https://arxiv.org/abs/2502.07590), [DynSparse](https://arxiv.org/abs/2606.16317), [FVAttn](https://arxiv.org/abs/2607.16190), [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922), [GRAT](https://arxiv.org/abs/2505.14687), [HEART](https://arxiv.org/abs/2605.14513), [HyperVAttention](https://arxiv.org/abs/2607.03012), [JoyAI-Echo-1.5](https://arxiv.org/abs/2608.23383), [LongCat-Video](https://arxiv.org/abs/2510.22200), [PAROAttention](https://arxiv.org/abs/2506.16054), [PASA](https://arxiv.org/abs/2604.12219), [PISA](https://arxiv.org/abs/2602.01077), [ReWorld](https://arxiv.org/abs/2608.23565), [Routing Transformer](https://arxiv.org/abs/2003.05997), [Sol-Attn](https://arxiv.org/abs/2607.24027), [Sparse Forcing](https://arxiv.org/abs/2604.21221), [SparVAR](https://arxiv.org/abs/2602.04361), [STA](https://arxiv.org/abs/2502.04507), [Token Radius Attention](https://arxiv.org/abs/2608.02504), [VecAttention](https://arxiv.org/abs/2603.29494), [Veda](https://arxiv.org/abs/2605.30325), [VSA](https://arxiv.org/abs/2505.13389) |
-| V-D5 | Co-design across generation paradigms | [Focused Forcing](https://arxiv.org/abs/2605.18346), [ReWorld](https://arxiv.org/abs/2608.23565), [Sol-Attn](https://arxiv.org/abs/2607.24027), [Sparse Forcing](https://arxiv.org/abs/2604.21221), [STA](https://arxiv.org/abs/2502.04507), [SVG](https://arxiv.org/abs/2502.01776), [SVG2](https://arxiv.org/abs/2505.18875), [VSA](https://arxiv.org/abs/2505.13389) |
+<details>
+<summary>V-A · Static support</summary>
+
+**V-A1 · Architectural and structural patterns**
+
+[Avatar V](https://arxiv.org/abs/2606.13872), [CogView](https://arxiv.org/abs/2105.13290), [DALL·E](https://arxiv.org/abs/2102.12092), [Hallo-Live](https://arxiv.org/abs/2604.23632), [Helix4D](https://arxiv.org/abs/2605.26109), [Image Transformer](https://arxiv.org/abs/1802.05751), [JoyAI-Echo-1.5](https://arxiv.org/abs/2608.23383), [LVSA](https://arxiv.org/abs/2605.31057), [MM-Diffusion](https://arxiv.org/abs/2212.09478), [MSC](https://arxiv.org/abs/2412.09828), [NUWA-Infinity](https://arxiv.org/abs/2207.09814), [NÜWA](https://arxiv.org/abs/2111.12417), [Open-Sora](https://arxiv.org/abs/2412.20404), [Open-Sora Plan](https://arxiv.org/abs/2412.00131), [Radial Attention](https://arxiv.org/abs/2506.19852), [Sculpt4D](https://arxiv.org/abs/2604.21592), [Sparse Transformer](https://arxiv.org/abs/1904.10509), [TalkingMachines](https://arxiv.org/abs/2506.03099), [VideoGPT](https://arxiv.org/abs/2104.10157), [W.A.L.T.](https://arxiv.org/abs/2312.06662), [Your Local GAN](https://arxiv.org/abs/1911.12287)
+
+**V-A2 · Calibrated templates**
+
+[CalibAtt](https://arxiv.org/abs/2603.05503), [Compact Attention](https://arxiv.org/abs/2508.12969), [DiTFastAttn](https://arxiv.org/abs/2406.08552), [DiTFastAttnV2](https://arxiv.org/abs/2503.22796), [Efficient-vDiT](https://arxiv.org/abs/2502.06155), [LiteVAR](https://arxiv.org/abs/2411.17178), [PAROAttention](https://arxiv.org/abs/2506.16054), [ScalingAttention](https://arxiv.org/abs/2606.23019), [Sparse-vDiT](https://arxiv.org/abs/2506.03065), [STA](https://arxiv.org/abs/2502.04507)
+
+</details>
+
+<details>
+<summary>V-B · Dynamic support</summary>
+
+**V-B1 · Source**
+
+[ADSA](https://arxiv.org/abs/2506.18226), [DraftAttention](https://arxiv.org/abs/2505.14708), [DSV](https://arxiv.org/abs/2502.07590), [DynSparse](https://arxiv.org/abs/2606.16317), [Focused Forcing](https://arxiv.org/abs/2605.18346), [Input-Aware Sparse Attention](https://arxiv.org/abs/2510.02617), [SpargeAttention](https://arxiv.org/abs/2502.18137), [SVG2](https://arxiv.org/abs/2505.18875), [WorldKV](https://arxiv.org/abs/2605.22718)
+
+**V-B2 · Evidence construction**
+
+[AdaCluster](https://arxiv.org/abs/2604.18348), [BLADE](https://arxiv.org/abs/2508.10774), [ClusterAttention](https://arxiv.org/abs/2608.26965), [Direct3D-S2](https://arxiv.org/abs/2505.17412), [DraftAttention](https://arxiv.org/abs/2505.14708), [DSA](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf), [DSV](https://arxiv.org/abs/2502.07590), [DynSparse](https://arxiv.org/abs/2606.16317), [ElasticDiT](https://arxiv.org/abs/2605.15684), [FAST-AR](https://arxiv.org/abs/2602.01801), [FG-Attn](https://arxiv.org/abs/2509.16518), [LongCat-Video](https://arxiv.org/abs/2510.22200), [MoGA](https://arxiv.org/abs/2510.18692), [MotionCraft](https://arxiv.org/abs/2608.08553), [PSA](https://arxiv.org/abs/2512.04025), [RainFusion](https://arxiv.org/abs/2505.21036), [Reformer](https://arxiv.org/abs/2001.04451), [Routing Transformer](https://arxiv.org/abs/2003.05997), [SCOPE](https://arxiv.org/abs/2608.12780), [SLA2](https://arxiv.org/abs/2602.12675), [SpargeAttention](https://arxiv.org/abs/2502.18137), [Sparse Sinkhorn](https://arxiv.org/abs/2002.11296), [SparsePR](https://arxiv.org/abs/2608.18484), [SVG](https://arxiv.org/abs/2502.01776), [SVG2](https://arxiv.org/abs/2505.18875), [SVOO](https://arxiv.org/abs/2603.18636), [Token Radius Attention](https://arxiv.org/abs/2608.02504), [VecAttention](https://arxiv.org/abs/2603.29494), [Veda](https://arxiv.org/abs/2605.30325), [VSA](https://arxiv.org/abs/2505.13389), [XAttention](https://arxiv.org/abs/2503.16428)
+
+**V-B3 · Support specification**
+
+[ADSA](https://arxiv.org/abs/2506.18226), [BSA](https://arxiv.org/abs/2509.01085), [DraftAttention](https://arxiv.org/abs/2505.14708), [DSV](https://arxiv.org/abs/2502.07590), [DynSparse](https://arxiv.org/abs/2606.16317), [FAST-AR](https://arxiv.org/abs/2602.01801), [FG-Attn](https://arxiv.org/abs/2509.16518), [HeadCast](https://arxiv.org/abs/2607.20125), [High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288), [Jenga](https://arxiv.org/abs/2505.16864), [Light Forcing](https://arxiv.org/abs/2602.04789), [Light Interaction](https://arxiv.org/abs/2605.31158), [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615), [MoGA](https://arxiv.org/abs/2510.18692), [PASA](https://arxiv.org/abs/2604.12219), [RainFusion](https://arxiv.org/abs/2505.21036), [RainFusion2.0](https://arxiv.org/abs/2512.24086), [Reformer](https://arxiv.org/abs/2001.04451), [ReWorld](https://arxiv.org/abs/2608.23565), [Routing Transformer](https://arxiv.org/abs/2003.05997), [SCOPE](https://arxiv.org/abs/2608.12780), [Sol-Attn](https://arxiv.org/abs/2607.24027), [SpargeAttention](https://arxiv.org/abs/2502.18137), [SpargeAttention2](https://arxiv.org/abs/2602.13515), [SVG](https://arxiv.org/abs/2502.01776), [SVG2](https://arxiv.org/abs/2505.18875), [Token Radius Attention](https://arxiv.org/abs/2608.02504), [USV](https://arxiv.org/abs/2512.05754), [VecAttention](https://arxiv.org/abs/2603.29494), [ViewRoPE](https://arxiv.org/abs/2602.07854), [Wonder](https://arxiv.org/abs/2607.26037), [XAttention](https://arxiv.org/abs/2503.16428)
+
+</details>
+
+<details>
+<summary>V-C · Auxiliary mechanisms</summary>
+
+**V-C1 · Reuse**
+
+[AdaCluster](https://arxiv.org/abs/2604.18348), [AdaSpa](https://arxiv.org/abs/2502.21079), [Chorus II](https://arxiv.org/abs/2606.25040), [DFSAttn](https://arxiv.org/abs/2605.23445), [HEART](https://arxiv.org/abs/2605.14513), [LiteAttention](https://arxiv.org/abs/2511.11062), [MOD-DiT](https://arxiv.org/abs/2601.11641), [RAPID](https://openaccess.thecvf.com/content/CVPR2026/papers/Lin_RAPID_Reusing_Attention_Sparsity_with_Inter-step_Adaptation_for_Efficient_Video_CVPR_2026_paper.pdf), [SVG2](https://arxiv.org/abs/2505.18875), [SVOO](https://arxiv.org/abs/2603.18636), [Token Radius Attention](https://arxiv.org/abs/2608.02504)
+
+**V-C2 · Correction**
+
+[ClusterAttention](https://arxiv.org/abs/2608.26965), [DiTFastAttn](https://arxiv.org/abs/2406.08552), [HeadCast](https://arxiv.org/abs/2607.20125), [LIVEditor-14B](https://arxiv.org/abs/2605.04569), [PASA](https://arxiv.org/abs/2604.12219), [PISA](https://arxiv.org/abs/2602.01077), [QuantSparse](https://arxiv.org/abs/2509.23681), [Re-ttention](https://arxiv.org/abs/2505.22918), [Rectified SpaAttn](https://arxiv.org/abs/2511.19835), [SLA](https://arxiv.org/abs/2509.24006), [Sparse-vDiT](https://arxiv.org/abs/2506.03065), [SparsePR](https://arxiv.org/abs/2608.18484), [SparVAR](https://arxiv.org/abs/2602.04361), [SVG-EAR](https://arxiv.org/abs/2603.08982)
+
+</details>
+
+<details>
+<summary>V-D · Algorithm–system co-design</summary>
+
+**V-D1 · Static support**
+
+[CalibAtt](https://arxiv.org/abs/2603.05503), [HilbertA](https://proceedings.mlr.press/v306/zheng26m.html), [ScalingAttention](https://arxiv.org/abs/2606.23019), [Sparse Transformer](https://arxiv.org/abs/1904.10509), [Sparse-vDiT](https://arxiv.org/abs/2506.03065)
+
+**V-D2 · Dynamic support**
+
+[DSV](https://arxiv.org/abs/2502.07590), [FAST-AR](https://arxiv.org/abs/2602.01801), [FVAttn](https://arxiv.org/abs/2607.16190), [HyperVAttention](https://arxiv.org/abs/2607.03012), [Light Interaction](https://arxiv.org/abs/2605.31158), [LIVEditor-14B](https://arxiv.org/abs/2605.04569), [MoGA](https://arxiv.org/abs/2510.18692), [Sol-Attn](https://arxiv.org/abs/2607.24027), [SVG-EAR](https://arxiv.org/abs/2603.08982), [SVG2](https://arxiv.org/abs/2505.18875)
+
+**V-D3 · General sparse execution**
+
+[BSA](https://arxiv.org/abs/2509.01085), [CogView](https://arxiv.org/abs/2105.13290), [DiSC](https://arxiv.org/abs/2605.25798), [DSA](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf), [FG-Attn](https://arxiv.org/abs/2509.16518), [FlashOmni](https://arxiv.org/abs/2509.25401), [FPSAttention](https://arxiv.org/abs/2506.04648), [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922), [GRAT](https://arxiv.org/abs/2505.14687), [Jenga](https://arxiv.org/abs/2505.16864), [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615), [PAROAttention](https://arxiv.org/abs/2506.16054), [PASA](https://arxiv.org/abs/2604.12219), [PISA](https://arxiv.org/abs/2602.01077), [PSA](https://arxiv.org/abs/2512.04025), [ReWorld](https://arxiv.org/abs/2608.23565), [SPADE](https://arxiv.org/abs/2608.03335), [STA](https://arxiv.org/abs/2502.04507), [Veda](https://arxiv.org/abs/2605.30325)
+
+**V-D4 · System feedback on algorithm design**
+
+[ClusterAttention](https://arxiv.org/abs/2608.26965), [DFSAttn](https://arxiv.org/abs/2605.23445), [DSA](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf), [DSV](https://arxiv.org/abs/2502.07590), [DynSparse](https://arxiv.org/abs/2606.16317), [FVAttn](https://arxiv.org/abs/2607.16190), [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922), [GRAT](https://arxiv.org/abs/2505.14687), [HEART](https://arxiv.org/abs/2605.14513), [HyperVAttention](https://arxiv.org/abs/2607.03012), [JoyAI-Echo-1.5](https://arxiv.org/abs/2608.23383), [LongCat-Video](https://arxiv.org/abs/2510.22200), [PAROAttention](https://arxiv.org/abs/2506.16054), [PASA](https://arxiv.org/abs/2604.12219), [PISA](https://arxiv.org/abs/2602.01077), [ReWorld](https://arxiv.org/abs/2608.23565), [Routing Transformer](https://arxiv.org/abs/2003.05997), [Sol-Attn](https://arxiv.org/abs/2607.24027), [Sparse Forcing](https://arxiv.org/abs/2604.21221), [SparVAR](https://arxiv.org/abs/2602.04361), [STA](https://arxiv.org/abs/2502.04507), [Token Radius Attention](https://arxiv.org/abs/2608.02504), [VecAttention](https://arxiv.org/abs/2603.29494), [Veda](https://arxiv.org/abs/2605.30325), [VSA](https://arxiv.org/abs/2505.13389)
+
+**V-D5 · Co-design across generation paradigms**
+
+[Focused Forcing](https://arxiv.org/abs/2605.18346), [ReWorld](https://arxiv.org/abs/2608.23565), [Sol-Attn](https://arxiv.org/abs/2607.24027), [Sparse Forcing](https://arxiv.org/abs/2604.21221), [STA](https://arxiv.org/abs/2502.04507), [SVG](https://arxiv.org/abs/2502.01776), [SVG2](https://arxiv.org/abs/2505.18875), [VSA](https://arxiv.org/abs/2505.13389)
 
 </details>
 
@@ -139,6 +184,8 @@ Rows are queries and columns are keys. Pale cells are skipped. Blue shows primar
 
 The following paper lists draw from [the catalog](../data/papers.json). They sort by first public date, newest first, and display the bibliographic year. The two years can differ.
 
+[↑ Back to top](#survey-guide)
+
 ## Static sparse attention
 
 Static support is independent of runtime content. Its geometry can vary by layer, head, or step according to a fixed configuration.
@@ -149,44 +196,49 @@ Spatial and temporal priors give rise to windows, strides, axial patterns, and m
 
 <!-- BEGIN PAPERS: mechanism-structural -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [TRACE: Trajectory Synchronization for Training-Free Resolution Extension in Video Generation](https://arxiv.org/abs/2611.15983) | arXiv 2026 | Synchronizes denoising trajectories to extend video resolution without training. | [Project only](https://github.com/libozhu03/TRACE) |
-| [Squaring-the-Sphere: Distortion-Free and Seamless Panorama Generation via CubeAtlas](https://arxiv.org/abs/2610.31565) | arXiv 2026 | Arranges rotated cubemap faces on one canvas for seamless panoramas. | — |
-| [Backend-Agnostic Sparse Attention for Fast High-Resolution Visual Generation](https://arxiv.org/abs/2610.08772) | arXiv 2026 | Uses backend-independent sparsity for high-resolution visual synthesis. | [BASA](https://github.com/lama0110/BASA) |
-| [ReCaVSR: One-Step Streaming Diffusion Video Super-Resolution with Recycled Latents and Learned Cache Routing](https://arxiv.org/abs/2609.37831) | arXiv 2026 | Recycles latents and learns cache routing for streaming video super-resolution. | [ReCaVSR](https://github.com/kopperx/ReCaVSR) |
-| [Vidu S2: Real-Time Interactive, Editable, and Spatial Video Generation](https://arxiv.org/abs/2609.11638) | arXiv 2026 | Supports interactive video synthesis with spatial control and editing. | — |
-| [Long-Horizon Audio-Visual Generation for Persistent Stories and Interactive Worlds](https://arxiv.org/abs/2608.23383) | arXiv 2026 | Keeps a persistent prefix and recent chunks in the causal audio-video model. | — |
-| [Vorch-Streamer: Extending Human Audio-Visual Generation to Real-Time Long-Form Streaming](https://arxiv.org/abs/2608.05663) | arXiv 2026 | Adapts bidirectional human video generation to long audio-visual streams. | — |
-| [Avatar V: Scaling Video-Reference Avatar Video Generation](https://arxiv.org/abs/2606.13872) | arXiv 2026 | Lets generated tokens read reference video while keeping the reference computation independent. | — |
-| [LVSA: Training-Free Sparse Attention for Long Video Diffusion](https://arxiv.org/abs/2605.31057) | arXiv 2026 | Retains nearby frames densely and periodically samples complete distant frames. | [LongVideoSparseAttention](https://github.com/JiusiServe/LongVideoSparseAttention) |
-| [OSP-Next: Efficient High-Quality Video Generation with Sparse Sequence Parallelism, HiF8 Quantization, and Reinforcement Learning](https://arxiv.org/abs/2605.28691) | arXiv 2026 | Combines spatial sparsity and sequence parallelism with low-precision video generation. | — |
-| [Helix4D: Complex 4D Mesh Generation](https://arxiv.org/abs/2605.26109) | arXiv 2026 | Combines a local temporal window with a first-frame reference for consistent 4D meshes. | — |
-| [Hallo-Live: Real-Time Streaming Joint Audio-Video Avatar Generation with Asynchronous Dual-Stream and Human-Centric Preference Distillation](https://arxiv.org/abs/2604.23632) | arXiv 2026 | Uses asymmetric audio windows to expose past, synchronous and provisional future speech. | — |
-| [Sculpt4D: Generating 4D Shapes via Sparse-Attention Diffusion Transformers](https://arxiv.org/abs/2604.21592) | arXiv 2026 | Increases the stride between retained blocks with temporal separation during 4D generation. | — |
-| [FlashVSR: Towards Real-Time Diffusion-Based Streaming Video Super-Resolution](https://openaccess.thecvf.com/content/CVPR2026/html/Zhuang_FlashVSR_Towards_Real-time_Diffusion-Based_Streaming_Video_Super_Resolution_CVPR_2026_paper.html) | CVPR 2026 | Applies one-step streaming diffusion to video super-resolution. | [FlashVSR](https://github.com/OpenImagingLab/FlashVSR) |
-| [HilbertA: Hilbert-Curve-Aligned Sparse Attention for 2D Structured Data](https://proceedings.mlr.press/v306/zheng26m.html) | ICML 2026 | Keeps tokens in Hilbert order across layers so local windows follow spatial proximity. | — |
-| [Radial Attention: O(n log n) Sparse Attention with Energy Decay for Long Video Generation](https://arxiv.org/abs/2506.19852) | NeurIPS 2025 | Narrows spatial attention bands as frame distance grows to thin out distant interactions. | [radial-attention](https://github.com/mit-han-lab/radial-attention) |
-| [HMAR: Efficient Hierarchical Masked Auto-Regressive Image Generation](https://arxiv.org/abs/2506.04421) | CVPR 2025 | Generates images using hierarchical masked autoregressive predictions. | — |
-| [TalkingMachines: Real-Time Audio-Driven FaceTime-Style Video via Autoregressive Diffusion Models](https://arxiv.org/abs/2506.03099) | arXiv 2025 | Preserves the initial, previous and current chunks to stabilize a streaming talking avatar. | — |
-| [Grouping First, Attending Smartly: Training-Free Acceleration for Diffusion Transformers](https://arxiv.org/abs/2505.14687) | arXiv 2025 | Groups neighboring queries to share one structured key region sized for GPU execution. | — |
-| [Generalized Neighborhood Attention: Multi-dimensional Sparse Attention at the Speed of Light](https://arxiv.org/abs/2504.16922) | arXiv 2025 | Simulates tile costs to choose how many adjacent queries can share a neighborhood. | [NATTEN](https://github.com/SHI-Labs/NATTEN) |
-| [Open-Sora: Democratizing Efficient Video Production for All](https://arxiv.org/abs/2412.20404) | arXiv 2024 | Separates within-frame attention from temporal attention at matching spatial positions. | [Open-Sora](https://github.com/hpcaitech/Open-Sora) |
-| [MSC: Multi-Scale Spatio-Temporal Causal Attention for Autoregressive Video Diffusion](https://arxiv.org/abs/2412.09828) | arXiv 2024 | Keeps high-resolution attention local and samples a broader low-resolution context at temporal strides. | — |
-| [Open-Sora Plan: Open-Source Large Video Generation Model](https://arxiv.org/abs/2412.00131) | arXiv 2024 | Alternates partitions of regularly spaced tokens and groups to extend spatial and temporal coverage. | [Open-Sora-Plan](https://github.com/PKU-YuanGroup/Open-Sora-Plan) |
-| [Qihoo-T2X: An Efficient Proxy-Tokenized Diffusion Transformer for Text-to-Any-Task](https://arxiv.org/abs/2409.04005) | arXiv 2024 | Combines shifted local windows with proxy tokens for global communication. | — |
-| [Photorealistic Video Generation with Diffusion Models](https://arxiv.org/abs/2312.06662) | ECCV 2024 | Alternates spatial and spatiotemporal windows to mix information across consecutive frames. | — |
-| [Tune-A-Video: One-Shot Tuning of Image Diffusion Models for Text-to-Video Generation](https://arxiv.org/abs/2212.11565) | ICCV 2023 | Adapts a pretrained image diffusion model to a single video for text-guided editing. | — |
-| [MM-Diffusion: Learning Multi-Modal Diffusion Models for Joint Audio and Video Generation](https://arxiv.org/abs/2212.09478) | CVPR 2023 | Shifts local cross-modal windows to connect audio and video at different time offsets. | [MM-Diffusion](https://github.com/researchmm/MM-Diffusion) |
-| [NUWA-Infinity: Autoregressive over Autoregressive Generation for Infinite Visual Synthesis](https://arxiv.org/abs/2207.09814) | NeurIPS 2022 | Conditions each new patch on neighboring patches that have already been generated. | [Project only](https://github.com/microsoft/NUWA) |
-| [NÜWA: Visual Synthesis Pre-training for Neural visUal World creAtion](https://arxiv.org/abs/2111.12417) | ECCV 2022 | Uses joint three-dimensional neighborhoods to connect nearby positions across space and time. | [Project only](https://github.com/microsoft/NUWA) |
-| [CogView: Mastering Text-to-Image Generation via Transformers](https://arxiv.org/abs/2105.13290) | NeurIPS 2021 | Combines local image blocks with text links and randomly sampled global pivots. | — |
-| [GODIVA: Generating Open-DomaIn Videos from nAtural Descriptions](https://arxiv.org/abs/2104.14806) | arXiv 2021 | Models text-conditioned video as autoregressive generation of discrete visual tokens. | — |
-| [VideoGPT: Video Generation using VQ-VAE and Transformers](https://arxiv.org/abs/2104.10157) | arXiv 2021 | Extends local and strided attention over a grid of discrete video latents. | [VideoGPT](https://github.com/wilson1yan/VideoGPT) |
-| [Zero-Shot Text-to-Image Generation](https://arxiv.org/abs/2102.12092) | ICML 2021 | Alternates row, column and convolutional masks while keeping text visible to image tokens. | [Project only](https://github.com/openai/DALL-E) |
-| [Your Local GAN: Designing Two Dimensional Local Attention Mechanisms for Generative Models](https://arxiv.org/abs/1911.12287) | CVPR 2020 | Orders image positions by Manhattan distance to preserve local propagation paths. | — |
-| [Generating Long Sequences with Sparse Transformers](https://arxiv.org/abs/1904.10509) | arXiv 2019 | Combines local and strided factors and rearranges strided tokens for block execution. | [sparse_attention](https://github.com/openai/sparse_attention) |
-| [Image Transformer](https://arxiv.org/abs/1802.05751) | ICML 2018 | Restricts image self-attention to one- or two-dimensional neighborhoods. | [Tensor2Tensor](https://github.com/tensorflow/tensor2tensor) |
+<details>
+<summary>Browse 36 papers</summary>
+
+| Method | Paper and key idea |
+| --- | --- |
+| **TRACE**<br>arXiv 2026<br>[Project](https://github.com/libozhu03/TRACE) | [TRACE: Trajectory Synchronization for Training-Free Resolution Extension in Video Generation](https://arxiv.org/abs/2611.15983)<br>Synchronizes denoising trajectories to extend video resolution without training. |
+| **CubeAtlas**<br>arXiv 2026 | [Squaring-the-Sphere: Distortion-Free and Seamless Panorama Generation via CubeAtlas](https://arxiv.org/abs/2610.31565)<br>Arranges rotated cubemap faces on one canvas for seamless panoramas. |
+| **BASA**<br>arXiv 2026<br>[Code](https://github.com/lama0110/BASA) | [Backend-Agnostic Sparse Attention for Fast High-Resolution Visual Generation](https://arxiv.org/abs/2610.08772)<br>Uses backend-independent sparsity for high-resolution visual synthesis. |
+| **ReCaVSR**<br>arXiv 2026<br>[Code](https://github.com/kopperx/ReCaVSR) | [ReCaVSR: One-Step Streaming Diffusion Video Super-Resolution with Recycled Latents and Learned Cache Routing](https://arxiv.org/abs/2609.37831)<br>Recycles latents and learns cache routing for streaming video super-resolution. |
+| **Vidu S2**<br>arXiv 2026 | [Vidu S2: Real-Time Interactive, Editable, and Spatial Video Generation](https://arxiv.org/abs/2609.11638)<br>Supports interactive video synthesis with spatial control and editing. |
+| **JoyAI-Echo-1.5**<br>arXiv 2026 | [Long-Horizon Audio-Visual Generation for Persistent Stories and Interactive Worlds](https://arxiv.org/abs/2608.23383)<br>Keeps a persistent prefix and recent chunks in the causal audio-video model. |
+| **Vorch-Streamer**<br>arXiv 2026 | [Vorch-Streamer: Extending Human Audio-Visual Generation to Real-Time Long-Form Streaming](https://arxiv.org/abs/2608.05663)<br>Adapts bidirectional human video generation to long audio-visual streams. |
+| **Avatar V**<br>arXiv 2026 | [Avatar V: Scaling Video-Reference Avatar Video Generation](https://arxiv.org/abs/2606.13872)<br>Lets generated tokens read reference video while keeping the reference computation independent. |
+| **LVSA**<br>arXiv 2026<br>[Code](https://github.com/JiusiServe/LongVideoSparseAttention) | [LVSA: Training-Free Sparse Attention for Long Video Diffusion](https://arxiv.org/abs/2605.31057)<br>Retains nearby frames densely and periodically samples complete distant frames. |
+| **OSP-Next**<br>arXiv 2026 | [OSP-Next: Efficient High-Quality Video Generation with Sparse Sequence Parallelism, HiF8 Quantization, and Reinforcement Learning](https://arxiv.org/abs/2605.28691)<br>Combines spatial sparsity and sequence parallelism with low-precision video generation. |
+| **Helix4D**<br>arXiv 2026 | [Helix4D: Complex 4D Mesh Generation](https://arxiv.org/abs/2605.26109)<br>Combines a local temporal window with a first-frame reference for consistent 4D meshes. |
+| **Hallo-Live**<br>arXiv 2026 | [Hallo-Live: Real-Time Streaming Joint Audio-Video Avatar Generation with Asynchronous Dual-Stream and Human-Centric Preference Distillation](https://arxiv.org/abs/2604.23632)<br>Uses asymmetric audio windows to expose past, synchronous and provisional future speech. |
+| **Sculpt4D**<br>arXiv 2026 | [Sculpt4D: Generating 4D Shapes via Sparse-Attention Diffusion Transformers](https://arxiv.org/abs/2604.21592)<br>Increases the stride between retained blocks with temporal separation during 4D generation. |
+| **FlashVSR**<br>CVPR 2026<br>[Code](https://github.com/OpenImagingLab/FlashVSR) | [FlashVSR: Towards Real-Time Diffusion-Based Streaming Video Super-Resolution](https://openaccess.thecvf.com/content/CVPR2026/html/Zhuang_FlashVSR_Towards_Real-time_Diffusion-Based_Streaming_Video_Super_Resolution_CVPR_2026_paper.html)<br>Applies one-step streaming diffusion to video super-resolution. |
+| **HilbertA**<br>ICML 2026 | [HilbertA: Hilbert-Curve-Aligned Sparse Attention for 2D Structured Data](https://proceedings.mlr.press/v306/zheng26m.html)<br>Keeps tokens in Hilbert order across layers so local windows follow spatial proximity. |
+| **Radial Attention**<br>NeurIPS 2025<br>[Code](https://github.com/mit-han-lab/radial-attention) | [Radial Attention: O(n log n) Sparse Attention with Energy Decay for Long Video Generation](https://arxiv.org/abs/2506.19852)<br>Narrows spatial attention bands as frame distance grows to thin out distant interactions. |
+| **HMAR**<br>CVPR 2025 | [HMAR: Efficient Hierarchical Masked Auto-Regressive Image Generation](https://arxiv.org/abs/2506.04421)<br>Generates images using hierarchical masked autoregressive predictions. |
+| **TalkingMachines**<br>arXiv 2025 | [TalkingMachines: Real-Time Audio-Driven FaceTime-Style Video via Autoregressive Diffusion Models](https://arxiv.org/abs/2506.03099)<br>Preserves the initial, previous and current chunks to stabilize a streaming talking avatar. |
+| **GRAT**<br>arXiv 2025 | [Grouping First, Attending Smartly: Training-Free Acceleration for Diffusion Transformers](https://arxiv.org/abs/2505.14687)<br>Groups neighboring queries to share one structured key region sized for GPU execution. |
+| **Generalized Neighborhood Attention**<br>arXiv 2025<br>[Code](https://github.com/SHI-Labs/NATTEN) | [Generalized Neighborhood Attention: Multi-dimensional Sparse Attention at the Speed of Light](https://arxiv.org/abs/2504.16922)<br>Simulates tile costs to choose how many adjacent queries can share a neighborhood. |
+| **Open-Sora**<br>arXiv 2024<br>[Code](https://github.com/hpcaitech/Open-Sora) | [Open-Sora: Democratizing Efficient Video Production for All](https://arxiv.org/abs/2412.20404)<br>Separates within-frame attention from temporal attention at matching spatial positions. |
+| **MSC**<br>arXiv 2024 | [MSC: Multi-Scale Spatio-Temporal Causal Attention for Autoregressive Video Diffusion](https://arxiv.org/abs/2412.09828)<br>Keeps high-resolution attention local and samples a broader low-resolution context at temporal strides. |
+| **Open-Sora Plan**<br>arXiv 2024<br>[Code](https://github.com/PKU-YuanGroup/Open-Sora-Plan) | [Open-Sora Plan: Open-Source Large Video Generation Model](https://arxiv.org/abs/2412.00131)<br>Alternates partitions of regularly spaced tokens and groups to extend spatial and temporal coverage. |
+| **Qihoo-T2X**<br>arXiv 2024 | [Qihoo-T2X: An Efficient Proxy-Tokenized Diffusion Transformer for Text-to-Any-Task](https://arxiv.org/abs/2409.04005)<br>Combines shifted local windows with proxy tokens for global communication. |
+| **W.A.L.T.**<br>ECCV 2024 | [Photorealistic Video Generation with Diffusion Models](https://arxiv.org/abs/2312.06662)<br>Alternates spatial and spatiotemporal windows to mix information across consecutive frames. |
+| **Tune-A-Video**<br>ICCV 2023 | [Tune-A-Video: One-Shot Tuning of Image Diffusion Models for Text-to-Video Generation](https://arxiv.org/abs/2212.11565)<br>Adapts a pretrained image diffusion model to a single video for text-guided editing. |
+| **MM-Diffusion**<br>CVPR 2023<br>[Code](https://github.com/researchmm/MM-Diffusion) | [MM-Diffusion: Learning Multi-Modal Diffusion Models for Joint Audio and Video Generation](https://arxiv.org/abs/2212.09478)<br>Shifts local cross-modal windows to connect audio and video at different time offsets. |
+| **NUWA-Infinity**<br>NeurIPS 2022<br>[Project](https://github.com/microsoft/NUWA) | [NUWA-Infinity: Autoregressive over Autoregressive Generation for Infinite Visual Synthesis](https://arxiv.org/abs/2207.09814)<br>Conditions each new patch on neighboring patches that have already been generated. |
+| **NÜWA**<br>ECCV 2022<br>[Project](https://github.com/microsoft/NUWA) | [NÜWA: Visual Synthesis Pre-training for Neural visUal World creAtion](https://arxiv.org/abs/2111.12417)<br>Uses joint three-dimensional neighborhoods to connect nearby positions across space and time. |
+| **CogView**<br>NeurIPS 2021 | [CogView: Mastering Text-to-Image Generation via Transformers](https://arxiv.org/abs/2105.13290)<br>Combines local image blocks with text links and randomly sampled global pivots. |
+| **GODIVA**<br>arXiv 2021 | [GODIVA: Generating Open-DomaIn Videos from nAtural Descriptions](https://arxiv.org/abs/2104.14806)<br>Models text-conditioned video as autoregressive generation of discrete visual tokens. |
+| **VideoGPT**<br>arXiv 2021<br>[Code](https://github.com/wilson1yan/VideoGPT) | [VideoGPT: Video Generation using VQ-VAE and Transformers](https://arxiv.org/abs/2104.10157)<br>Extends local and strided attention over a grid of discrete video latents. |
+| **DALL·E**<br>ICML 2021<br>[Project](https://github.com/openai/DALL-E) | [Zero-Shot Text-to-Image Generation](https://arxiv.org/abs/2102.12092)<br>Alternates row, column and convolutional masks while keeping text visible to image tokens. |
+| **Your Local GAN**<br>CVPR 2020 | [Your Local GAN: Designing Two Dimensional Local Attention Mechanisms for Generative Models](https://arxiv.org/abs/1911.12287)<br>Orders image positions by Manhattan distance to preserve local propagation paths. |
+| **Sparse Transformer**<br>arXiv 2019<br>[Code](https://github.com/openai/sparse_attention) | [Generating Long Sequences with Sparse Transformers](https://arxiv.org/abs/1904.10509)<br>Combines local and strided factors and rearranges strided tokens for block execution. |
+| **Image Transformer**<br>ICML 2018<br>[Code](https://github.com/tensorflow/tensor2tensor) | [Image Transformer](https://arxiv.org/abs/1802.05751)<br>Restricts image self-attention to one- or two-dimensional neighborhoods. |
+
+</details>
 
 <!-- END PAPERS: mechanism-structural -->
 
@@ -196,26 +248,33 @@ Offline traces guide the choice of templates or mask parameters using evidence s
 
 <!-- BEGIN PAPERS: mechanism-calibrated -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [DecoupAttn: Decoupled Sparse Attention for Training-Free Acceleration of Video Diffusion](https://arxiv.org/abs/2611.05917) | arXiv 2026 | Separates attention computations to speed up pretrained video diffusion models. | — |
-| [Sink-Sparse Hybrid Attention for Efficient Inference in T2I/T2V Diffusion Transformers](https://arxiv.org/abs/2610.22975) | arXiv 2026 | Combines persistent attention sinks with selective image and video attention. | — |
-| [Parameterized Stripe Attention for Efficient Video Generation](https://arxiv.org/abs/2609.37001) | arXiv 2026 | Parameterizes stripe-shaped attention patterns for video diffusion. | — |
-| [ScalingAttention: Discovering Intrinsic Sparse Attention Topology for Video Diffusion Transformers](https://arxiv.org/abs/2606.23019) | arXiv 2026 | Estimates mask fidelity on sampled query rows and stores a calibrated topology as a bitmap. | — |
-| [Accelerating Text-to-Video Generation with Calibrated Sparse Attention](https://arxiv.org/abs/2603.05503) | ECCV 2026 | Calibrates a top-p mask for each layer and head, then encodes frequently selected blocks as intervals. | [ml-calibatt](https://github.com/apple-aiml-research/ml-calibatt) |
-| [SALAD: Achieve High-Sparsity Attention via Efficient Linear Attention Tuning for Video Diffusion Transformer](https://arxiv.org/abs/2601.16515) | arXiv 2026 | Tunes a lightweight linear branch in parallel with sparse video attention. | — |
-| [Compact Attention: Exploiting Structured Spatio-Temporal Sparsity for Fast Video Generation](https://arxiv.org/abs/2508.12969) | arXiv 2025 | Contracts windows by minimizing attention recall lost per unit of computation saved. | — |
-| [PAROAttention: Pattern-Aware ReOrdering for Efficient Sparse and Quantized Attention in Visual Generation Models](https://arxiv.org/abs/2506.16054) | NeurIPS 2025 | Reorders tokens, thresholds calibrated block sums and reuses a common mask at later steps. | [Hardware kernels](https://github.com/jamescsq47/PAROAtten) |
-| [Sparse-vDiT: Unleashing the Power of Sparse Attention to Accelerate Video Diffusion Transformers](https://arxiv.org/abs/2506.03065) | arXiv 2025 | Compares diagonal and stripe templates with dense attention, then batches heads by selected mode. | [Project only](https://github.com/Peyton-Chen/Sparse-vDiT) |
-| [DiTFastAttnV2: Head-wise Attention Compression for Multi-Modality Diffusion Transformers](https://arxiv.org/abs/2503.22796) | ICCV 2025 | Combines per-head error and measured latency in a joint optimization of compression choices. | — |
-| [Efficient-vDiT: Efficient Video Diffusion Transformers With Attention Tile](https://arxiv.org/abs/2502.06155) | arXiv 2025 | Chooses the number of global frames using hidden-state error across sampled denoising steps. | — |
-| [Fast Video Generation with Sliding Tile Attention](https://arxiv.org/abs/2502.04507) | ICML 2025 | Calibrates per-head 3D windows and slides them in whole tiles to avoid partial blocks. | [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
-| [LiteVAR: Compressing Visual Autoregressive Modelling with Efficient Attention and Quantization](https://arxiv.org/abs/2411.17178) | arXiv 2024 | Calibrates windows by retained attention mass and reuses conditional attention outputs in the unconditional branch. | — |
-| [DiTFastAttn: Attention Compression for Diffusion Transformer Models](https://arxiv.org/abs/2406.08552) | NeurIPS 2024 | Selects windows by output error and reuses the dense-to-window residual from a reference step. | [DiTFastAttn](https://github.com/thu-nics/DiTFastAttn) |
+<details>
+<summary>Browse 14 papers</summary>
+
+| Method | Paper and key idea |
+| --- | --- |
+| **DecoupAttn**<br>arXiv 2026 | [DecoupAttn: Decoupled Sparse Attention for Training-Free Acceleration of Video Diffusion](https://arxiv.org/abs/2611.05917)<br>Separates attention computations to speed up pretrained video diffusion models. |
+| **Sink-Sparse Hybrid**<br>arXiv 2026 | [Sink-Sparse Hybrid Attention for Efficient Inference in T2I/T2V Diffusion Transformers](https://arxiv.org/abs/2610.22975)<br>Combines persistent attention sinks with selective image and video attention. |
+| **Stripe attention**<br>arXiv 2026 | [Parameterized Stripe Attention for Efficient Video Generation](https://arxiv.org/abs/2609.37001)<br>Parameterizes stripe-shaped attention patterns for video diffusion. |
+| **ScalingAttention**<br>arXiv 2026 | [ScalingAttention: Discovering Intrinsic Sparse Attention Topology for Video Diffusion Transformers](https://arxiv.org/abs/2606.23019)<br>Estimates mask fidelity on sampled query rows and stores a calibrated topology as a bitmap. |
+| **CalibAtt**<br>ECCV 2026<br>[Code](https://github.com/apple-aiml-research/ml-calibatt) | [Accelerating Text-to-Video Generation with Calibrated Sparse Attention](https://arxiv.org/abs/2603.05503)<br>Calibrates a top-p mask for each layer and head, then encodes frequently selected blocks as intervals. |
+| **SALAD**<br>arXiv 2026 | [SALAD: Achieve High-Sparsity Attention via Efficient Linear Attention Tuning for Video Diffusion Transformer](https://arxiv.org/abs/2601.16515)<br>Tunes a lightweight linear branch in parallel with sparse video attention. |
+| **Compact Attention**<br>arXiv 2025<br>Accepted by IEEE Transactions on Multimedia | [Compact Attention: Exploiting Structured Spatio-Temporal Sparsity for Fast Video Generation](https://arxiv.org/abs/2508.12969)<br>Contracts windows by minimizing attention recall lost per unit of computation saved. |
+| **PAROAttention**<br>NeurIPS 2025<br>[Code](https://github.com/jamescsq47/PAROAtten) | [PAROAttention: Pattern-Aware ReOrdering for Efficient Sparse and Quantized Attention in Visual Generation Models](https://arxiv.org/abs/2506.16054)<br>Reorders tokens, thresholds calibrated block sums and reuses a common mask at later steps. |
+| **Sparse-vDiT**<br>arXiv 2025<br>[Project](https://github.com/Peyton-Chen/Sparse-vDiT) | [Sparse-vDiT: Unleashing the Power of Sparse Attention to Accelerate Video Diffusion Transformers](https://arxiv.org/abs/2506.03065)<br>Compares diagonal and stripe templates with dense attention, then batches heads by selected mode. |
+| **DiTFastAttnV2**<br>ICCV 2025 | [DiTFastAttnV2: Head-wise Attention Compression for Multi-Modality Diffusion Transformers](https://arxiv.org/abs/2503.22796)<br>Combines per-head error and measured latency in a joint optimization of compression choices. |
+| **Efficient-vDiT**<br>arXiv 2025 | [Efficient-vDiT: Efficient Video Diffusion Transformers With Attention Tile](https://arxiv.org/abs/2502.06155)<br>Chooses the number of global frames using hidden-state error across sampled denoising steps. |
+| **STA**<br>ICML 2025<br>[Code](https://github.com/hao-ai-lab/FastVideo) | [Fast Video Generation with Sliding Tile Attention](https://arxiv.org/abs/2502.04507)<br>Calibrates per-head 3D windows and slides them in whole tiles to avoid partial blocks. |
+| **LiteVAR**<br>arXiv 2024 | [LiteVAR: Compressing Visual Autoregressive Modelling with Efficient Attention and Quantization](https://arxiv.org/abs/2411.17178)<br>Calibrates windows by retained attention mass and reuses conditional attention outputs in the unconditional branch. |
+| **DiTFastAttn**<br>NeurIPS 2024<br>[Code](https://github.com/thu-nics/DiTFastAttn) | [DiTFastAttn: Attention Compression for Diffusion Transformer Models](https://arxiv.org/abs/2406.08552)<br>Selects windows by output error and reuses the dense-to-window residual from a reference step. |
+
+</details>
 
 <!-- END PAPERS: mechanism-calibrated -->
 
 An offline budget can still drive a dynamic selector. For example, [SVOO][paper:arxiv:2603.18636] profiles sparsity offline and groups queries and keys online.
+
+[↑ Back to top](#survey-guide)
 
 ## Dynamic sparse attention
 
@@ -232,35 +291,35 @@ The lists below include evidence used for selection, reuse and correction. For e
 
 <!-- BEGIN PAPERS: mechanism-pooling -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [PARK: Accurate Block Retrieval for Sparse Attention in Video Diffusion Transformers](https://arxiv.org/abs/2609.38978) | arXiv 2026 | Retrieves high-importance blocks for sparse video diffusion attention. | — |
-| [DraftAttention2: Fast Video Diffusion with Low-Resolution-Guided Mixed-Precision Attention](https://arxiv.org/abs/2609.32628) | arXiv 2026 | Uses low-resolution guidance to allocate precision across video attention computations. | [Project only](https://github.com/anemoi-project/anemoi) |
-| [MotionCraft: Latent World Modeling with Sparse Attention for Visual Upscaling](https://arxiv.org/abs/2608.08553) | arXiv 2026 | Uses soft top-k during training to propagate gradients through selection based on pooled scores. | — |
-| [Wonder: Video World Model Done Better](https://arxiv.org/abs/2607.26037) | arXiv 2026 | Keeps the first and most recent chunks and retrieves top-k historical chunks by pooled query–key similarity. | — |
-| [Sol-Attn: Accelerating Video Generation Inference via On-the-Fly Attention Sparsification](https://arxiv.org/abs/2607.24027) | arXiv 2026 | Predicts a threshold from pooled key statistics and consumes selected blocks inside the same kernel. | — |
-| [Light Interaction: Training-Free Inference Acceleration for Interactive Video World Models](https://arxiv.org/abs/2605.31158) | arXiv 2026 | Preserves text context and fuses block layout conversion with pooling for interactive video. | — |
-| [Veda: Scalable Video Diffusion via Distilled Sparse Attention](https://arxiv.org/abs/2605.30325) | ICML 2026 | Learns per-head tile scores and overlaps loading selected KV tiles with matrix multiplication. | — |
-| [DFSAttn: Dynamic Fine-grained Sparse Attention for Efficient Video Generation](https://arxiv.org/abs/2605.23445) | ICML 2026 | Pools queries and keys within sub-blocks, aggregates scores into block masks and reuses them across steps. | [DFSAttn](https://github.com/jessica-hujie/DFSAttn) |
-| [Efficient Long-Context Modeling in Diffusion Language Models via Block Approximate Sparse Attention](https://arxiv.org/abs/2605.19726) | CVPR Findings 2026 | Scores downsampled blocks to select interactions in diffusion language models and tests the selector on Wan2.1 video generation. | — |
-| [ElasticDiT: Efficient Diffusion Transformers via Elastic Architecture and Sparse Attention for High-Resolution Image Generation on Mobile Devices](https://arxiv.org/abs/2605.15684) | arXiv 2026 | Shifts image blocks across layers and masks the lowest-scoring blocks using mean-pooled queries and keys. | — |
-| [HEART: Exploiting Head Heterogeneity in Sparse Attention for Video Diffusion](https://arxiv.org/abs/2605.14513) | arXiv 2026 | Detects drift in pooled features to refresh masks and coordinates head decisions at the layer level. | — |
-| [LIVEditor-14B: Lightning Unified Video Editing via In-Context Sparse Attention](https://arxiv.org/abs/2605.04569) | ICML 2026 | Packs selected context and routes queries with large estimated approximation error to exact attention. | [LIVEditor-14B](https://github.com/xie-lab-ml/Lightning-Unified-Video-Editor-via-In-Context-Sparse-Attention) |
-| [Ride the Wave: Precision-Allocated Sparse Attention for Smooth Video Generation](https://arxiv.org/abs/2604.12219) | arXiv 2026 | Perturbs block rankings and prefetches grouped Taylor statistics to compensate skipped blocks. | — |
-| [VecAttention: Vector-wise Sparse Attention for Accelerating Long Context Inference](https://arxiv.org/abs/2603.29494) | CVPR 2026 | Scores keys individually against pooled queries and tests each score against the running maximum. | [VecAttention](https://github.com/anminliu/VecAttention) |
-| [SpargeAttention2: Trainable Sparse Attention via Hybrid Top-k+Top-p Masking and Distillation Fine-Tuning](https://arxiv.org/abs/2602.13515) | arXiv 2026 | Combines top-k and top-p masks from pooled attention scores to retain a minimum context and cover diffuse attention. | — |
-| [SLA2: Sparse-Linear Attention with Learnable Routing and QAT](https://arxiv.org/abs/2602.12675) | arXiv 2026 | Learns projections of pooled queries and keys with relaxed top-k routing for sparse and linear branches. | — |
-| [PISA: Piecewise Sparse Attention Is Wiser for Efficient Diffusion Transformers](https://arxiv.org/abs/2602.01077) | NeurIPS 2026 | Adds Taylor estimates for omitted blocks and shares first-order statistics to limit memory reads. | [PISA](https://github.com/xie-lab-ml/piecewise-sparse-attention) |
-| [RainFusion2.0: Temporal-Spatial Awareness and Hardware-Efficient Block-wise Sparse Attention](https://arxiv.org/abs/2512.24086) | arXiv 2025 | Predicts masks with block means, reorders spatiotemporal tokens and preserves first-frame links in both directions. | — |
-| [PSA: Pyramid Sparse Attention for Efficient Video Understanding and Generation](https://arxiv.org/abs/2512.04025) | arXiv 2025 | Uses sampled maxima to allocate higher-resolution KV representations to important regions. | [Pyramid-Sparse-Attention](https://github.com/ziplab/Pyramid-Sparse-Attention) |
-| [Rectified SpaAttn: Revisiting Attention Sparsity for Efficient Video Generation](https://arxiv.org/abs/2511.19835) | arXiv 2025 | Estimates retained attention mass from pooled full-context weights and rescales the sparse result. | [Rectified-SpaAttn](https://github.com/BienLuky/Rectified-SpaAttn) |
-| [LongCat-Video Technical Report](https://arxiv.org/abs/2510.22200) | arXiv 2025 | Pools 3D video blocks and fixes the key-block count per query block to balance training work. | [LongCat-Video](https://github.com/meituan-longcat/LongCat-Video) |
-| [SLA: Beyond Sparsity in Diffusion Transformers via Fine-Tunable Sparse-Linear Attention](https://arxiv.org/abs/2509.24006) | ICLR 2026 | Evaluates critical blocks exactly and learns a projection of linear attention over marginal blocks. | [SLA](https://github.com/thu-ml/SLA) |
-| [FG-Attn: Leveraging Fine-Grained Sparse Attention in Video Diffusion Models](https://arxiv.org/abs/2509.16518) | arXiv 2025 | Uses different query and key group sizes and schedules the longest KV lists first. | — |
-| [Direct3D-S2: Gigascale 3D Generation Made Easy with Spatial Sparse Attention](https://arxiv.org/abs/2505.17412) | NeurIPS 2025 | Learns sparse 3D convolutional descriptors to score spatial blocks in a sparse volume. | [Direct3D-S2](https://github.com/DreamTechAI/Direct3D-S2) |
-| [VSA: Faster Video Diffusion with Trainable Sparse Attention](https://arxiv.org/abs/2505.13389) | NeurIPS 2025 | Trains a coarse selector and evaluates fine attention inside selected video cubes aligned with tiles. | [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
-| [DraftAttention: Fast Video Diffusion via Low-Resolution Attention Guidance](https://arxiv.org/abs/2505.14708) | arXiv 2025 | Averages regional queries and keys to rank regions before computing detailed attention. | [DraftAttention](https://github.com/shawnricecake/draft-attention) |
-| [SpargeAttention: Accurate and Training-free Sparse Attention Accelerating Any Model Inference](https://arxiv.org/abs/2502.18137) | ICML 2025 | Screens blocks with pooled features and skips further work using running softmax maxima. | [SpargeAttn](https://github.com/thu-ml/SpargeAttn) |
+| Method | Paper and key idea |
+| --- | --- |
+| **PARK**<br>arXiv 2026 | [PARK: Accurate Block Retrieval for Sparse Attention in Video Diffusion Transformers](https://arxiv.org/abs/2609.38978)<br>Retrieves high-importance blocks for sparse video diffusion attention. |
+| **DraftAttention2**<br>arXiv 2026<br>[Project](https://github.com/anemoi-project/anemoi) | [DraftAttention2: Fast Video Diffusion with Low-Resolution-Guided Mixed-Precision Attention](https://arxiv.org/abs/2609.32628)<br>Uses low-resolution guidance to allocate precision across video attention computations. |
+| **MotionCraft**<br>arXiv 2026 | [MotionCraft: Latent World Modeling with Sparse Attention for Visual Upscaling](https://arxiv.org/abs/2608.08553)<br>Uses soft top-k during training to propagate gradients through selection based on pooled scores. |
+| **Wonder**<br>arXiv 2026 | [Wonder: Video World Model Done Better](https://arxiv.org/abs/2607.26037)<br>Keeps the first and most recent chunks and retrieves top-k historical chunks by pooled query–key similarity. |
+| **Sol-Attn**<br>arXiv 2026 | [Sol-Attn: Accelerating Video Generation Inference via On-the-Fly Attention Sparsification](https://arxiv.org/abs/2607.24027)<br>Predicts a threshold from pooled key statistics and consumes selected blocks inside the same kernel. |
+| **Light Interaction**<br>arXiv 2026 | [Light Interaction: Training-Free Inference Acceleration for Interactive Video World Models](https://arxiv.org/abs/2605.31158)<br>Preserves text context and fuses block layout conversion with pooling for interactive video. |
+| **Veda**<br>ICML 2026 | [Veda: Scalable Video Diffusion via Distilled Sparse Attention](https://arxiv.org/abs/2605.30325)<br>Learns per-head tile scores and overlaps loading selected KV tiles with matrix multiplication. |
+| **DFSAttn**<br>ICML 2026<br>[Code](https://github.com/jessica-hujie/DFSAttn) | [DFSAttn: Dynamic Fine-grained Sparse Attention for Efficient Video Generation](https://arxiv.org/abs/2605.23445)<br>Pools queries and keys within sub-blocks, aggregates scores into block masks and reuses them across steps. |
+| **BA-Att**<br>CVPR Findings 2026 | [Efficient Long-Context Modeling in Diffusion Language Models via Block Approximate Sparse Attention](https://arxiv.org/abs/2605.19726)<br>Scores downsampled blocks to select interactions in diffusion language models and tests the selector on Wan2.1 video generation. |
+| **ElasticDiT**<br>arXiv 2026 | [ElasticDiT: Efficient Diffusion Transformers via Elastic Architecture and Sparse Attention for High-Resolution Image Generation on Mobile Devices](https://arxiv.org/abs/2605.15684)<br>Shifts image blocks across layers and masks the lowest-scoring blocks using mean-pooled queries and keys. |
+| **HEART**<br>arXiv 2026 | [HEART: Exploiting Head Heterogeneity in Sparse Attention for Video Diffusion](https://arxiv.org/abs/2605.14513)<br>Detects drift in pooled features to refresh masks and coordinates head decisions at the layer level. |
+| **LIVEditor-14B**<br>ICML 2026<br>[Code](https://github.com/xie-lab-ml/Lightning-Unified-Video-Editor-via-In-Context-Sparse-Attention) | [LIVEditor-14B: Lightning Unified Video Editing via In-Context Sparse Attention](https://arxiv.org/abs/2605.04569)<br>Packs selected context and routes queries with large estimated approximation error to exact attention. |
+| **PASA**<br>arXiv 2026 | [Ride the Wave: Precision-Allocated Sparse Attention for Smooth Video Generation](https://arxiv.org/abs/2604.12219)<br>Perturbs block rankings and prefetches grouped Taylor statistics to compensate skipped blocks. |
+| **VecAttention**<br>CVPR 2026<br>[Code](https://github.com/anminliu/VecAttention) | [VecAttention: Vector-wise Sparse Attention for Accelerating Long Context Inference](https://arxiv.org/abs/2603.29494)<br>Scores keys individually against pooled queries and tests each score against the running maximum. |
+| **SpargeAttention2**<br>arXiv 2026 | [SpargeAttention2: Trainable Sparse Attention via Hybrid Top-k+Top-p Masking and Distillation Fine-Tuning](https://arxiv.org/abs/2602.13515)<br>Combines top-k and top-p masks from pooled attention scores to retain a minimum context and cover diffuse attention. |
+| **SLA2**<br>arXiv 2026 | [SLA2: Sparse-Linear Attention with Learnable Routing and QAT](https://arxiv.org/abs/2602.12675)<br>Learns projections of pooled queries and keys with relaxed top-k routing for sparse and linear branches. |
+| **PISA**<br>NeurIPS 2026<br>[Code](https://github.com/xie-lab-ml/piecewise-sparse-attention) | [PISA: Piecewise Sparse Attention Is Wiser for Efficient Diffusion Transformers](https://arxiv.org/abs/2602.01077)<br>Adds Taylor estimates for omitted blocks and shares first-order statistics to limit memory reads. |
+| **RainFusion2.0**<br>arXiv 2025 | [RainFusion2.0: Temporal-Spatial Awareness and Hardware-Efficient Block-wise Sparse Attention](https://arxiv.org/abs/2512.24086)<br>Predicts masks with block means, reorders spatiotemporal tokens and preserves first-frame links in both directions. |
+| **PSA**<br>arXiv 2025<br>[Code](https://github.com/ziplab/Pyramid-Sparse-Attention) | [PSA: Pyramid Sparse Attention for Efficient Video Understanding and Generation](https://arxiv.org/abs/2512.04025)<br>Uses sampled maxima to allocate higher-resolution KV representations to important regions. |
+| **Rectified SpaAttn**<br>arXiv 2025<br>[Code](https://github.com/BienLuky/Rectified-SpaAttn) | [Rectified SpaAttn: Revisiting Attention Sparsity for Efficient Video Generation](https://arxiv.org/abs/2511.19835)<br>Estimates retained attention mass from pooled full-context weights and rescales the sparse result. |
+| **LongCat-Video**<br>arXiv 2025<br>[Code](https://github.com/meituan-longcat/LongCat-Video) | [LongCat-Video Technical Report](https://arxiv.org/abs/2510.22200)<br>Pools 3D video blocks and fixes the key-block count per query block to balance training work. |
+| **SLA**<br>ICLR 2026<br>[Code](https://github.com/thu-ml/SLA) | [SLA: Beyond Sparsity in Diffusion Transformers via Fine-Tunable Sparse-Linear Attention](https://arxiv.org/abs/2509.24006)<br>Evaluates critical blocks exactly and learns a projection of linear attention over marginal blocks. |
+| **FG-Attn**<br>arXiv 2025 | [FG-Attn: Leveraging Fine-Grained Sparse Attention in Video Diffusion Models](https://arxiv.org/abs/2509.16518)<br>Uses different query and key group sizes and schedules the longest KV lists first. |
+| **Direct3D-S2**<br>NeurIPS 2025<br>[Code](https://github.com/DreamTechAI/Direct3D-S2) | [Direct3D-S2: Gigascale 3D Generation Made Easy with Spatial Sparse Attention](https://arxiv.org/abs/2505.17412)<br>Learns sparse 3D convolutional descriptors to score spatial blocks in a sparse volume. |
+| **VSA**<br>NeurIPS 2025<br>[Code](https://github.com/hao-ai-lab/FastVideo) | [VSA: Faster Video Diffusion with Trainable Sparse Attention](https://arxiv.org/abs/2505.13389)<br>Trains a coarse selector and evaluates fine attention inside selected video cubes aligned with tiles. |
+| **DraftAttention**<br>arXiv 2025<br>[Code](https://github.com/shawnricecake/draft-attention) | [DraftAttention: Fast Video Diffusion via Low-Resolution Attention Guidance](https://arxiv.org/abs/2505.14708)<br>Averages regional queries and keys to rank regions before computing detailed attention. |
+| **SpargeAttention**<br>ICML 2025<br>[Code](https://github.com/thu-ml/SpargeAttn) | [SpargeAttention: Accurate and Training-free Sparse Attention Accelerating Any Model Inference](https://arxiv.org/abs/2502.18137)<br>Screens blocks with pooled features and skips further work using running softmax maxima. |
 
 <!-- END PAPERS: mechanism-pooling -->
 
@@ -271,23 +330,23 @@ The lists below include evidence used for selection, reuse and correction. For e
 
 <!-- BEGIN PAPERS: mechanism-sampling -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [InstaGen: Group-Shared Importance Sampling for Fast Video Generation](https://arxiv.org/abs/2611.08610) | arXiv 2026 | Shares importance samples across groups of video queries. | — |
-| [AB-Attention: Accurate Block Attention for Accelerating Video Diffusion Transformers](https://arxiv.org/abs/2610.39663) | arXiv 2026 | Improves block selection accuracy in video diffusion transformers. | [AB-Attention](https://github.com/InfRec-Cardinal/AB-Attention) |
-| [Sparse Attention for Video Generation Acceleration via Growing Sparsity and Reduced Search](https://arxiv.org/abs/2610.21129) | arXiv 2026 | Increases sparsity during denoising and reuses earlier selections to reduce search. | — |
-| [Competition Domains Matter: Selective Head Globalization for Training-Free Sparse Attention in Video Diffusion Transformers](https://arxiv.org/abs/2610.14672) | arXiv 2026 | Shares a ranking pool across low-entropy heads while retaining local selection elsewhere. | — |
-| [Partition the Support, Reconstruct the Residual: Training-Free Sparse Attention for Video Generation and World Models](https://arxiv.org/abs/2608.18484) | arXiv 2026 | Uses sampled queries to group keys and fits a low-rank residual from a small set of exact attention outputs. | [Project only](https://github.com/PardisTaghavi/SparsePR) |
-| [Token Radius Attention for Efficient Video Generation](https://arxiv.org/abs/2608.02504) | arXiv 2026 | Estimates token budgets from entropy and reuses warm-up masks after rounding selections to blocks. | [Token-Radius-Attention](https://github.com/IF-LAB-PKU/Token-Radius-Attention) |
-| [Entropy-Aware Dynamic KV Cache Sparsification for Autoregressive Image Generation and Editing](https://proceedings.mlr.press/v306/tong26k.html) | ICML 2026 | Adapts the KV budget to entropy during autoregressive image generation and editing. | — |
-| [Training-free sparse attention based on cumulative energy filtering](https://arxiv.org/abs/2606.16317) | arXiv 2026 | Compares a tile maximum with running normalization statistics to bound its attention contribution. | — |
-| [DSA: Efficient Inference For Video Generation Models via Distributed Sparse Attention](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf) | ICLR 2026 | Votes on patterns using local sequence slices and exchanges only neighboring KV data and shared sinks. | — |
-| [PSA: Pyramid Sparse Attention for Efficient Video Understanding and Generation](https://arxiv.org/abs/2512.04025) | arXiv 2025 | Uses sampled maxima to allocate higher-resolution KV representations to important regions. | [Pyramid-Sparse-Attention](https://github.com/ziplab/Pyramid-Sparse-Attention) |
-| [BLADE: Block-Sparse Attention Meets Step Distillation for Efficient Video Generation](https://arxiv.org/abs/2508.10774) | ICLR 2026 | Jointly trains adaptive block masks and a step-distilled video generator using sampled maxima to score blocks. | — |
-| [RainFusion: Adaptive Video Generation Acceleration via Multi-Dimensional Visual Redundancy](https://arxiv.org/abs/2505.21036) | arXiv 2025 | Chooses between spatial, temporal and textural patterns online using estimated retained mass. | — |
-| [XAttention: Block Sparse Attention with Antidiagonal Scoring](https://arxiv.org/abs/2503.16428) | ICML 2025 | Estimates block importance from strided antidiagonals and keeps enough estimated attention mass. | [x-attention](https://github.com/mit-han-lab/x-attention) |
-| [Sparse VideoGen: Accelerating Video Diffusion Transformers with Spatial-Temporal Sparsity](https://arxiv.org/abs/2502.01776) | ICML 2025 | Tests spatial and temporal masks on sampled queries and makes temporal keys contiguous. | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
-| [Semantic Layout Manipulation with High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288) | arXiv 2020 | Propagates reference-image matches between neighboring queries and searches near existing matches. | — |
+| Method | Paper and key idea |
+| --- | --- |
+| **InstaGen**<br>arXiv 2026 | [InstaGen: Group-Shared Importance Sampling for Fast Video Generation](https://arxiv.org/abs/2611.08610)<br>Shares importance samples across groups of video queries. |
+| **AB-Attention**<br>arXiv 2026<br>[Code](https://github.com/InfRec-Cardinal/AB-Attention) | [AB-Attention: Accurate Block Attention for Accelerating Video Diffusion Transformers](https://arxiv.org/abs/2610.39663)<br>Improves block selection accuracy in video diffusion transformers. |
+| **GSRS**<br>arXiv 2026 | [Sparse Attention for Video Generation Acceleration via Growing Sparsity and Reduced Search](https://arxiv.org/abs/2610.21129)<br>Increases sparsity during denoising and reuses earlier selections to reduce search. |
+| **Selective head globalization**<br>arXiv 2026 | [Competition Domains Matter: Selective Head Globalization for Training-Free Sparse Attention in Video Diffusion Transformers](https://arxiv.org/abs/2610.14672)<br>Shares a ranking pool across low-entropy heads while retaining local selection elsewhere. |
+| **SparsePR**<br>arXiv 2026<br>[Project](https://github.com/PardisTaghavi/SparsePR) | [Partition the Support, Reconstruct the Residual: Training-Free Sparse Attention for Video Generation and World Models](https://arxiv.org/abs/2608.18484)<br>Uses sampled queries to group keys and fits a low-rank residual from a small set of exact attention outputs. |
+| **Token Radius Attention**<br>arXiv 2026<br>[Code](https://github.com/IF-LAB-PKU/Token-Radius-Attention) | [Token Radius Attention for Efficient Video Generation](https://arxiv.org/abs/2608.02504)<br>Estimates token budgets from entropy and reuses warm-up masks after rounding selections to blocks. |
+| **Entropy-aware KV**<br>ICML 2026 | [Entropy-Aware Dynamic KV Cache Sparsification for Autoregressive Image Generation and Editing](https://proceedings.mlr.press/v306/tong26k.html)<br>Adapts the KV budget to entropy during autoregressive image generation and editing. |
+| **DynSparse**<br>arXiv 2026 | [Training-free sparse attention based on cumulative energy filtering](https://arxiv.org/abs/2606.16317)<br>Compares a tile maximum with running normalization statistics to bound its attention contribution. |
+| **DSA**<br>ICLR 2026 | [DSA: Efficient Inference For Video Generation Models via Distributed Sparse Attention](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf)<br>Votes on patterns using local sequence slices and exchanges only neighboring KV data and shared sinks. |
+| **PSA**<br>arXiv 2025<br>[Code](https://github.com/ziplab/Pyramid-Sparse-Attention) | [PSA: Pyramid Sparse Attention for Efficient Video Understanding and Generation](https://arxiv.org/abs/2512.04025)<br>Uses sampled maxima to allocate higher-resolution KV representations to important regions. |
+| **BLADE**<br>ICLR 2026 | [BLADE: Block-Sparse Attention Meets Step Distillation for Efficient Video Generation](https://arxiv.org/abs/2508.10774)<br>Jointly trains adaptive block masks and a step-distilled video generator using sampled maxima to score blocks. |
+| **RainFusion**<br>arXiv 2025 | [RainFusion: Adaptive Video Generation Acceleration via Multi-Dimensional Visual Redundancy](https://arxiv.org/abs/2505.21036)<br>Chooses between spatial, temporal and textural patterns online using estimated retained mass. |
+| **XAttention**<br>ICML 2025<br>[Code](https://github.com/mit-han-lab/x-attention) | [XAttention: Block Sparse Attention with Antidiagonal Scoring](https://arxiv.org/abs/2503.16428)<br>Estimates block importance from strided antidiagonals and keeps enough estimated attention mass. |
+| **SVG**<br>ICML 2025<br>[Code](https://github.com/svg-project/Sparse-VideoGen) | [Sparse VideoGen: Accelerating Video Diffusion Transformers with Spatial-Temporal Sparsity](https://arxiv.org/abs/2502.01776)<br>Tests spatial and temporal masks on sampled queries and makes temporal keys contiguous. |
+| **High-Resolution Sparse Attention**<br>arXiv 2020 | [Semantic Layout Manipulation with High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288)<br>Propagates reference-image matches between neighboring queries and searches near existing matches. |
 
 <!-- END PAPERS: mechanism-sampling -->
 
@@ -298,25 +357,25 @@ The lists below include evidence used for selection, reuse and correction. For e
 
 <!-- BEGIN PAPERS: mechanism-clustering -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [Token2Tile: Token-Wise Sparse Attention with Tile Execution through a Low-Rank Space for Video DiTs](https://arxiv.org/abs/2611.17930) | arXiv 2026 | Maps token-level selection through a low-rank space to tile execution. | — |
-| [ESTRA: Enabling Extreme Attention Sparsity for Training-Free Video Diffusion Acceleration](https://arxiv.org/abs/2611.10448) | arXiv 2026 | Concentrates exact computation on a small fraction of interactions and refines the approximation. | — |
-| [CineMem: Attention-Aligned Fine-grained Memory Retrieval for Multi-Shot Long Video Generation](https://arxiv.org/abs/2610.17926) | arXiv 2026 | Retrieves fine-grained memories for consistency across shots. | — |
-| [iCATS: Fast Video Generation via Interaction-Aware Sparse Attention and Timestep-Adaptive Sparsity](https://arxiv.org/abs/2610.11302) | NeurIPS 2026 | Adapts sparsity across denoising steps using interaction patterns. | — |
-| [ClusterAttention: A training-free speedup of bidirectional attention](https://arxiv.org/abs/2608.26965) | arXiv 2026 | Splits tokens into fixed-size clusters and uses weighted means to compensate for unselected clusters. | — |
-| [Partition the Support, Reconstruct the Residual: Training-Free Sparse Attention for Video Generation and World Models](https://arxiv.org/abs/2608.18484) | arXiv 2026 | Uses sampled queries to group keys and fits a low-rank residual from a small set of exact attention outputs. | [Project only](https://github.com/PardisTaghavi/SparsePR) |
-| [SCOPE: Subspace Clustering with Online Per-Head Top-K Estimation for Sparse Video Attention](https://arxiv.org/abs/2608.12780) | arXiv 2026 | Clusters keys in rotary subspaces and estimates a per-head minimum count for mass-based selection. | — |
-| [HyperVAttention: Efficient Sparse Attention with Spatio-Temporal Clustering for Video Diffusion](https://arxiv.org/abs/2607.03012) | NeurIPS 2026 | Merges small query clusters by estimating rounded tile costs and the union of their selected keys. | — |
-| [AdaCluster: Adaptive Query-Key Clustering for Sparse Attention in Video Generation](https://arxiv.org/abs/2604.18348) | CVPR 2026 | Seeds query and key clustering with centroids from the preceding denoising step. | [Adacluster](https://github.com/USTC-MLSys/Adacluster) |
-| [Attention Sparsity is Input-Stable: Training-Free Sparse Attention for Video Generation via Offline Sparsity Profiling and Online QK Co-Clustering](https://arxiv.org/abs/2603.18636) | ICML 2026 | Alternates query and key clustering and reuses group assignments between scheduled updates. | [SVOO](https://github.com/Mutual-Luo/SVOO) |
-| [SVG-EAR: Parameter-Free Linear Compensation for Sparse Video Generation via Error-aware Routing](https://arxiv.org/abs/2603.08982) | ECCV 2026 | Ranks blocks by expected compensation error per cost and estimates the rest with cluster means. | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
-| [SLA2: Sparse-Linear Attention with Learnable Routing and QAT](https://arxiv.org/abs/2602.12675) | arXiv 2026 | Learns projections of pooled queries and keys with relaxed top-k routing for sparse and linear branches. | — |
-| [Fast Autoregressive Video Diffusion and World Models with Temporal Cache Compression and Sparse Attention](https://arxiv.org/abs/2602.01801) | ICML 2026 | Uses random projections and low-bit bucket matching to retrieve relevant autoregressive history. | — |
-| [Sparse VideoGen2: Accelerate Video Generation with Sparse Attention via Semantic-Aware Permutation](https://arxiv.org/abs/2505.18875) | NeurIPS 2025 | Reuses centroids, selects key clusters by cumulative mass and packs each cluster contiguously. | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
-| [DSV: Exploiting Dynamic Sparsity to Accelerate Large-Scale Video DiT Training](https://arxiv.org/abs/2502.07590) | arXiv 2025 | Fuses projected scoring with incremental top-k and shares the center query's keys across a cube. | — |
-| [Efficient Content-Based Sparse Attention with Routing Transformers](https://arxiv.org/abs/2003.05997) | TACL 2021 | Routes tokens by online spherical k-means with a fixed capacity per centroid. | — |
-| [Reformer: The Efficient Transformer](https://arxiv.org/abs/2001.04451) | ICLR 2020 | Hashes projected queries and keys into buckets so nearby features can attend together. | [Trax](https://github.com/google/trax) |
+| Method | Paper and key idea |
+| --- | --- |
+| **Token2Tile**<br>arXiv 2026 | [Token2Tile: Token-Wise Sparse Attention with Tile Execution through a Low-Rank Space for Video DiTs](https://arxiv.org/abs/2611.17930)<br>Maps token-level selection through a low-rank space to tile execution. |
+| **ESTRA**<br>arXiv 2026 | [ESTRA: Enabling Extreme Attention Sparsity for Training-Free Video Diffusion Acceleration](https://arxiv.org/abs/2611.10448)<br>Concentrates exact computation on a small fraction of interactions and refines the approximation. |
+| **CineMem**<br>arXiv 2026 | [CineMem: Attention-Aligned Fine-grained Memory Retrieval for Multi-Shot Long Video Generation](https://arxiv.org/abs/2610.17926)<br>Retrieves fine-grained memories for consistency across shots. |
+| **iCATS**<br>NeurIPS 2026 | [iCATS: Fast Video Generation via Interaction-Aware Sparse Attention and Timestep-Adaptive Sparsity](https://arxiv.org/abs/2610.11302)<br>Adapts sparsity across denoising steps using interaction patterns. |
+| **ClusterAttention**<br>arXiv 2026 | [ClusterAttention: A training-free speedup of bidirectional attention](https://arxiv.org/abs/2608.26965)<br>Splits tokens into fixed-size clusters and uses weighted means to compensate for unselected clusters. |
+| **SparsePR**<br>arXiv 2026<br>[Project](https://github.com/PardisTaghavi/SparsePR) | [Partition the Support, Reconstruct the Residual: Training-Free Sparse Attention for Video Generation and World Models](https://arxiv.org/abs/2608.18484)<br>Uses sampled queries to group keys and fits a low-rank residual from a small set of exact attention outputs. |
+| **SCOPE**<br>arXiv 2026 | [SCOPE: Subspace Clustering with Online Per-Head Top-K Estimation for Sparse Video Attention](https://arxiv.org/abs/2608.12780)<br>Clusters keys in rotary subspaces and estimates a per-head minimum count for mass-based selection. |
+| **HyperVAttention**<br>NeurIPS 2026 | [HyperVAttention: Efficient Sparse Attention with Spatio-Temporal Clustering for Video Diffusion](https://arxiv.org/abs/2607.03012)<br>Merges small query clusters by estimating rounded tile costs and the union of their selected keys. |
+| **AdaCluster**<br>CVPR 2026<br>[Code](https://github.com/USTC-MLSys/Adacluster) | [AdaCluster: Adaptive Query-Key Clustering for Sparse Attention in Video Generation](https://arxiv.org/abs/2604.18348)<br>Seeds query and key clustering with centroids from the preceding denoising step. |
+| **SVOO**<br>ICML 2026<br>[Code](https://github.com/Mutual-Luo/SVOO) | [Attention Sparsity is Input-Stable: Training-Free Sparse Attention for Video Generation via Offline Sparsity Profiling and Online QK Co-Clustering](https://arxiv.org/abs/2603.18636)<br>Alternates query and key clustering and reuses group assignments between scheduled updates. |
+| **SVG-EAR**<br>ECCV 2026<br>[Code](https://github.com/svg-project/Sparse-VideoGen) | [SVG-EAR: Parameter-Free Linear Compensation for Sparse Video Generation via Error-aware Routing](https://arxiv.org/abs/2603.08982)<br>Ranks blocks by expected compensation error per cost and estimates the rest with cluster means. |
+| **SLA2**<br>arXiv 2026 | [SLA2: Sparse-Linear Attention with Learnable Routing and QAT](https://arxiv.org/abs/2602.12675)<br>Learns projections of pooled queries and keys with relaxed top-k routing for sparse and linear branches. |
+| **FAST-AR**<br>ICML 2026 | [Fast Autoregressive Video Diffusion and World Models with Temporal Cache Compression and Sparse Attention](https://arxiv.org/abs/2602.01801)<br>Uses random projections and low-bit bucket matching to retrieve relevant autoregressive history. |
+| **SVG2**<br>NeurIPS 2025<br>[Code](https://github.com/svg-project/Sparse-VideoGen) | [Sparse VideoGen2: Accelerate Video Generation with Sparse Attention via Semantic-Aware Permutation](https://arxiv.org/abs/2505.18875)<br>Reuses centroids, selects key clusters by cumulative mass and packs each cluster contiguously. |
+| **DSV**<br>arXiv 2025 | [DSV: Exploiting Dynamic Sparsity to Accelerate Large-Scale Video DiT Training](https://arxiv.org/abs/2502.07590)<br>Fuses projected scoring with incremental top-k and shares the center query's keys across a cube. |
+| **Routing Transformer**<br>TACL 2021 | [Efficient Content-Based Sparse Attention with Routing Transformers](https://arxiv.org/abs/2003.05997)<br>Routes tokens by online spherical k-means with a fixed capacity per centroid. |
+| **Reformer**<br>ICLR 2020<br>[Code](https://github.com/google/trax) | [Reformer: The Efficient Transformer](https://arxiv.org/abs/2001.04451)<br>Hashes projected queries and keys into buckets so nearby features can attend together. |
 
 <!-- END PAPERS: mechanism-clustering -->
 
@@ -327,14 +386,14 @@ The lists below include evidence used for selection, reuse and correction. For e
 
 <!-- BEGIN PAPERS: mechanism-learned -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [Learning-to-Memorize: Dynamic Context Management for Long-Horizon Autoregressive Video Generation](https://arxiv.org/abs/2611.01858) | NeurIPS 2026 | Manages retained history dynamically across long autoregressive rollouts. | — |
-| [MosaiChunk: Compositing Spatio-Temporal Memory for Autoregressive Video Generation](https://arxiv.org/abs/2610.02153) | arXiv 2026 | Composes past spatial and temporal information into memory chunks. | — |
-| [Veda: Scalable Video Diffusion via Distilled Sparse Attention](https://arxiv.org/abs/2605.30325) | ICML 2026 | Learns per-head tile scores and overlaps loading selected KV tiles with matrix multiplication. | — |
-| [MoGA: Mixture-of-Groups Attention for End-to-End Long Video Generation](https://arxiv.org/abs/2510.18692) | ICLR 2026 | Learns balanced token routes and packs queries, keys and values in the same group order. | — |
-| [Direct3D-S2: Gigascale 3D Generation Made Easy with Spatial Sparse Attention](https://arxiv.org/abs/2505.17412) | NeurIPS 2025 | Learns sparse 3D convolutional descriptors to score spatial blocks in a sparse volume. | [Direct3D-S2](https://github.com/DreamTechAI/Direct3D-S2) |
-| [Sparse Sinkhorn Attention](https://arxiv.org/abs/2002.11296) | ICML 2020 | Learns to reorder blocks with Sinkhorn normalization before local attention. | — |
+| Method | Paper and key idea |
+| --- | --- |
+| **Learning-to-Memorize**<br>NeurIPS 2026 | [Learning-to-Memorize: Dynamic Context Management for Long-Horizon Autoregressive Video Generation](https://arxiv.org/abs/2611.01858)<br>Manages retained history dynamically across long autoregressive rollouts. |
+| **MosaiChunk**<br>arXiv 2026 | [MosaiChunk: Compositing Spatio-Temporal Memory for Autoregressive Video Generation](https://arxiv.org/abs/2610.02153)<br>Composes past spatial and temporal information into memory chunks. |
+| **Veda**<br>ICML 2026 | [Veda: Scalable Video Diffusion via Distilled Sparse Attention](https://arxiv.org/abs/2605.30325)<br>Learns per-head tile scores and overlaps loading selected KV tiles with matrix multiplication. |
+| **MoGA**<br>ICLR 2026 | [MoGA: Mixture-of-Groups Attention for End-to-End Long Video Generation](https://arxiv.org/abs/2510.18692)<br>Learns balanced token routes and packs queries, keys and values in the same group order. |
+| **Direct3D-S2**<br>NeurIPS 2025<br>[Code](https://github.com/DreamTechAI/Direct3D-S2) | [Direct3D-S2: Gigascale 3D Generation Made Easy with Spatial Sparse Attention](https://arxiv.org/abs/2505.17412)<br>Learns sparse 3D convolutional descriptors to score spatial blocks in a sparse volume. |
+| **Sparse Sinkhorn**<br>ICML 2020 | [Sparse Sinkhorn Attention](https://arxiv.org/abs/2002.11296)<br>Learns to reorder blocks with Sinkhorn normalization before local attention. |
 
 <!-- END PAPERS: mechanism-learned -->
 
@@ -355,6 +414,8 @@ Ranked selection retains a fixed count (top-k) or enough estimated attention mas
 | Required or retrieved context | [Velox][paper:arxiv:2610.22311], [WorldAttention][paper:arxiv:2609.34606], [Light Interaction][paper:arxiv:2605.31158], [RainFusion2.0][paper:arxiv:2512.24086], [ViewRoPE][paper:arxiv:2602.07854], [Wonder][paper:arxiv:2607.26037], [WorldKV][paper:arxiv:2605.22718], [ReWorld][paper:arxiv:2608.23565], [Sparse Forcing][paper:arxiv:2604.21221], [SparSTAR][paper:arxiv:2608.10519] |
 
 Two masks with the same budget can cover different context. [Jenga][paper:arxiv:2505.16864] first reserves a fraction of the highest-scoring blocks and then adds blocks until it covers enough estimated mass. [Light Forcing][paper:arxiv:2602.04789] narrows the candidate set by retrieving frames before selecting individual blocks.
+
+[↑ Back to top](#survey-guide)
 
 ## Auxiliary mechanisms
 
@@ -378,6 +439,8 @@ Restricting support omits value contributions and changes the normalization of r
 | Rescale retained attention weights | [Re-ttention][paper:arxiv:2505.22918], [Rectified SpaAttn][paper:arxiv:2511.19835] |
 | Recover omitted contributions with pooled, linear, or Taylor approximations | [PoCoAttn][paper:arxiv:2611.20307], [ESTRA][paper:arxiv:2611.10448], [DecoupAttn][paper:arxiv:2611.05917], [Sink-Sparse Hybrid Attention][paper:arxiv:2610.22975], [SLA][paper:arxiv:2509.24006], [SVG-EAR][paper:arxiv:2603.08982], [ClusterAttention][paper:arxiv:2608.26965], [PISA][paper:arxiv:2602.01077], [PASA][paper:arxiv:2604.12219] |
 | Fall back to a fuller attention computation | [LIVEditor-14B][paper:arxiv:2605.04569], [Sparse-vDiT][paper:arxiv:2506.03065], [HeadCast][paper:arxiv:2607.20125] |
+
+[↑ Back to top](#survey-guide)
 
 ## Algorithm–system co-design
 
@@ -429,6 +492,8 @@ As in Table III, a dash marks an unlisted detail. For example, §V-D3 describes 
 | Refresh and correction cost | [HEART][paper:arxiv:2605.14513] detects drift on pooled features. [PISA][paper:arxiv:2602.01077] shares a first-order statistic across blocks to reduce memory reads. |
 
 **Bidirectional diffusion** repeatedly evaluates the full sequence of queries. Measure how much tile work the mask eliminates and how often the selector runs. **Autoregressive decoding** may issue very few queries against a long KV history. Check how much history fits on the device and how much data each retrieval moves.
+
+[↑ Back to top](#survey-guide)
 
 ## Evaluation benchmarks and metrics
 
@@ -491,6 +556,8 @@ The sparsity axis uses the reciprocal of the retained fraction. The axes use log
 
 </details>
 
+[↑ Back to top](#survey-guide)
+
 ## Open research questions
 
 - **Reliable support as content changes.** Which confidence signals should trigger a larger budget, a mask refresh or a dense fallback?
@@ -506,41 +573,41 @@ Use this index to find papers by generation task. It includes the repository's b
 
 <!-- BEGIN PAPERS: application-image -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [dit.xpu: Taming DiT Sparse Inference on Mobile SoCs](https://arxiv.org/abs/2611.19261) | arXiv 2026 | Schedules sparse diffusion inference across mobile processors. | [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu) |
-| [Squaring-the-Sphere: Distortion-Free and Seamless Panorama Generation via CubeAtlas](https://arxiv.org/abs/2610.31565) | arXiv 2026 | Arranges rotated cubemap faces on one canvas for seamless panoramas. | — |
-| [Sink-Sparse Hybrid Attention for Efficient Inference in T2I/T2V Diffusion Transformers](https://arxiv.org/abs/2610.22975) | arXiv 2026 | Combines persistent attention sinks with selective image and video attention. | — |
-| [Backend-Agnostic Sparse Attention for Fast High-Resolution Visual Generation](https://arxiv.org/abs/2610.08772) | arXiv 2026 | Uses backend-independent sparsity for high-resolution visual synthesis. | [BASA](https://github.com/lama0110/BASA) |
-| [UniCache: Task- and Type-Aware KV Cache Compression for Unified Multimodal Models](https://arxiv.org/abs/2609.32831) | arXiv 2026 | Conditions cache compression on the task and token type. | — |
-| [Understanding and Exploiting Diagonal Attention Sparsity in Autoregressive Image Generation](https://arxiv.org/abs/2609.19702) | arXiv 2026 | Studies which near-diagonal interactions matter for autoregressive image generation. | — |
-| [Entropy-Aware Dynamic KV Cache Sparsification for Autoregressive Image Generation and Editing](https://proceedings.mlr.press/v306/tong26k.html) | ICML 2026 | Adapts the KV budget to entropy during autoregressive image generation and editing. | — |
-| [DiSC: Resolution-Scalable Acceleration of Diffusion Models by Exploiting Sparsity and Cached Token Reuse with Hash-based Distribution](https://arxiv.org/abs/2605.25798) | arXiv 2026 | Uses temporal similarity to reuse sparsity patterns and maps mixed dense and sparse work to memory banks. | — |
-| [ElasticDiT: Efficient Diffusion Transformers via Elastic Architecture and Sparse Attention for High-Resolution Image Generation on Mobile Devices](https://arxiv.org/abs/2605.15684) | arXiv 2026 | Shifts image blocks across layers and masks the lowest-scoring blocks using mean-pooled queries and keys. | — |
-| [AccelAes: Accelerating Diffusion Transformers for Training-Free Aesthetic-Enhanced Image Generation](https://arxiv.org/abs/2603.12575) | ECCV 2026 | Adapts spatiotemporal computation to aesthetic importance in image synthesis. | [AccelAes](https://github.com/xuanhuayin/AccelAes) |
-| [SparVAR: Exploring Sparsity in Visual AutoRegressive Modeling for Training-Free Acceleration](https://arxiv.org/abs/2602.04361) | CVPR 2026 | Rounds token selections to blocks and upsamples a residual from an earlier image scale. | [SparVAR](https://github.com/CAS-CLab/SparVAR) |
-| [PISA: Piecewise Sparse Attention Is Wiser for Efficient Diffusion Transformers](https://arxiv.org/abs/2602.01077) | NeurIPS 2026 | Adds Taylor estimates for omitted blocks and shares first-order statistics to limit memory reads. | [PISA](https://github.com/xie-lab-ml/piecewise-sparse-attention) |
-| [RainFusion2.0: Temporal-Spatial Awareness and Hardware-Efficient Block-wise Sparse Attention](https://arxiv.org/abs/2512.24086) | arXiv 2025 | Predicts masks with block means, reorders spatiotemporal tokens and preserves first-frame links in both directions. | — |
-| [Trainable Log-linear Sparse Attention for Efficient Diffusion Transformers](https://arxiv.org/abs/2512.16615) | CVPR 2026 | Recursively ranks descendants of coarse groups and builds reverse index lists for backpropagation. | [LLSA](https://github.com/SingleZombie/LLSA) |
-| [Hilbert-Guided Sparse Local Attention](https://arxiv.org/abs/2511.05832) | ICLR 2026 | Orders tokens along a Hilbert curve to form local attention groups. | — |
-| [HilbertA: Hilbert-Curve-Aligned Sparse Attention for 2D Structured Data](https://proceedings.mlr.press/v306/zheng26m.html) | ICML 2026 | Keeps tokens in Hilbert order across layers so local windows follow spatial proximity. | — |
-| [Make It Efficient: Dynamic Sparse Attention for Autoregressive Image Generation](https://arxiv.org/abs/2506.18226) | arXiv 2025 | Uses earlier value features to identify redundant context during autoregressive image generation. | — |
-| [HMAR: Efficient Hierarchical Masked Auto-Regressive Image Generation](https://arxiv.org/abs/2506.04421) | CVPR 2025 | Generates images using hierarchical masked autoregressive predictions. | — |
-| [Chipmunk: Training-Free Acceleration of Diffusion Transformers with Dynamic Column-Sparse Deltas](https://arxiv.org/abs/2506.03275) | arXiv 2025 | Updates selected columns of cached activations as denoising progresses. | — |
-| [Re-ttention: Ultra Sparse Visual Generation via Attention Statistical Reshape](https://arxiv.org/abs/2505.22918) | NeurIPS 2025 | Rescales retained weights with a cached denominator ratio and adds a reference residual. | [Re-ttention](https://github.com/cccrrrccc/Re-ttention) |
-| [Grouping First, Attending Smartly: Training-Free Acceleration for Diffusion Transformers](https://arxiv.org/abs/2505.14687) | arXiv 2025 | Groups neighboring queries to share one structured key region sized for GPU execution. | — |
-| [PLADIS: Pushing the Limits of Attention in Diffusion Models at Inference Time by Leveraging Sparsity](https://arxiv.org/abs/2503.07677) | ICCV 2025 | Exploits attention sparsity at inference time in pretrained diffusion models. | — |
-| [CLEAR: Conv-Like Linearization Revs Pre-Trained Diffusion Transformers Up](https://arxiv.org/abs/2412.16112) | NeurIPS 2025 | Limits each image query to a circular neighborhood in a pretrained diffusion model. | [CLEAR](https://github.com/Huage001/CLEAR) |
-| [LiteVAR: Compressing Visual Autoregressive Modelling with Efficient Attention and Quantization](https://arxiv.org/abs/2411.17178) | arXiv 2024 | Calibrates windows by retained attention mass and reuses conditional attention outputs in the unconditional branch. | — |
-| [DynaST: Dynamic Sparse Transformer for Exemplar-Guided Image Generation](https://arxiv.org/abs/2207.06124) | ECCV 2022 | Learns sparse correspondences across image domains for exemplar-guided translation. | [DynaST](https://github.com/Huage001/DynaST) |
-| [CogView: Mastering Text-to-Image Generation via Transformers](https://arxiv.org/abs/2105.13290) | NeurIPS 2021 | Combines local image blocks with text links and randomly sampled global pivots. | — |
-| [Zero-Shot Text-to-Image Generation](https://arxiv.org/abs/2102.12092) | ICML 2021 | Alternates row, column and convolutional masks while keeping text visible to image tokens. | [Project only](https://github.com/openai/DALL-E) |
-| [Semantic Layout Manipulation with High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288) | arXiv 2020 | Propagates reference-image matches between neighboring queries and searches near existing matches. | — |
-| [Efficient Content-Based Sparse Attention with Routing Transformers](https://arxiv.org/abs/2003.05997) | TACL 2021 | Routes tokens by online spherical k-means with a fixed capacity per centroid. | — |
-| [Sparse Sinkhorn Attention](https://arxiv.org/abs/2002.11296) | ICML 2020 | Learns to reorder blocks with Sinkhorn normalization before local attention. | — |
-| [Your Local GAN: Designing Two Dimensional Local Attention Mechanisms for Generative Models](https://arxiv.org/abs/1911.12287) | CVPR 2020 | Orders image positions by Manhattan distance to preserve local propagation paths. | — |
-| [Generating Long Sequences with Sparse Transformers](https://arxiv.org/abs/1904.10509) | arXiv 2019 | Combines local and strided factors and rearranges strided tokens for block execution. | [sparse_attention](https://github.com/openai/sparse_attention) |
-| [Image Transformer](https://arxiv.org/abs/1802.05751) | ICML 2018 | Restricts image self-attention to one- or two-dimensional neighborhoods. | [Tensor2Tensor](https://github.com/tensorflow/tensor2tensor) |
+| Method | Paper and key idea |
+| --- | --- |
+| **dit.xpu**<br>arXiv 2026<br>[Code](https://github.com/IF-LAB-PKU/dit.xpu) | [dit.xpu: Taming DiT Sparse Inference on Mobile SoCs](https://arxiv.org/abs/2611.19261)<br>Schedules sparse diffusion inference across mobile processors. |
+| **CubeAtlas**<br>arXiv 2026 | [Squaring-the-Sphere: Distortion-Free and Seamless Panorama Generation via CubeAtlas](https://arxiv.org/abs/2610.31565)<br>Arranges rotated cubemap faces on one canvas for seamless panoramas. |
+| **Sink-Sparse Hybrid**<br>arXiv 2026 | [Sink-Sparse Hybrid Attention for Efficient Inference in T2I/T2V Diffusion Transformers](https://arxiv.org/abs/2610.22975)<br>Combines persistent attention sinks with selective image and video attention. |
+| **BASA**<br>arXiv 2026<br>[Code](https://github.com/lama0110/BASA) | [Backend-Agnostic Sparse Attention for Fast High-Resolution Visual Generation](https://arxiv.org/abs/2610.08772)<br>Uses backend-independent sparsity for high-resolution visual synthesis. |
+| **UniCache**<br>arXiv 2026 | [UniCache: Task- and Type-Aware KV Cache Compression for Unified Multimodal Models](https://arxiv.org/abs/2609.32831)<br>Conditions cache compression on the task and token type. |
+| **Diagonal sparsity**<br>arXiv 2026 | [Understanding and Exploiting Diagonal Attention Sparsity in Autoregressive Image Generation](https://arxiv.org/abs/2609.19702)<br>Studies which near-diagonal interactions matter for autoregressive image generation. |
+| **Entropy-aware KV**<br>ICML 2026 | [Entropy-Aware Dynamic KV Cache Sparsification for Autoregressive Image Generation and Editing](https://proceedings.mlr.press/v306/tong26k.html)<br>Adapts the KV budget to entropy during autoregressive image generation and editing. |
+| **DiSC**<br>arXiv 2026 | [DiSC: Resolution-Scalable Acceleration of Diffusion Models by Exploiting Sparsity and Cached Token Reuse with Hash-based Distribution](https://arxiv.org/abs/2605.25798)<br>Uses temporal similarity to reuse sparsity patterns and maps mixed dense and sparse work to memory banks. |
+| **ElasticDiT**<br>arXiv 2026 | [ElasticDiT: Efficient Diffusion Transformers via Elastic Architecture and Sparse Attention for High-Resolution Image Generation on Mobile Devices](https://arxiv.org/abs/2605.15684)<br>Shifts image blocks across layers and masks the lowest-scoring blocks using mean-pooled queries and keys. |
+| **AccelAes**<br>ECCV 2026<br>[Code](https://github.com/xuanhuayin/AccelAes) | [AccelAes: Accelerating Diffusion Transformers for Training-Free Aesthetic-Enhanced Image Generation](https://arxiv.org/abs/2603.12575)<br>Adapts spatiotemporal computation to aesthetic importance in image synthesis. |
+| **SparVAR**<br>CVPR 2026<br>[Code](https://github.com/CAS-CLab/SparVAR) | [SparVAR: Exploring Sparsity in Visual AutoRegressive Modeling for Training-Free Acceleration](https://arxiv.org/abs/2602.04361)<br>Rounds token selections to blocks and upsamples a residual from an earlier image scale. |
+| **PISA**<br>NeurIPS 2026<br>[Code](https://github.com/xie-lab-ml/piecewise-sparse-attention) | [PISA: Piecewise Sparse Attention Is Wiser for Efficient Diffusion Transformers](https://arxiv.org/abs/2602.01077)<br>Adds Taylor estimates for omitted blocks and shares first-order statistics to limit memory reads. |
+| **RainFusion2.0**<br>arXiv 2025 | [RainFusion2.0: Temporal-Spatial Awareness and Hardware-Efficient Block-wise Sparse Attention](https://arxiv.org/abs/2512.24086)<br>Predicts masks with block means, reorders spatiotemporal tokens and preserves first-frame links in both directions. |
+| **Log-linear Sparse Attention**<br>CVPR 2026<br>[Code](https://github.com/SingleZombie/LLSA) | [Trainable Log-linear Sparse Attention for Efficient Diffusion Transformers](https://arxiv.org/abs/2512.16615)<br>Recursively ranks descendants of coarse groups and builds reverse index lists for backpropagation. |
+| **Hilbert Local Attention**<br>ICLR 2026 | [Hilbert-Guided Sparse Local Attention](https://arxiv.org/abs/2511.05832)<br>Orders tokens along a Hilbert curve to form local attention groups. |
+| **HilbertA**<br>ICML 2026 | [HilbertA: Hilbert-Curve-Aligned Sparse Attention for 2D Structured Data](https://proceedings.mlr.press/v306/zheng26m.html)<br>Keeps tokens in Hilbert order across layers so local windows follow spatial proximity. |
+| **ADSA**<br>arXiv 2025 | [Make It Efficient: Dynamic Sparse Attention for Autoregressive Image Generation](https://arxiv.org/abs/2506.18226)<br>Uses earlier value features to identify redundant context during autoregressive image generation. |
+| **HMAR**<br>CVPR 2025 | [HMAR: Efficient Hierarchical Masked Auto-Regressive Image Generation](https://arxiv.org/abs/2506.04421)<br>Generates images using hierarchical masked autoregressive predictions. |
+| **Chipmunk**<br>arXiv 2025 | [Chipmunk: Training-Free Acceleration of Diffusion Transformers with Dynamic Column-Sparse Deltas](https://arxiv.org/abs/2506.03275)<br>Updates selected columns of cached activations as denoising progresses. |
+| **Re-ttention**<br>NeurIPS 2025<br>[Code](https://github.com/cccrrrccc/Re-ttention) | [Re-ttention: Ultra Sparse Visual Generation via Attention Statistical Reshape](https://arxiv.org/abs/2505.22918)<br>Rescales retained weights with a cached denominator ratio and adds a reference residual. |
+| **GRAT**<br>arXiv 2025 | [Grouping First, Attending Smartly: Training-Free Acceleration for Diffusion Transformers](https://arxiv.org/abs/2505.14687)<br>Groups neighboring queries to share one structured key region sized for GPU execution. |
+| **PLADIS**<br>ICCV 2025 | [PLADIS: Pushing the Limits of Attention in Diffusion Models at Inference Time by Leveraging Sparsity](https://arxiv.org/abs/2503.07677)<br>Exploits attention sparsity at inference time in pretrained diffusion models. |
+| **CLEAR**<br>NeurIPS 2025<br>[Code](https://github.com/Huage001/CLEAR) | [CLEAR: Conv-Like Linearization Revs Pre-Trained Diffusion Transformers Up](https://arxiv.org/abs/2412.16112)<br>Limits each image query to a circular neighborhood in a pretrained diffusion model. |
+| **LiteVAR**<br>arXiv 2024 | [LiteVAR: Compressing Visual Autoregressive Modelling with Efficient Attention and Quantization](https://arxiv.org/abs/2411.17178)<br>Calibrates windows by retained attention mass and reuses conditional attention outputs in the unconditional branch. |
+| **DynaST**<br>ECCV 2022<br>[Code](https://github.com/Huage001/DynaST) | [DynaST: Dynamic Sparse Transformer for Exemplar-Guided Image Generation](https://arxiv.org/abs/2207.06124)<br>Learns sparse correspondences across image domains for exemplar-guided translation. |
+| **CogView**<br>NeurIPS 2021 | [CogView: Mastering Text-to-Image Generation via Transformers](https://arxiv.org/abs/2105.13290)<br>Combines local image blocks with text links and randomly sampled global pivots. |
+| **DALL·E**<br>ICML 2021<br>[Project](https://github.com/openai/DALL-E) | [Zero-Shot Text-to-Image Generation](https://arxiv.org/abs/2102.12092)<br>Alternates row, column and convolutional masks while keeping text visible to image tokens. |
+| **High-Resolution Sparse Attention**<br>arXiv 2020 | [Semantic Layout Manipulation with High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288)<br>Propagates reference-image matches between neighboring queries and searches near existing matches. |
+| **Routing Transformer**<br>TACL 2021 | [Efficient Content-Based Sparse Attention with Routing Transformers](https://arxiv.org/abs/2003.05997)<br>Routes tokens by online spherical k-means with a fixed capacity per centroid. |
+| **Sparse Sinkhorn**<br>ICML 2020 | [Sparse Sinkhorn Attention](https://arxiv.org/abs/2002.11296)<br>Learns to reorder blocks with Sinkhorn normalization before local attention. |
+| **Your Local GAN**<br>CVPR 2020 | [Your Local GAN: Designing Two Dimensional Local Attention Mechanisms for Generative Models](https://arxiv.org/abs/1911.12287)<br>Orders image positions by Manhattan distance to preserve local propagation paths. |
+| **Sparse Transformer**<br>arXiv 2019<br>[Code](https://github.com/openai/sparse_attention) | [Generating Long Sequences with Sparse Transformers](https://arxiv.org/abs/1904.10509)<br>Combines local and strided factors and rearranges strided tokens for block execution. |
+| **Image Transformer**<br>ICML 2018<br>[Code](https://github.com/tensorflow/tensor2tensor) | [Image Transformer](https://arxiv.org/abs/1802.05751)<br>Restricts image self-attention to one- or two-dimensional neighborhoods. |
 
 <!-- END PAPERS: application-image -->
 
@@ -551,79 +618,79 @@ Use this index to find papers by generation task. It includes the repository's b
 
 <!-- BEGIN PAPERS: application-video -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [PoCoAttn: Position-Content Collaborative Sparse Attention for Fast and High-Fidelity Video Generation](https://arxiv.org/abs/2611.20307) | arXiv 2026 | Resolves stable positional interactions offline and content-dependent interactions online. | — |
-| [Token2Tile: Token-Wise Sparse Attention with Tile Execution through a Low-Rank Space for Video DiTs](https://arxiv.org/abs/2611.17930) | arXiv 2026 | Maps token-level selection through a low-rank space to tile execution. | — |
-| [TRACE: Trajectory Synchronization for Training-Free Resolution Extension in Video Generation](https://arxiv.org/abs/2611.15983) | arXiv 2026 | Synchronizes denoising trajectories to extend video resolution without training. | [Project only](https://github.com/libozhu03/TRACE) |
-| [OneReel: Efficient Multi-Scene Video Generation with Scene-Structured Attention](https://arxiv.org/abs/2611.10594) | arXiv 2026 | Structures attention around scene boundaries in multi-scene generation. | — |
-| [ESTRA: Enabling Extreme Attention Sparsity for Training-Free Video Diffusion Acceleration](https://arxiv.org/abs/2611.10448) | arXiv 2026 | Concentrates exact computation on a small fraction of interactions and refines the approximation. | — |
-| [InstaGen: Group-Shared Importance Sampling for Fast Video Generation](https://arxiv.org/abs/2611.08610) | arXiv 2026 | Shares importance samples across groups of video queries. | — |
-| [DecoupAttn: Decoupled Sparse Attention for Training-Free Acceleration of Video Diffusion](https://arxiv.org/abs/2611.05917) | arXiv 2026 | Separates attention computations to speed up pretrained video diffusion models. | — |
-| [AB-Attention: Accurate Block Attention for Accelerating Video Diffusion Transformers](https://arxiv.org/abs/2610.39663) | arXiv 2026 | Improves block selection accuracy in video diffusion transformers. | [AB-Attention](https://github.com/InfRec-Cardinal/AB-Attention) |
-| [Sparsity Should Be ALLOTted by Output: Training-Free Allocation of Block-Sparse Attention for Video Diffusion Transformers](https://arxiv.org/abs/2610.29441) | arXiv 2026 | Allocates block budgets according to their effect on attention outputs. | — |
-| [RECAP: Reciprocal Sparse Attention and Hierarchical Caching for Efficient Video Diffusion](https://arxiv.org/abs/2610.26244) | arXiv 2026 | Couples reciprocal sparse attention with hierarchical caching. | [RECAP](https://github.com/lyraxtg/RECAP) |
-| [Sink-Sparse Hybrid Attention for Efficient Inference in T2I/T2V Diffusion Transformers](https://arxiv.org/abs/2610.22975) | arXiv 2026 | Combines persistent attention sinks with selective image and video attention. | — |
-| [Sparse Attention for Video Generation Acceleration via Growing Sparsity and Reduced Search](https://arxiv.org/abs/2610.21129) | arXiv 2026 | Increases sparsity during denoising and reuses earlier selections to reduce search. | — |
-| [Competition Domains Matter: Selective Head Globalization for Training-Free Sparse Attention in Video Diffusion Transformers](https://arxiv.org/abs/2610.14672) | arXiv 2026 | Shares a ranking pool across low-entropy heads while retaining local selection elsewhere. | — |
-| [iCATS: Fast Video Generation via Interaction-Aware Sparse Attention and Timestep-Adaptive Sparsity](https://arxiv.org/abs/2610.11302) | NeurIPS 2026 | Adapts sparsity across denoising steps using interaction patterns. | — |
-| [Backend-Agnostic Sparse Attention for Fast High-Resolution Visual Generation](https://arxiv.org/abs/2610.08772) | arXiv 2026 | Uses backend-independent sparsity for high-resolution visual synthesis. | [BASA](https://github.com/lama0110/BASA) |
-| [MC-Sparse: Deconstructing and Closing the Dense-Sparse Attention Gap in Diffusion Transformers](https://arxiv.org/abs/2610.06801) | arXiv 2026 | Studies the gap between dense and sparse attention in diffusion transformers. | — |
-| [PARK: Accurate Block Retrieval for Sparse Attention in Video Diffusion Transformers](https://arxiv.org/abs/2609.38978) | arXiv 2026 | Retrieves high-importance blocks for sparse video diffusion attention. | — |
-| [Parameterized Stripe Attention for Efficient Video Generation](https://arxiv.org/abs/2609.37001) | arXiv 2026 | Parameterizes stripe-shaped attention patterns for video diffusion. | — |
-| [DraftAttention2: Fast Video Diffusion with Low-Resolution-Guided Mixed-Precision Attention](https://arxiv.org/abs/2609.32628) | arXiv 2026 | Uses low-resolution guidance to allocate precision across video attention computations. | [Project only](https://github.com/anemoi-project/anemoi) |
-| [Carnator: Fast Text-to-Video Generation with Generation-Native Compatibility-Guided Cross-Request Reuse](https://arxiv.org/abs/2609.32420) | arXiv 2026 | Evaluates whether past computations can be reused for a new generation request. | — |
-| [SparkDiffusion: Mitigating the High-Sparsity Trap — A Unified Framework for up to 265× Single-GPU Acceleration of Visual Generation](https://arxiv.org/abs/2609.23153) | arXiv 2026 | Addresses quality degradation at high sparsity in single-GPU diffusion inference. | [Project only](https://github.com/AlibabaResearch/SparkDiffusion) |
-| [SCOPE: Subspace Clustering with Online Per-Head Top-K Estimation for Sparse Video Attention](https://arxiv.org/abs/2608.12780) | arXiv 2026 | Clusters keys in rotary subspaces and estimates a per-head minimum count for mass-based selection. | — |
-| [LoSA: Near-Lossless Sparse Attention for Training-Free Video Diffusion Acceleration](https://arxiv.org/abs/2608.12032) | arXiv 2026 | Limits attention reconstruction loss while pruning video diffusion blocks. | — |
-| [SPADE: An Input-Adaptive Sparse Attention Engine for Fast Video Diffusion Models Inference](https://arxiv.org/abs/2608.03335) | DAC 2026 | Chooses blocking schemes by head and batches heads that share a scheme into one launch. | [DAC-SPADE](https://github.com/6somehow/DAC-SPADE) |
-| [Token Radius Attention for Efficient Video Generation](https://arxiv.org/abs/2608.02504) | arXiv 2026 | Estimates token budgets from entropy and reuses warm-up masks after rounding selections to blocks. | [Token-Radius-Attention](https://github.com/IF-LAB-PKU/Token-Radius-Attention) |
-| [Sol-Attn: Accelerating Video Generation Inference via On-the-Fly Attention Sparsification](https://arxiv.org/abs/2607.24027) | arXiv 2026 | Predicts a threshold from pooled key statistics and consumes selected blocks inside the same kernel. | — |
-| [FVAttn: Adaptive Sparse Attention with Runtime Load Balancing for Video Generation](https://arxiv.org/abs/2607.16190) | arXiv 2026 | Expands budgets on lightly loaded devices and migrates work to reduce distributed stragglers. | — |
-| [ScalingAttention: Discovering Intrinsic Sparse Attention Topology for Video Diffusion Transformers](https://arxiv.org/abs/2606.23019) | arXiv 2026 | Estimates mask fidelity on sampled query rows and stores a calibrated topology as a bitmap. | — |
-| [Training-free sparse attention based on cumulative energy filtering](https://arxiv.org/abs/2606.16317) | arXiv 2026 | Compares a tile maximum with running normalization statistics to bound its attention contribution. | — |
-| [RAPID: Reusing Attention Sparsity with Inter-step Adaptation for Efficient Video Diffusion](https://openaccess.thecvf.com/content/CVPR2026/papers/Lin_RAPID_Reusing_Attention_Sparsity_with_Inter-step_Adaptation_for_Efficient_Video_CVPR_2026_paper.pdf) | CVPR 2026 | Reuses block scores from warm-up to prune the mask again without another scoring pass. | — |
-| [OSP-Next: Efficient High-Quality Video Generation with Sparse Sequence Parallelism, HiF8 Quantization, and Reinforcement Learning](https://arxiv.org/abs/2605.28691) | arXiv 2026 | Combines spatial sparsity and sequence parallelism with low-precision video generation. | — |
-| [DFSAttn: Dynamic Fine-grained Sparse Attention for Efficient Video Generation](https://arxiv.org/abs/2605.23445) | ICML 2026 | Pools queries and keys within sub-blocks, aggregates scores into block masks and reuses them across steps. | [DFSAttn](https://github.com/jessica-hujie/DFSAttn) |
-| [Efficient Long-Context Modeling in Diffusion Language Models via Block Approximate Sparse Attention](https://arxiv.org/abs/2605.19726) | CVPR Findings 2026 | Scores downsampled blocks to select interactions in diffusion language models and tests the selector on Wan2.1 video generation. | — |
-| [HEART: Exploiting Head Heterogeneity in Sparse Attention for Video Diffusion](https://arxiv.org/abs/2605.14513) | arXiv 2026 | Detects drift in pooled features to refresh masks and coordinates head decisions at the layer level. | — |
-| [AdaCluster: Adaptive Query-Key Clustering for Sparse Attention in Video Generation](https://arxiv.org/abs/2604.18348) | CVPR 2026 | Seeds query and key clustering with centroids from the preceding denoising step. | [Adacluster](https://github.com/USTC-MLSys/Adacluster) |
-| [Ride the Wave: Precision-Allocated Sparse Attention for Smooth Video Generation](https://arxiv.org/abs/2604.12219) | arXiv 2026 | Perturbs block rankings and prefetches grouped Taylor statistics to compensate skipped blocks. | — |
-| [Attention Sparsity is Input-Stable: Training-Free Sparse Attention for Video Generation via Offline Sparsity Profiling and Online QK Co-Clustering](https://arxiv.org/abs/2603.18636) | ICML 2026 | Alternates query and key clustering and reuses group assignments between scheduled updates. | [SVOO](https://github.com/Mutual-Luo/SVOO) |
-| [SVG-EAR: Parameter-Free Linear Compensation for Sparse Video Generation via Error-aware Routing](https://arxiv.org/abs/2603.08982) | ECCV 2026 | Ranks blocks by expected compensation error per cost and estimates the rest with cluster means. | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
-| [Accelerating Text-to-Video Generation with Calibrated Sparse Attention](https://arxiv.org/abs/2603.05503) | ECCV 2026 | Calibrates a top-p mask for each layer and head, then encodes frequently selected blocks as intervals. | [ml-calibatt](https://github.com/apple-aiml-research/ml-calibatt) |
-| [PISA: Piecewise Sparse Attention Is Wiser for Efficient Diffusion Transformers](https://arxiv.org/abs/2602.01077) | NeurIPS 2026 | Adds Taylor estimates for omitted blocks and shares first-order statistics to limit memory reads. | [PISA](https://github.com/xie-lab-ml/piecewise-sparse-attention) |
-| [VMonarch: Efficient Video Diffusion Transformers with Structured Attention](https://arxiv.org/abs/2601.22275) | arXiv 2026 | Factorizes spatiotemporal attention to capture both within-frame and cross-frame dependencies. | [VMonarch](https://github.com/EricLina/VMonarch) |
-| [SALAD: Achieve High-Sparsity Attention via Efficient Linear Attention Tuning for Video Diffusion Transformer](https://arxiv.org/abs/2601.16515) | arXiv 2026 | Tunes a lightweight linear branch in parallel with sparse video attention. | — |
-| [Mixture of Distributions Matters: Dynamic Sparse Attention for Efficient Video Diffusion Transformers](https://arxiv.org/abs/2601.11641) | arXiv 2026 | Updates an attention map with new scores and reuses stored entries at skipped positions. | — |
-| [RainFusion2.0: Temporal-Spatial Awareness and Hardware-Efficient Block-wise Sparse Attention](https://arxiv.org/abs/2512.24086) | arXiv 2025 | Predicts masks with block means, reorders spatiotemporal tokens and preserves first-frame links in both directions. | — |
-| [USV: Unified Sparsification for Accelerating Video Diffusion Models](https://arxiv.org/abs/2512.05754) | arXiv 2025 | Allocates sparsity across layers using the entropy of their attention distributions. | — |
-| [Rectified SpaAttn: Revisiting Attention Sparsity for Efficient Video Generation](https://arxiv.org/abs/2511.19835) | arXiv 2025 | Estimates retained attention mass from pooled full-context weights and rescales the sparse result. | [Rectified-SpaAttn](https://github.com/BienLuky/Rectified-SpaAttn) |
-| [LiteAttention: A Temporal Sparse Attention for Diffusion Transformers](https://arxiv.org/abs/2511.11062) | arXiv 2025 | Carries tile-skip decisions across denoising steps and updates the mask as additional tiles qualify. | [LiteAttention](https://github.com/moonmath-ai/LiteAttention) |
-| [SLA: Beyond Sparsity in Diffusion Transformers via Fine-Tunable Sparse-Linear Attention](https://arxiv.org/abs/2509.24006) | ICLR 2026 | Evaluates critical blocks exactly and learns a projection of linear attention over marginal blocks. | [SLA](https://github.com/thu-ml/SLA) |
-| [QuantSparse: Comprehensively Compressing Video Diffusion Transformer with Model Quantization and Attention Sparsification](https://arxiv.org/abs/2509.23681) | ICLR 2026 | Corrects quantized sparse outputs using cached residuals and their dominant inter-step changes. | [Project only](https://github.com/wlfeng0509/QuantSparse) |
-| [FG-Attn: Leveraging Fine-Grained Sparse Attention in Video Diffusion Models](https://arxiv.org/abs/2509.16518) | arXiv 2025 | Uses different query and key group sizes and schedules the longest KV lists first. | — |
-| [Bidirectional Sparse Attention for Faster Video Diffusion Training](https://arxiv.org/abs/2509.01085) | arXiv 2025 | Derives an adaptive mass target from score statistics and stores selected KV indices per query block. | — |
-| [BLADE: Block-Sparse Attention Meets Step Distillation for Efficient Video Generation](https://arxiv.org/abs/2508.10774) | ICLR 2026 | Jointly trains adaptive block masks and a step-distilled video generator using sampled maxima to score blocks. | — |
-| [FPSAttention: Training-Aware FP8 and Sparsity Co-Design for Fast Video Diffusion](https://arxiv.org/abs/2506.04648) | arXiv 2025 | Scales queries and keys per sparse tile to run FP8 attention with higher-precision outputs. | — |
-| [Sparse-vDiT: Unleashing the Power of Sparse Attention to Accelerate Video Diffusion Transformers](https://arxiv.org/abs/2506.03065) | arXiv 2025 | Compares diagonal and stripe templates with dense attention, then batches heads by selected mode. | [Project only](https://github.com/Peyton-Chen/Sparse-vDiT) |
-| [Re-ttention: Ultra Sparse Visual Generation via Attention Statistical Reshape](https://arxiv.org/abs/2505.22918) | NeurIPS 2025 | Rescales retained weights with a cached denominator ratio and adds a reference residual. | [Re-ttention](https://github.com/cccrrrccc/Re-ttention) |
-| [RainFusion: Adaptive Video Generation Acceleration via Multi-Dimensional Visual Redundancy](https://arxiv.org/abs/2505.21036) | arXiv 2025 | Chooses between spatial, temporal and textural patterns online using estimated retained mass. | — |
-| [Sparse VideoGen2: Accelerate Video Generation with Sparse Attention via Semantic-Aware Permutation](https://arxiv.org/abs/2505.18875) | NeurIPS 2025 | Reuses centroids, selects key clusters by cumulative mass and packs each cluster contiguously. | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
-| [VORTA: Efficient Video Diffusion via Routing Sparse Attention](https://arxiv.org/abs/2505.18809) | NeurIPS 2025 | Routes attention to selected regions in video diffusion transformers. | [VORTA](https://github.com/wenhao728/VORTA) |
-| [Training-Free Efficient Video Generation via Dynamic Token Carving](https://arxiv.org/abs/2505.16864) | NeurIPS 2025 | Keeps a minimum fraction of top blocks, adds blocks to meet a mass target and preserves text links. | [Jenga](https://github.com/JIA-Lab-research/Jenga) |
-| [Grouping First, Attending Smartly: Training-Free Acceleration for Diffusion Transformers](https://arxiv.org/abs/2505.14687) | arXiv 2025 | Groups neighboring queries to share one structured key region sized for GPU execution. | — |
-| [VSA: Faster Video Diffusion with Trainable Sparse Attention](https://arxiv.org/abs/2505.13389) | NeurIPS 2025 | Trains a coarse selector and evaluates fine attention inside selected video cubes aligned with tiles. | [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
-| [DraftAttention: Fast Video Diffusion via Low-Resolution Attention Guidance](https://arxiv.org/abs/2505.14708) | arXiv 2025 | Averages regional queries and keys to rank regions before computing detailed attention. | [DraftAttention](https://github.com/shawnricecake/draft-attention) |
-| [DiTFastAttnV2: Head-wise Attention Compression for Multi-Modality Diffusion Transformers](https://arxiv.org/abs/2503.22796) | ICCV 2025 | Combines per-head error and measured latency in a joint optimization of compression choices. | — |
-| [Efficient-vDiT: Efficient Video Diffusion Transformers With Attention Tile](https://arxiv.org/abs/2502.06155) | arXiv 2025 | Chooses the number of global frames using hidden-state error across sampled denoising steps. | — |
-| [Fast Video Generation with Sliding Tile Attention](https://arxiv.org/abs/2502.04507) | ICML 2025 | Calibrates per-head 3D windows and slides them in whole tiles to avoid partial blocks. | [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
-| [Sparse VideoGen: Accelerating Video Diffusion Transformers with Spatial-Temporal Sparsity](https://arxiv.org/abs/2502.01776) | ICML 2025 | Tests spatial and temporal masks on sampled queries and makes temporal keys contiguous. | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
-| [Open-Sora: Democratizing Efficient Video Production for All](https://arxiv.org/abs/2412.20404) | arXiv 2024 | Separates within-frame attention from temporal attention at matching spatial positions. | [Open-Sora](https://github.com/hpcaitech/Open-Sora) |
-| [Qihoo-T2X: An Efficient Proxy-Tokenized Diffusion Transformer for Text-to-Any-Task](https://arxiv.org/abs/2409.04005) | arXiv 2024 | Combines shifted local windows with proxy tokens for global communication. | — |
-| [DiTFastAttn: Attention Compression for Diffusion Transformer Models](https://arxiv.org/abs/2406.08552) | NeurIPS 2024 | Selects windows by output error and reuses the dense-to-window residual from a reference step. | [DiTFastAttn](https://github.com/thu-nics/DiTFastAttn) |
-| [Photorealistic Video Generation with Diffusion Models](https://arxiv.org/abs/2312.06662) | ECCV 2024 | Alternates spatial and spatiotemporal windows to mix information across consecutive frames. | — |
-| [Tune-A-Video: One-Shot Tuning of Image Diffusion Models for Text-to-Video Generation](https://arxiv.org/abs/2212.11565) | ICCV 2023 | Adapts a pretrained image diffusion model to a single video for text-guided editing. | — |
+| Method | Paper and key idea |
+| --- | --- |
+| **PoCoAttn**<br>arXiv 2026 | [PoCoAttn: Position-Content Collaborative Sparse Attention for Fast and High-Fidelity Video Generation](https://arxiv.org/abs/2611.20307)<br>Resolves stable positional interactions offline and content-dependent interactions online. |
+| **Token2Tile**<br>arXiv 2026 | [Token2Tile: Token-Wise Sparse Attention with Tile Execution through a Low-Rank Space for Video DiTs](https://arxiv.org/abs/2611.17930)<br>Maps token-level selection through a low-rank space to tile execution. |
+| **TRACE**<br>arXiv 2026<br>[Project](https://github.com/libozhu03/TRACE) | [TRACE: Trajectory Synchronization for Training-Free Resolution Extension in Video Generation](https://arxiv.org/abs/2611.15983)<br>Synchronizes denoising trajectories to extend video resolution without training. |
+| **OneReel**<br>arXiv 2026 | [OneReel: Efficient Multi-Scene Video Generation with Scene-Structured Attention](https://arxiv.org/abs/2611.10594)<br>Structures attention around scene boundaries in multi-scene generation. |
+| **ESTRA**<br>arXiv 2026 | [ESTRA: Enabling Extreme Attention Sparsity for Training-Free Video Diffusion Acceleration](https://arxiv.org/abs/2611.10448)<br>Concentrates exact computation on a small fraction of interactions and refines the approximation. |
+| **InstaGen**<br>arXiv 2026 | [InstaGen: Group-Shared Importance Sampling for Fast Video Generation](https://arxiv.org/abs/2611.08610)<br>Shares importance samples across groups of video queries. |
+| **DecoupAttn**<br>arXiv 2026 | [DecoupAttn: Decoupled Sparse Attention for Training-Free Acceleration of Video Diffusion](https://arxiv.org/abs/2611.05917)<br>Separates attention computations to speed up pretrained video diffusion models. |
+| **AB-Attention**<br>arXiv 2026<br>[Code](https://github.com/InfRec-Cardinal/AB-Attention) | [AB-Attention: Accurate Block Attention for Accelerating Video Diffusion Transformers](https://arxiv.org/abs/2610.39663)<br>Improves block selection accuracy in video diffusion transformers. |
+| **ALLOT**<br>arXiv 2026 | [Sparsity Should Be ALLOTted by Output: Training-Free Allocation of Block-Sparse Attention for Video Diffusion Transformers](https://arxiv.org/abs/2610.29441)<br>Allocates block budgets according to their effect on attention outputs. |
+| **RECAP**<br>arXiv 2026<br>[Code](https://github.com/lyraxtg/RECAP) | [RECAP: Reciprocal Sparse Attention and Hierarchical Caching for Efficient Video Diffusion](https://arxiv.org/abs/2610.26244)<br>Couples reciprocal sparse attention with hierarchical caching. |
+| **Sink-Sparse Hybrid**<br>arXiv 2026 | [Sink-Sparse Hybrid Attention for Efficient Inference in T2I/T2V Diffusion Transformers](https://arxiv.org/abs/2610.22975)<br>Combines persistent attention sinks with selective image and video attention. |
+| **GSRS**<br>arXiv 2026 | [Sparse Attention for Video Generation Acceleration via Growing Sparsity and Reduced Search](https://arxiv.org/abs/2610.21129)<br>Increases sparsity during denoising and reuses earlier selections to reduce search. |
+| **Selective head globalization**<br>arXiv 2026 | [Competition Domains Matter: Selective Head Globalization for Training-Free Sparse Attention in Video Diffusion Transformers](https://arxiv.org/abs/2610.14672)<br>Shares a ranking pool across low-entropy heads while retaining local selection elsewhere. |
+| **iCATS**<br>NeurIPS 2026 | [iCATS: Fast Video Generation via Interaction-Aware Sparse Attention and Timestep-Adaptive Sparsity](https://arxiv.org/abs/2610.11302)<br>Adapts sparsity across denoising steps using interaction patterns. |
+| **BASA**<br>arXiv 2026<br>[Code](https://github.com/lama0110/BASA) | [Backend-Agnostic Sparse Attention for Fast High-Resolution Visual Generation](https://arxiv.org/abs/2610.08772)<br>Uses backend-independent sparsity for high-resolution visual synthesis. |
+| **MC-Sparse**<br>arXiv 2026 | [MC-Sparse: Deconstructing and Closing the Dense-Sparse Attention Gap in Diffusion Transformers](https://arxiv.org/abs/2610.06801)<br>Studies the gap between dense and sparse attention in diffusion transformers. |
+| **PARK**<br>arXiv 2026 | [PARK: Accurate Block Retrieval for Sparse Attention in Video Diffusion Transformers](https://arxiv.org/abs/2609.38978)<br>Retrieves high-importance blocks for sparse video diffusion attention. |
+| **Stripe attention**<br>arXiv 2026 | [Parameterized Stripe Attention for Efficient Video Generation](https://arxiv.org/abs/2609.37001)<br>Parameterizes stripe-shaped attention patterns for video diffusion. |
+| **DraftAttention2**<br>arXiv 2026<br>[Project](https://github.com/anemoi-project/anemoi) | [DraftAttention2: Fast Video Diffusion with Low-Resolution-Guided Mixed-Precision Attention](https://arxiv.org/abs/2609.32628)<br>Uses low-resolution guidance to allocate precision across video attention computations. |
+| **Carnator**<br>arXiv 2026 | [Carnator: Fast Text-to-Video Generation with Generation-Native Compatibility-Guided Cross-Request Reuse](https://arxiv.org/abs/2609.32420)<br>Evaluates whether past computations can be reused for a new generation request. |
+| **SparkDiffusion**<br>arXiv 2026<br>[Project](https://github.com/AlibabaResearch/SparkDiffusion) | [SparkDiffusion: Mitigating the High-Sparsity Trap — A Unified Framework for up to 265× Single-GPU Acceleration of Visual Generation](https://arxiv.org/abs/2609.23153)<br>Addresses quality degradation at high sparsity in single-GPU diffusion inference. |
+| **SCOPE**<br>arXiv 2026 | [SCOPE: Subspace Clustering with Online Per-Head Top-K Estimation for Sparse Video Attention](https://arxiv.org/abs/2608.12780)<br>Clusters keys in rotary subspaces and estimates a per-head minimum count for mass-based selection. |
+| **LoSA for video**<br>arXiv 2026 | [LoSA: Near-Lossless Sparse Attention for Training-Free Video Diffusion Acceleration](https://arxiv.org/abs/2608.12032)<br>Limits attention reconstruction loss while pruning video diffusion blocks. |
+| **SPADE**<br>DAC 2026<br>[Code](https://github.com/6somehow/DAC-SPADE) | [SPADE: An Input-Adaptive Sparse Attention Engine for Fast Video Diffusion Models Inference](https://arxiv.org/abs/2608.03335)<br>Chooses blocking schemes by head and batches heads that share a scheme into one launch. |
+| **Token Radius Attention**<br>arXiv 2026<br>[Code](https://github.com/IF-LAB-PKU/Token-Radius-Attention) | [Token Radius Attention for Efficient Video Generation](https://arxiv.org/abs/2608.02504)<br>Estimates token budgets from entropy and reuses warm-up masks after rounding selections to blocks. |
+| **Sol-Attn**<br>arXiv 2026 | [Sol-Attn: Accelerating Video Generation Inference via On-the-Fly Attention Sparsification](https://arxiv.org/abs/2607.24027)<br>Predicts a threshold from pooled key statistics and consumes selected blocks inside the same kernel. |
+| **FVAttn**<br>arXiv 2026 | [FVAttn: Adaptive Sparse Attention with Runtime Load Balancing for Video Generation](https://arxiv.org/abs/2607.16190)<br>Expands budgets on lightly loaded devices and migrates work to reduce distributed stragglers. |
+| **ScalingAttention**<br>arXiv 2026 | [ScalingAttention: Discovering Intrinsic Sparse Attention Topology for Video Diffusion Transformers](https://arxiv.org/abs/2606.23019)<br>Estimates mask fidelity on sampled query rows and stores a calibrated topology as a bitmap. |
+| **DynSparse**<br>arXiv 2026 | [Training-free sparse attention based on cumulative energy filtering](https://arxiv.org/abs/2606.16317)<br>Compares a tile maximum with running normalization statistics to bound its attention contribution. |
+| **RAPID**<br>CVPR 2026 | [RAPID: Reusing Attention Sparsity with Inter-step Adaptation for Efficient Video Diffusion](https://openaccess.thecvf.com/content/CVPR2026/papers/Lin_RAPID_Reusing_Attention_Sparsity_with_Inter-step_Adaptation_for_Efficient_Video_CVPR_2026_paper.pdf)<br>Reuses block scores from warm-up to prune the mask again without another scoring pass. |
+| **OSP-Next**<br>arXiv 2026 | [OSP-Next: Efficient High-Quality Video Generation with Sparse Sequence Parallelism, HiF8 Quantization, and Reinforcement Learning](https://arxiv.org/abs/2605.28691)<br>Combines spatial sparsity and sequence parallelism with low-precision video generation. |
+| **DFSAttn**<br>ICML 2026<br>[Code](https://github.com/jessica-hujie/DFSAttn) | [DFSAttn: Dynamic Fine-grained Sparse Attention for Efficient Video Generation](https://arxiv.org/abs/2605.23445)<br>Pools queries and keys within sub-blocks, aggregates scores into block masks and reuses them across steps. |
+| **BA-Att**<br>CVPR Findings 2026 | [Efficient Long-Context Modeling in Diffusion Language Models via Block Approximate Sparse Attention](https://arxiv.org/abs/2605.19726)<br>Scores downsampled blocks to select interactions in diffusion language models and tests the selector on Wan2.1 video generation. |
+| **HEART**<br>arXiv 2026 | [HEART: Exploiting Head Heterogeneity in Sparse Attention for Video Diffusion](https://arxiv.org/abs/2605.14513)<br>Detects drift in pooled features to refresh masks and coordinates head decisions at the layer level. |
+| **AdaCluster**<br>CVPR 2026<br>[Code](https://github.com/USTC-MLSys/Adacluster) | [AdaCluster: Adaptive Query-Key Clustering for Sparse Attention in Video Generation](https://arxiv.org/abs/2604.18348)<br>Seeds query and key clustering with centroids from the preceding denoising step. |
+| **PASA**<br>arXiv 2026 | [Ride the Wave: Precision-Allocated Sparse Attention for Smooth Video Generation](https://arxiv.org/abs/2604.12219)<br>Perturbs block rankings and prefetches grouped Taylor statistics to compensate skipped blocks. |
+| **SVOO**<br>ICML 2026<br>[Code](https://github.com/Mutual-Luo/SVOO) | [Attention Sparsity is Input-Stable: Training-Free Sparse Attention for Video Generation via Offline Sparsity Profiling and Online QK Co-Clustering](https://arxiv.org/abs/2603.18636)<br>Alternates query and key clustering and reuses group assignments between scheduled updates. |
+| **SVG-EAR**<br>ECCV 2026<br>[Code](https://github.com/svg-project/Sparse-VideoGen) | [SVG-EAR: Parameter-Free Linear Compensation for Sparse Video Generation via Error-aware Routing](https://arxiv.org/abs/2603.08982)<br>Ranks blocks by expected compensation error per cost and estimates the rest with cluster means. |
+| **CalibAtt**<br>ECCV 2026<br>[Code](https://github.com/apple-aiml-research/ml-calibatt) | [Accelerating Text-to-Video Generation with Calibrated Sparse Attention](https://arxiv.org/abs/2603.05503)<br>Calibrates a top-p mask for each layer and head, then encodes frequently selected blocks as intervals. |
+| **PISA**<br>NeurIPS 2026<br>[Code](https://github.com/xie-lab-ml/piecewise-sparse-attention) | [PISA: Piecewise Sparse Attention Is Wiser for Efficient Diffusion Transformers](https://arxiv.org/abs/2602.01077)<br>Adds Taylor estimates for omitted blocks and shares first-order statistics to limit memory reads. |
+| **VMonarch**<br>arXiv 2026<br>[Code](https://github.com/EricLina/VMonarch) | [VMonarch: Efficient Video Diffusion Transformers with Structured Attention](https://arxiv.org/abs/2601.22275)<br>Factorizes spatiotemporal attention to capture both within-frame and cross-frame dependencies. |
+| **SALAD**<br>arXiv 2026 | [SALAD: Achieve High-Sparsity Attention via Efficient Linear Attention Tuning for Video Diffusion Transformer](https://arxiv.org/abs/2601.16515)<br>Tunes a lightweight linear branch in parallel with sparse video attention. |
+| **MOD-DiT**<br>arXiv 2026 | [Mixture of Distributions Matters: Dynamic Sparse Attention for Efficient Video Diffusion Transformers](https://arxiv.org/abs/2601.11641)<br>Updates an attention map with new scores and reuses stored entries at skipped positions. |
+| **RainFusion2.0**<br>arXiv 2025 | [RainFusion2.0: Temporal-Spatial Awareness and Hardware-Efficient Block-wise Sparse Attention](https://arxiv.org/abs/2512.24086)<br>Predicts masks with block means, reorders spatiotemporal tokens and preserves first-frame links in both directions. |
+| **USV**<br>arXiv 2025 | [USV: Unified Sparsification for Accelerating Video Diffusion Models](https://arxiv.org/abs/2512.05754)<br>Allocates sparsity across layers using the entropy of their attention distributions. |
+| **Rectified SpaAttn**<br>arXiv 2025<br>[Code](https://github.com/BienLuky/Rectified-SpaAttn) | [Rectified SpaAttn: Revisiting Attention Sparsity for Efficient Video Generation](https://arxiv.org/abs/2511.19835)<br>Estimates retained attention mass from pooled full-context weights and rescales the sparse result. |
+| **LiteAttention**<br>arXiv 2025<br>[Code](https://github.com/moonmath-ai/LiteAttention) | [LiteAttention: A Temporal Sparse Attention for Diffusion Transformers](https://arxiv.org/abs/2511.11062)<br>Carries tile-skip decisions across denoising steps and updates the mask as additional tiles qualify. |
+| **SLA**<br>ICLR 2026<br>[Code](https://github.com/thu-ml/SLA) | [SLA: Beyond Sparsity in Diffusion Transformers via Fine-Tunable Sparse-Linear Attention](https://arxiv.org/abs/2509.24006)<br>Evaluates critical blocks exactly and learns a projection of linear attention over marginal blocks. |
+| **QuantSparse**<br>ICLR 2026<br>[Project](https://github.com/wlfeng0509/QuantSparse) | [QuantSparse: Comprehensively Compressing Video Diffusion Transformer with Model Quantization and Attention Sparsification](https://arxiv.org/abs/2509.23681)<br>Corrects quantized sparse outputs using cached residuals and their dominant inter-step changes. |
+| **FG-Attn**<br>arXiv 2025 | [FG-Attn: Leveraging Fine-Grained Sparse Attention in Video Diffusion Models](https://arxiv.org/abs/2509.16518)<br>Uses different query and key group sizes and schedules the longest KV lists first. |
+| **BSA**<br>arXiv 2025 | [Bidirectional Sparse Attention for Faster Video Diffusion Training](https://arxiv.org/abs/2509.01085)<br>Derives an adaptive mass target from score statistics and stores selected KV indices per query block. |
+| **BLADE**<br>ICLR 2026 | [BLADE: Block-Sparse Attention Meets Step Distillation for Efficient Video Generation](https://arxiv.org/abs/2508.10774)<br>Jointly trains adaptive block masks and a step-distilled video generator using sampled maxima to score blocks. |
+| **FPSAttention**<br>arXiv 2025 | [FPSAttention: Training-Aware FP8 and Sparsity Co-Design for Fast Video Diffusion](https://arxiv.org/abs/2506.04648)<br>Scales queries and keys per sparse tile to run FP8 attention with higher-precision outputs. |
+| **Sparse-vDiT**<br>arXiv 2025<br>[Project](https://github.com/Peyton-Chen/Sparse-vDiT) | [Sparse-vDiT: Unleashing the Power of Sparse Attention to Accelerate Video Diffusion Transformers](https://arxiv.org/abs/2506.03065)<br>Compares diagonal and stripe templates with dense attention, then batches heads by selected mode. |
+| **Re-ttention**<br>NeurIPS 2025<br>[Code](https://github.com/cccrrrccc/Re-ttention) | [Re-ttention: Ultra Sparse Visual Generation via Attention Statistical Reshape](https://arxiv.org/abs/2505.22918)<br>Rescales retained weights with a cached denominator ratio and adds a reference residual. |
+| **RainFusion**<br>arXiv 2025 | [RainFusion: Adaptive Video Generation Acceleration via Multi-Dimensional Visual Redundancy](https://arxiv.org/abs/2505.21036)<br>Chooses between spatial, temporal and textural patterns online using estimated retained mass. |
+| **SVG2**<br>NeurIPS 2025<br>[Code](https://github.com/svg-project/Sparse-VideoGen) | [Sparse VideoGen2: Accelerate Video Generation with Sparse Attention via Semantic-Aware Permutation](https://arxiv.org/abs/2505.18875)<br>Reuses centroids, selects key clusters by cumulative mass and packs each cluster contiguously. |
+| **VORTA**<br>NeurIPS 2025<br>[Code](https://github.com/wenhao728/VORTA) | [VORTA: Efficient Video Diffusion via Routing Sparse Attention](https://arxiv.org/abs/2505.18809)<br>Routes attention to selected regions in video diffusion transformers. |
+| **Jenga**<br>NeurIPS 2025<br>[Code](https://github.com/JIA-Lab-research/Jenga) | [Training-Free Efficient Video Generation via Dynamic Token Carving](https://arxiv.org/abs/2505.16864)<br>Keeps a minimum fraction of top blocks, adds blocks to meet a mass target and preserves text links. |
+| **GRAT**<br>arXiv 2025 | [Grouping First, Attending Smartly: Training-Free Acceleration for Diffusion Transformers](https://arxiv.org/abs/2505.14687)<br>Groups neighboring queries to share one structured key region sized for GPU execution. |
+| **VSA**<br>NeurIPS 2025<br>[Code](https://github.com/hao-ai-lab/FastVideo) | [VSA: Faster Video Diffusion with Trainable Sparse Attention](https://arxiv.org/abs/2505.13389)<br>Trains a coarse selector and evaluates fine attention inside selected video cubes aligned with tiles. |
+| **DraftAttention**<br>arXiv 2025<br>[Code](https://github.com/shawnricecake/draft-attention) | [DraftAttention: Fast Video Diffusion via Low-Resolution Attention Guidance](https://arxiv.org/abs/2505.14708)<br>Averages regional queries and keys to rank regions before computing detailed attention. |
+| **DiTFastAttnV2**<br>ICCV 2025 | [DiTFastAttnV2: Head-wise Attention Compression for Multi-Modality Diffusion Transformers](https://arxiv.org/abs/2503.22796)<br>Combines per-head error and measured latency in a joint optimization of compression choices. |
+| **Efficient-vDiT**<br>arXiv 2025 | [Efficient-vDiT: Efficient Video Diffusion Transformers With Attention Tile](https://arxiv.org/abs/2502.06155)<br>Chooses the number of global frames using hidden-state error across sampled denoising steps. |
+| **STA**<br>ICML 2025<br>[Code](https://github.com/hao-ai-lab/FastVideo) | [Fast Video Generation with Sliding Tile Attention](https://arxiv.org/abs/2502.04507)<br>Calibrates per-head 3D windows and slides them in whole tiles to avoid partial blocks. |
+| **SVG**<br>ICML 2025<br>[Code](https://github.com/svg-project/Sparse-VideoGen) | [Sparse VideoGen: Accelerating Video Diffusion Transformers with Spatial-Temporal Sparsity](https://arxiv.org/abs/2502.01776)<br>Tests spatial and temporal masks on sampled queries and makes temporal keys contiguous. |
+| **Open-Sora**<br>arXiv 2024<br>[Code](https://github.com/hpcaitech/Open-Sora) | [Open-Sora: Democratizing Efficient Video Production for All](https://arxiv.org/abs/2412.20404)<br>Separates within-frame attention from temporal attention at matching spatial positions. |
+| **Qihoo-T2X**<br>arXiv 2024 | [Qihoo-T2X: An Efficient Proxy-Tokenized Diffusion Transformer for Text-to-Any-Task](https://arxiv.org/abs/2409.04005)<br>Combines shifted local windows with proxy tokens for global communication. |
+| **DiTFastAttn**<br>NeurIPS 2024<br>[Code](https://github.com/thu-nics/DiTFastAttn) | [DiTFastAttn: Attention Compression for Diffusion Transformer Models](https://arxiv.org/abs/2406.08552)<br>Selects windows by output error and reuses the dense-to-window residual from a reference step. |
+| **W.A.L.T.**<br>ECCV 2024 | [Photorealistic Video Generation with Diffusion Models](https://arxiv.org/abs/2312.06662)<br>Alternates spatial and spatiotemporal windows to mix information across consecutive frames. |
+| **Tune-A-Video**<br>ICCV 2023 | [Tune-A-Video: One-Shot Tuning of Image Diffusion Models for Text-to-Video Generation](https://arxiv.org/abs/2212.11565)<br>Adapts a pretrained image diffusion model to a single video for text-guided editing. |
 
 <!-- END PAPERS: application-video -->
 
@@ -634,32 +701,32 @@ Use this index to find papers by generation task. It includes the repository's b
 
 <!-- BEGIN PAPERS: application-long-video -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [Reference Forcing: Long Video Generation with Region-Guided Drift Correction](https://arxiv.org/abs/2611.21559) | arXiv 2026 | Corrects regional drift during long video generation using reference guidance. | — |
-| [ScoutCache: Efficient Few-Step Autoregressive Video Diffusion via Conditional Readout and Selective Caching](https://arxiv.org/abs/2611.21038) | arXiv 2026 | Selects which cached information to read during few-step autoregressive video generation. | — |
-| [Semantically Aligned KV Cache Compression for Efficient Agentic Autoregressive Video Generation](https://arxiv.org/abs/2611.11452) | arXiv 2026 | Preserves semantically relevant history for agent-driven video rollouts. | — |
-| [Learning-to-Memorize: Dynamic Context Management for Long-Horizon Autoregressive Video Generation](https://arxiv.org/abs/2611.01858) | NeurIPS 2026 | Manages retained history dynamically across long autoregressive rollouts. | — |
-| [Dynamics-Aware Sparse Attention for Efficient Autoregressive Video Diffusion](https://arxiv.org/abs/2610.26262) | NeurIPS 2026 | Uses motion dynamics to guide sparse autoregressive video diffusion. | — |
-| [CineMem: Attention-Aligned Fine-grained Memory Retrieval for Multi-Shot Long Video Generation](https://arxiv.org/abs/2610.17926) | arXiv 2026 | Retrieves fine-grained memories for consistency across shots. | — |
-| [Memory Forcing: Attendable Mid-Horizon History for Streaming Video Generation](https://arxiv.org/abs/2610.11756) | arXiv 2026 | Makes intermediate-range history available during streaming synthesis. | — |
-| [MosaiChunk: Compositing Spatio-Temporal Memory for Autoregressive Video Generation](https://arxiv.org/abs/2610.02153) | arXiv 2026 | Composes past spatial and temporal information into memory chunks. | — |
-| [WaveAlign: Cache-Aware Query-Row Scheduling for Sparse Attention in Long-Video Generation](https://arxiv.org/abs/2609.34814) | arXiv 2026 | Reorders query rows to improve cache reuse in sparse video attention. | — |
-| [DensityKV: Density-Guided KV Cache Compression for Long Video Generation](https://arxiv.org/abs/2608.27922) | arXiv 2026 | Compresses video KV history using density estimates. | [DensityKV](https://github.com/ZhaoWQQ/DensityKV) |
-| [RECAP-Forcing: Retaining Content Appearances for Long Video Generation](https://arxiv.org/abs/2608.26671) | arXiv 2026 | Retains novel appearances to preserve earlier content in long videos. | — |
-| [HyperVAttention: Efficient Sparse Attention with Spatio-Temporal Clustering for Video Diffusion](https://arxiv.org/abs/2607.03012) | NeurIPS 2026 | Merges small query clusters by estimating rounded tile costs and the union of their selected keys. | — |
-| [LVSA: Training-Free Sparse Attention for Long Video Diffusion](https://arxiv.org/abs/2605.31057) | arXiv 2026 | Retains nearby frames densely and periodically samples complete distant frames. | [LongVideoSparseAttention](https://github.com/JiusiServe/LongVideoSparseAttention) |
-| [Veda: Scalable Video Diffusion via Distilled Sparse Attention](https://arxiv.org/abs/2605.30325) | ICML 2026 | Learns per-head tile scores and overlaps loading selected KV tiles with matrix multiplication. | — |
-| [DynamicRad: Content-Adaptive Sparse Attention for Long Video Diffusion](https://arxiv.org/abs/2604.20470) | NeurIPS 2026 | Constrains content-adaptive block selection with a radial locality prior. | [DynamicRad](https://github.com/Adamlong3/DynamicRad) |
-| [LongCat-Video Technical Report](https://arxiv.org/abs/2510.22200) | arXiv 2025 | Pools 3D video blocks and fixes the key-block count per query block to balance training work. | [LongCat-Video](https://github.com/meituan-longcat/LongCat-Video) |
-| [HoloCine: Holistic Generation of Cinematic Multi-Shot Long Video Narratives](https://arxiv.org/abs/2510.20822) | CVPR 2026 | Coordinates multiple shots within a shared long-form video narrative. | — |
-| [MoGA: Mixture-of-Groups Attention for End-to-End Long Video Generation](https://arxiv.org/abs/2510.18692) | ICLR 2026 | Learns balanced token routes and packs queries, keys and values in the same group order. | — |
-| [Mixture of Contexts for Long Video Generation](https://arxiv.org/abs/2508.21058) | arXiv 2025 | Combines different context ranges for long video generation. | — |
-| [Compact Attention: Exploiting Structured Spatio-Temporal Sparsity for Fast Video Generation](https://arxiv.org/abs/2508.12969) | arXiv 2025 | Contracts windows by minimizing attention recall lost per unit of computation saved. | — |
-| [VMoBA: Mixture-of-Block Attention for Video Diffusion Models](https://arxiv.org/abs/2506.23858) | arXiv 2025 | Adapts mixture-of-block routing to video diffusion. | [VMoBA](https://github.com/KlingAIResearch/VMoBA) |
-| [Radial Attention: O(n log n) Sparse Attention with Energy Decay for Long Video Generation](https://arxiv.org/abs/2506.19852) | NeurIPS 2025 | Narrows spatial attention bands as frame distance grows to thin out distant interactions. | [radial-attention](https://github.com/mit-han-lab/radial-attention) |
-| [Training-free and Adaptive Sparse Attention for Efficient Long Video Generation](https://arxiv.org/abs/2502.21079) | ICCV 2025 | Reuses log-sum-exp values to normalize block scores during online mask searches. | — |
-| [Open-Sora Plan: Open-Source Large Video Generation Model](https://arxiv.org/abs/2412.00131) | arXiv 2024 | Alternates partitions of regularly spaced tokens and groups to extend spatial and temporal coverage. | [Open-Sora-Plan](https://github.com/PKU-YuanGroup/Open-Sora-Plan) |
+| Method | Paper and key idea |
+| --- | --- |
+| **Reference Forcing**<br>arXiv 2026 | [Reference Forcing: Long Video Generation with Region-Guided Drift Correction](https://arxiv.org/abs/2611.21559)<br>Corrects regional drift during long video generation using reference guidance. |
+| **ScoutCache**<br>arXiv 2026 | [ScoutCache: Efficient Few-Step Autoregressive Video Diffusion via Conditional Readout and Selective Caching](https://arxiv.org/abs/2611.21038)<br>Selects which cached information to read during few-step autoregressive video generation. |
+| **Semantic KV compression**<br>arXiv 2026 | [Semantically Aligned KV Cache Compression for Efficient Agentic Autoregressive Video Generation](https://arxiv.org/abs/2611.11452)<br>Preserves semantically relevant history for agent-driven video rollouts. |
+| **Learning-to-Memorize**<br>NeurIPS 2026 | [Learning-to-Memorize: Dynamic Context Management for Long-Horizon Autoregressive Video Generation](https://arxiv.org/abs/2611.01858)<br>Manages retained history dynamically across long autoregressive rollouts. |
+| **DASA**<br>NeurIPS 2026 | [Dynamics-Aware Sparse Attention for Efficient Autoregressive Video Diffusion](https://arxiv.org/abs/2610.26262)<br>Uses motion dynamics to guide sparse autoregressive video diffusion. |
+| **CineMem**<br>arXiv 2026 | [CineMem: Attention-Aligned Fine-grained Memory Retrieval for Multi-Shot Long Video Generation](https://arxiv.org/abs/2610.17926)<br>Retrieves fine-grained memories for consistency across shots. |
+| **Memory Forcing**<br>arXiv 2026 | [Memory Forcing: Attendable Mid-Horizon History for Streaming Video Generation](https://arxiv.org/abs/2610.11756)<br>Makes intermediate-range history available during streaming synthesis. |
+| **MosaiChunk**<br>arXiv 2026 | [MosaiChunk: Compositing Spatio-Temporal Memory for Autoregressive Video Generation](https://arxiv.org/abs/2610.02153)<br>Composes past spatial and temporal information into memory chunks. |
+| **WaveAlign**<br>arXiv 2026 | [WaveAlign: Cache-Aware Query-Row Scheduling for Sparse Attention in Long-Video Generation](https://arxiv.org/abs/2609.34814)<br>Reorders query rows to improve cache reuse in sparse video attention. |
+| **DensityKV**<br>arXiv 2026<br>[Code](https://github.com/ZhaoWQQ/DensityKV) | [DensityKV: Density-Guided KV Cache Compression for Long Video Generation](https://arxiv.org/abs/2608.27922)<br>Compresses video KV history using density estimates. |
+| **RECAP-Forcing**<br>arXiv 2026 | [RECAP-Forcing: Retaining Content Appearances for Long Video Generation](https://arxiv.org/abs/2608.26671)<br>Retains novel appearances to preserve earlier content in long videos. |
+| **HyperVAttention**<br>NeurIPS 2026 | [HyperVAttention: Efficient Sparse Attention with Spatio-Temporal Clustering for Video Diffusion](https://arxiv.org/abs/2607.03012)<br>Merges small query clusters by estimating rounded tile costs and the union of their selected keys. |
+| **LVSA**<br>arXiv 2026<br>[Code](https://github.com/JiusiServe/LongVideoSparseAttention) | [LVSA: Training-Free Sparse Attention for Long Video Diffusion](https://arxiv.org/abs/2605.31057)<br>Retains nearby frames densely and periodically samples complete distant frames. |
+| **Veda**<br>ICML 2026 | [Veda: Scalable Video Diffusion via Distilled Sparse Attention](https://arxiv.org/abs/2605.30325)<br>Learns per-head tile scores and overlaps loading selected KV tiles with matrix multiplication. |
+| **DynamicRad**<br>NeurIPS 2026<br>[Code](https://github.com/Adamlong3/DynamicRad) | [DynamicRad: Content-Adaptive Sparse Attention for Long Video Diffusion](https://arxiv.org/abs/2604.20470)<br>Constrains content-adaptive block selection with a radial locality prior. |
+| **LongCat-Video**<br>arXiv 2025<br>[Code](https://github.com/meituan-longcat/LongCat-Video) | [LongCat-Video Technical Report](https://arxiv.org/abs/2510.22200)<br>Pools 3D video blocks and fixes the key-block count per query block to balance training work. |
+| **HoloCine**<br>CVPR 2026 | [HoloCine: Holistic Generation of Cinematic Multi-Shot Long Video Narratives](https://arxiv.org/abs/2510.20822)<br>Coordinates multiple shots within a shared long-form video narrative. |
+| **MoGA**<br>ICLR 2026 | [MoGA: Mixture-of-Groups Attention for End-to-End Long Video Generation](https://arxiv.org/abs/2510.18692)<br>Learns balanced token routes and packs queries, keys and values in the same group order. |
+| **Mixture of Contexts**<br>arXiv 2025 | [Mixture of Contexts for Long Video Generation](https://arxiv.org/abs/2508.21058)<br>Combines different context ranges for long video generation. |
+| **Compact Attention**<br>arXiv 2025<br>Accepted by IEEE Transactions on Multimedia | [Compact Attention: Exploiting Structured Spatio-Temporal Sparsity for Fast Video Generation](https://arxiv.org/abs/2508.12969)<br>Contracts windows by minimizing attention recall lost per unit of computation saved. |
+| **VMoBA**<br>arXiv 2025<br>[Code](https://github.com/KlingAIResearch/VMoBA) | [VMoBA: Mixture-of-Block Attention for Video Diffusion Models](https://arxiv.org/abs/2506.23858)<br>Adapts mixture-of-block routing to video diffusion. |
+| **Radial Attention**<br>NeurIPS 2025<br>[Code](https://github.com/mit-han-lab/radial-attention) | [Radial Attention: O(n log n) Sparse Attention with Energy Decay for Long Video Generation](https://arxiv.org/abs/2506.19852)<br>Narrows spatial attention bands as frame distance grows to thin out distant interactions. |
+| **AdaSpa**<br>ICCV 2025 | [Training-free and Adaptive Sparse Attention for Efficient Long Video Generation](https://arxiv.org/abs/2502.21079)<br>Reuses log-sum-exp values to normalize block scores during online mask searches. |
+| **Open-Sora Plan**<br>arXiv 2024<br>[Code](https://github.com/PKU-YuanGroup/Open-Sora-Plan) | [Open-Sora Plan: Open-Source Large Video Generation Model](https://arxiv.org/abs/2412.00131)<br>Alternates partitions of regularly spaced tokens and groups to extend spatial and temporal coverage. |
 
 <!-- END PAPERS: application-long-video -->
 
@@ -670,25 +737,25 @@ Use this index to find papers by generation task. It includes the repository's b
 
 <!-- BEGIN PAPERS: application-streaming -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [Reference Forcing: Long Video Generation with Region-Guided Drift Correction](https://arxiv.org/abs/2611.21559) | arXiv 2026 | Corrects regional drift during long video generation using reference guidance. | — |
-| [ScoutCache: Efficient Few-Step Autoregressive Video Diffusion via Conditional Readout and Selective Caching](https://arxiv.org/abs/2611.21038) | arXiv 2026 | Selects which cached information to read during few-step autoregressive video generation. | — |
-| [Semantically Aligned KV Cache Compression for Efficient Agentic Autoregressive Video Generation](https://arxiv.org/abs/2611.11452) | arXiv 2026 | Preserves semantically relevant history for agent-driven video rollouts. | — |
-| [Dynamics-Aware Sparse Attention for Efficient Autoregressive Video Diffusion](https://arxiv.org/abs/2610.26262) | NeurIPS 2026 | Uses motion dynamics to guide sparse autoregressive video diffusion. | — |
-| [Memory Forcing: Attendable Mid-Horizon History for Streaming Video Generation](https://arxiv.org/abs/2610.11756) | arXiv 2026 | Makes intermediate-range history available during streaming synthesis. | — |
-| [DeCoPrune: Efficient KV-Cache Pruning for Autoregressive Video Diffusion via Denoising Consistency](https://arxiv.org/abs/2609.39096) | arXiv 2026 | Prunes the video KV cache using consistency across denoising steps. | [CMBench](https://github.com/DeCoPrune/CMBench) |
-| [UnStep: Training-Free Acceleration of Causal Video Diffusion with Fewer Steps Than Distillation](https://arxiv.org/abs/2609.32518) | arXiv 2026 | Reduces inference steps in pretrained few-step causal video generators. | — |
-| [SparSTAR: Sparse Attention for SpaceTime AutoRegressive Video Synthesis](https://arxiv.org/abs/2608.10519) | arXiv 2026 | Selects context across space and time for autoregressive video synthesis. | — |
-| [HeadCast: Casting Attention Heads for Efficient Autoregressive Video Generation](https://arxiv.org/abs/2607.20125) | arXiv 2026 | Tests restricted contexts after warm-up and retains sliding windows for heads that fail fidelity checks. | [HeadCast](https://github.com/sjlgaga/HeadCast) |
-| [Focused Forcing: Content-Aware Per-Frame KV Selection for Efficient Autoregressive Video Diffusion](https://arxiv.org/abs/2605.18346) | arXiv 2026 | Scores historical frame keys against current queries to retrieve context during long rollouts. | [Project only](https://github.com/caipeiliang2004/Focused-Forcing) |
-| [Sparse Forcing: Native Trainable Sparse Attention for Real-time Autoregressive Diffusion Video Generation](https://arxiv.org/abs/2604.21221) | arXiv 2026 | Keeps a fixed-capacity memory of salient blocks and updates it alongside local sparse attention. | — |
-| [MonarchRT: Efficient Attention for Real-Time Video Generation](https://arxiv.org/abs/2602.12271) | arXiv 2026 | Pairs structured attention with tuned Triton kernels for real-time generation. | — |
-| [Light Forcing: Accelerating Autoregressive Video Diffusion via Sparse Attention](https://arxiv.org/abs/2602.04789) | ICML 2026 | Retrieves relevant past frames before selecting individual blocks within those frames. | [Light Forcing](https://github.com/chengtao-lv/LightForcing) |
-| [MSC: Multi-Scale Spatio-Temporal Causal Attention for Autoregressive Video Diffusion](https://arxiv.org/abs/2412.09828) | arXiv 2024 | Keeps high-resolution attention local and samples a broader low-resolution context at temporal strides. | — |
-| [NUWA-Infinity: Autoregressive over Autoregressive Generation for Infinite Visual Synthesis](https://arxiv.org/abs/2207.09814) | NeurIPS 2022 | Conditions each new patch on neighboring patches that have already been generated. | [Project only](https://github.com/microsoft/NUWA) |
-| [GODIVA: Generating Open-DomaIn Videos from nAtural Descriptions](https://arxiv.org/abs/2104.14806) | arXiv 2021 | Models text-conditioned video as autoregressive generation of discrete visual tokens. | — |
-| [VideoGPT: Video Generation using VQ-VAE and Transformers](https://arxiv.org/abs/2104.10157) | arXiv 2021 | Extends local and strided attention over a grid of discrete video latents. | [VideoGPT](https://github.com/wilson1yan/VideoGPT) |
+| Method | Paper and key idea |
+| --- | --- |
+| **Reference Forcing**<br>arXiv 2026 | [Reference Forcing: Long Video Generation with Region-Guided Drift Correction](https://arxiv.org/abs/2611.21559)<br>Corrects regional drift during long video generation using reference guidance. |
+| **ScoutCache**<br>arXiv 2026 | [ScoutCache: Efficient Few-Step Autoregressive Video Diffusion via Conditional Readout and Selective Caching](https://arxiv.org/abs/2611.21038)<br>Selects which cached information to read during few-step autoregressive video generation. |
+| **Semantic KV compression**<br>arXiv 2026 | [Semantically Aligned KV Cache Compression for Efficient Agentic Autoregressive Video Generation](https://arxiv.org/abs/2611.11452)<br>Preserves semantically relevant history for agent-driven video rollouts. |
+| **DASA**<br>NeurIPS 2026 | [Dynamics-Aware Sparse Attention for Efficient Autoregressive Video Diffusion](https://arxiv.org/abs/2610.26262)<br>Uses motion dynamics to guide sparse autoregressive video diffusion. |
+| **Memory Forcing**<br>arXiv 2026 | [Memory Forcing: Attendable Mid-Horizon History for Streaming Video Generation](https://arxiv.org/abs/2610.11756)<br>Makes intermediate-range history available during streaming synthesis. |
+| **DeCoPrune**<br>arXiv 2026<br>[Code](https://github.com/DeCoPrune/CMBench) | [DeCoPrune: Efficient KV-Cache Pruning for Autoregressive Video Diffusion via Denoising Consistency](https://arxiv.org/abs/2609.39096)<br>Prunes the video KV cache using consistency across denoising steps. |
+| **UnStep**<br>arXiv 2026 | [UnStep: Training-Free Acceleration of Causal Video Diffusion with Fewer Steps Than Distillation](https://arxiv.org/abs/2609.32518)<br>Reduces inference steps in pretrained few-step causal video generators. |
+| **SparSTAR**<br>arXiv 2026 | [SparSTAR: Sparse Attention for SpaceTime AutoRegressive Video Synthesis](https://arxiv.org/abs/2608.10519)<br>Selects context across space and time for autoregressive video synthesis. |
+| **HeadCast**<br>arXiv 2026<br>[Code](https://github.com/sjlgaga/HeadCast) | [HeadCast: Casting Attention Heads for Efficient Autoregressive Video Generation](https://arxiv.org/abs/2607.20125)<br>Tests restricted contexts after warm-up and retains sliding windows for heads that fail fidelity checks. |
+| **Focused Forcing**<br>arXiv 2026<br>[Project](https://github.com/caipeiliang2004/Focused-Forcing) | [Focused Forcing: Content-Aware Per-Frame KV Selection for Efficient Autoregressive Video Diffusion](https://arxiv.org/abs/2605.18346)<br>Scores historical frame keys against current queries to retrieve context during long rollouts. |
+| **Sparse Forcing**<br>arXiv 2026 | [Sparse Forcing: Native Trainable Sparse Attention for Real-time Autoregressive Diffusion Video Generation](https://arxiv.org/abs/2604.21221)<br>Keeps a fixed-capacity memory of salient blocks and updates it alongside local sparse attention. |
+| **MonarchRT**<br>arXiv 2026 | [MonarchRT: Efficient Attention for Real-Time Video Generation](https://arxiv.org/abs/2602.12271)<br>Pairs structured attention with tuned Triton kernels for real-time generation. |
+| **Light Forcing**<br>ICML 2026<br>[Code](https://github.com/chengtao-lv/LightForcing) | [Light Forcing: Accelerating Autoregressive Video Diffusion via Sparse Attention](https://arxiv.org/abs/2602.04789)<br>Retrieves relevant past frames before selecting individual blocks within those frames. |
+| **MSC**<br>arXiv 2024 | [MSC: Multi-Scale Spatio-Temporal Causal Attention for Autoregressive Video Diffusion](https://arxiv.org/abs/2412.09828)<br>Keeps high-resolution attention local and samples a broader low-resolution context at temporal strides. |
+| **NUWA-Infinity**<br>NeurIPS 2022<br>[Project](https://github.com/microsoft/NUWA) | [NUWA-Infinity: Autoregressive over Autoregressive Generation for Infinite Visual Synthesis](https://arxiv.org/abs/2207.09814)<br>Conditions each new patch on neighboring patches that have already been generated. |
+| **GODIVA**<br>arXiv 2021 | [GODIVA: Generating Open-DomaIn Videos from nAtural Descriptions](https://arxiv.org/abs/2104.14806)<br>Models text-conditioned video as autoregressive generation of discrete visual tokens. |
+| **VideoGPT**<br>arXiv 2021<br>[Code](https://github.com/wilson1yan/VideoGPT) | [VideoGPT: Video Generation using VQ-VAE and Transformers](https://arxiv.org/abs/2104.10157)<br>Extends local and strided attention over a grid of discrete video latents. |
 
 <!-- END PAPERS: application-streaming -->
 
@@ -699,25 +766,25 @@ Use this index to find papers by generation task. It includes the repository's b
 
 <!-- BEGIN PAPERS: application-video-editing -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [QASK-Edit: Adaptive Sparse Attention Across Queries and Key Sources for Efficient Video Editing](https://arxiv.org/abs/2611.20704) | arXiv 2026 | Adapts video editing sparsity by query and key source. | — |
-| [ReCaVSR: One-Step Streaming Diffusion Video Super-Resolution with Recycled Latents and Learned Cache Routing](https://arxiv.org/abs/2609.37831) | arXiv 2026 | Recycles latents and learns cache routing for streaming video super-resolution. | [ReCaVSR](https://github.com/kopperx/ReCaVSR) |
-| [Vidu S2: Real-Time Interactive, Editable, and Spatial Video Generation](https://arxiv.org/abs/2609.11638) | arXiv 2026 | Supports interactive video synthesis with spatial control and editing. | — |
-| [Chorus II: Cross-Request Sparsity Reuse for Efficient Image-to-Video Generation](https://arxiv.org/abs/2606.25040) | arXiv 2026 | Retrieves masks from earlier requests with similar image and text conditions. | — |
-| [Sol Video Inference Engine: Agent-Native Full-Stack Acceleration Framework for Efficient Video Generation](https://arxiv.org/abs/2606.23743) | arXiv 2026 | Coordinates acceleration choices across the video inference stack. | — |
-| [SimInsert: Seamless Video Object Insertion via Regional Sparse Attention Fusion](https://arxiv.org/abs/2605.23245) | ICME 2026 | Fuses attention within selected regions for video object insertion. | — |
-| [LIVEditor-14B: Lightning Unified Video Editing via In-Context Sparse Attention](https://arxiv.org/abs/2605.04569) | ICML 2026 | Packs selected context and routes queries with large estimated approximation error to exact attention. | [LIVEditor-14B](https://github.com/xie-lab-ml/Lightning-Unified-Video-Editor-via-In-Context-Sparse-Attention) |
-| [DSA: Efficient Inference For Video Generation Models via Distributed Sparse Attention](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf) | ICLR 2026 | Votes on patterns using local sequence slices and exchanges only neighboring KV data and shared sinks. | — |
-| [VecAttention: Vector-wise Sparse Attention for Accelerating Long Context Inference](https://arxiv.org/abs/2603.29494) | CVPR 2026 | Scores keys individually against pooled queries and tests each score against the running maximum. | [VecAttention](https://github.com/anminliu/VecAttention) |
-| [SkyReels-V4: Multi-modal Video-Audio Generation, Inpainting and Editing model](https://arxiv.org/abs/2602.21818) | arXiv 2026 | Combines multimodal instructions and in-context video generation for editing and inpainting. | — |
-| [PSA: Pyramid Sparse Attention for Efficient Video Understanding and Generation](https://arxiv.org/abs/2512.04025) | arXiv 2025 | Uses sampled maxima to allocate higher-resolution KV representations to important regions. | [Pyramid-Sparse-Attention](https://github.com/ziplab/Pyramid-Sparse-Attention) |
-| [db-SP: Accelerating Sparse Attention for Visual Generative Models with Dual-Balanced Sequence Parallelism](https://arxiv.org/abs/2511.23113) | arXiv 2025 | Balances both head and block workloads across sequence-parallel devices. | [db-SP](https://github.com/thu-nics/db-SP) |
-| [FlashVSR: Towards Real-Time Diffusion-Based Streaming Video Super-Resolution](https://openaccess.thecvf.com/content/CVPR2026/html/Zhuang_FlashVSR_Towards_Real-time_Diffusion-Based_Streaming_Video_Super_Resolution_CVPR_2026_paper.html) | CVPR 2026 | Applies one-step streaming diffusion to video super-resolution. | [FlashVSR](https://github.com/OpenImagingLab/FlashVSR) |
-| [FlashOmni: A Unified Sparse Attention Engine for Diffusion Transformers](https://arxiv.org/abs/2509.25401) | arXiv 2025 | Encodes block skipping and feature caching as symbols decoded by a shared attention kernel. | — |
-| [DiTVR: Zero-Shot Diffusion Transformer for Video Restoration](https://arxiv.org/abs/2508.07811) | arXiv 2025 | Combines trajectory-aware attention with a flow-consistent sampler for video restoration. | — |
-| [DSV: Exploiting Dynamic Sparsity to Accelerate Large-Scale Video DiT Training](https://arxiv.org/abs/2502.07590) | arXiv 2025 | Fuses projected scoring with incremental top-k and shares the center query's keys across a cube. | — |
-| [NÜWA: Visual Synthesis Pre-training for Neural visUal World creAtion](https://arxiv.org/abs/2111.12417) | ECCV 2022 | Uses joint three-dimensional neighborhoods to connect nearby positions across space and time. | [Project only](https://github.com/microsoft/NUWA) |
+| Method | Paper and key idea |
+| --- | --- |
+| **QASK-Edit**<br>arXiv 2026 | [QASK-Edit: Adaptive Sparse Attention Across Queries and Key Sources for Efficient Video Editing](https://arxiv.org/abs/2611.20704)<br>Adapts video editing sparsity by query and key source. |
+| **ReCaVSR**<br>arXiv 2026<br>[Code](https://github.com/kopperx/ReCaVSR) | [ReCaVSR: One-Step Streaming Diffusion Video Super-Resolution with Recycled Latents and Learned Cache Routing](https://arxiv.org/abs/2609.37831)<br>Recycles latents and learns cache routing for streaming video super-resolution. |
+| **Vidu S2**<br>arXiv 2026 | [Vidu S2: Real-Time Interactive, Editable, and Spatial Video Generation](https://arxiv.org/abs/2609.11638)<br>Supports interactive video synthesis with spatial control and editing. |
+| **Chorus II**<br>arXiv 2026 | [Chorus II: Cross-Request Sparsity Reuse for Efficient Image-to-Video Generation](https://arxiv.org/abs/2606.25040)<br>Retrieves masks from earlier requests with similar image and text conditions. |
+| **Sol Video Inference Engine**<br>arXiv 2026 | [Sol Video Inference Engine: Agent-Native Full-Stack Acceleration Framework for Efficient Video Generation](https://arxiv.org/abs/2606.23743)<br>Coordinates acceleration choices across the video inference stack. |
+| **SimInsert**<br>ICME 2026 | [SimInsert: Seamless Video Object Insertion via Regional Sparse Attention Fusion](https://arxiv.org/abs/2605.23245)<br>Fuses attention within selected regions for video object insertion. |
+| **LIVEditor-14B**<br>ICML 2026<br>[Code](https://github.com/xie-lab-ml/Lightning-Unified-Video-Editor-via-In-Context-Sparse-Attention) | [LIVEditor-14B: Lightning Unified Video Editing via In-Context Sparse Attention](https://arxiv.org/abs/2605.04569)<br>Packs selected context and routes queries with large estimated approximation error to exact attention. |
+| **DSA**<br>ICLR 2026 | [DSA: Efficient Inference For Video Generation Models via Distributed Sparse Attention](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf)<br>Votes on patterns using local sequence slices and exchanges only neighboring KV data and shared sinks. |
+| **VecAttention**<br>CVPR 2026<br>[Code](https://github.com/anminliu/VecAttention) | [VecAttention: Vector-wise Sparse Attention for Accelerating Long Context Inference](https://arxiv.org/abs/2603.29494)<br>Scores keys individually against pooled queries and tests each score against the running maximum. |
+| **SkyReels-V4**<br>arXiv 2026 | [SkyReels-V4: Multi-modal Video-Audio Generation, Inpainting and Editing model](https://arxiv.org/abs/2602.21818)<br>Combines multimodal instructions and in-context video generation for editing and inpainting. |
+| **PSA**<br>arXiv 2025<br>[Code](https://github.com/ziplab/Pyramid-Sparse-Attention) | [PSA: Pyramid Sparse Attention for Efficient Video Understanding and Generation](https://arxiv.org/abs/2512.04025)<br>Uses sampled maxima to allocate higher-resolution KV representations to important regions. |
+| **db-SP**<br>arXiv 2025<br>[Code](https://github.com/thu-nics/db-SP) | [db-SP: Accelerating Sparse Attention for Visual Generative Models with Dual-Balanced Sequence Parallelism](https://arxiv.org/abs/2511.23113)<br>Balances both head and block workloads across sequence-parallel devices. |
+| **FlashVSR**<br>CVPR 2026<br>[Code](https://github.com/OpenImagingLab/FlashVSR) | [FlashVSR: Towards Real-Time Diffusion-Based Streaming Video Super-Resolution](https://openaccess.thecvf.com/content/CVPR2026/html/Zhuang_FlashVSR_Towards_Real-time_Diffusion-Based_Streaming_Video_Super_Resolution_CVPR_2026_paper.html)<br>Applies one-step streaming diffusion to video super-resolution. |
+| **FlashOmni**<br>arXiv 2025 | [FlashOmni: A Unified Sparse Attention Engine for Diffusion Transformers](https://arxiv.org/abs/2509.25401)<br>Encodes block skipping and feature caching as symbols decoded by a shared attention kernel. |
+| **DiTVR**<br>arXiv 2025 | [DiTVR: Zero-Shot Diffusion Transformer for Video Restoration](https://arxiv.org/abs/2508.07811)<br>Combines trajectory-aware attention with a flow-consistent sampler for video restoration. |
+| **DSV**<br>arXiv 2025 | [DSV: Exploiting Dynamic Sparsity to Accelerate Large-Scale Video DiT Training](https://arxiv.org/abs/2502.07590)<br>Fuses projected scoring with incremental top-k and shares the center query's keys across a cube. |
+| **NÜWA**<br>ECCV 2022<br>[Project](https://github.com/microsoft/NUWA) | [NÜWA: Visual Synthesis Pre-training for Neural visUal World creAtion](https://arxiv.org/abs/2111.12417)<br>Uses joint three-dimensional neighborhoods to connect nearby positions across space and time. |
 
 <!-- END PAPERS: application-video-editing -->
 
@@ -728,24 +795,24 @@ Use this index to find papers by generation task. It includes the repository's b
 
 <!-- BEGIN PAPERS: application-world-models -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [DreamFAR: Real-Time and Long-Horizon Interaction with Diverse Objects](https://arxiv.org/abs/2611.22001) | arXiv 2026 | Models sustained interactions with diverse objects in real time. | — |
-| [Velox: Spatial Memory Makes World Models Efficient](https://arxiv.org/abs/2610.22311) | arXiv 2026 | Maintains spatial memory for efficient world model generation. | — |
-| [MosaiChunk: Compositing Spatio-Temporal Memory for Autoregressive Video Generation](https://arxiv.org/abs/2610.02153) | arXiv 2026 | Composes past spatial and temporal information into memory chunks. | — |
-| [DeCoPrune: Efficient KV-Cache Pruning for Autoregressive Video Diffusion via Denoising Consistency](https://arxiv.org/abs/2609.39096) | arXiv 2026 | Prunes the video KV cache using consistency across denoising steps. | [CMBench](https://github.com/DeCoPrune/CMBench) |
-| [WorldAttention: An Efficient Attention Architecture for Interactive Video World Models](https://arxiv.org/abs/2609.34606) | arXiv 2026 | Combines global linear attention with head-specific sparse attention and retrieves semantically indexed KV pages. | [WorldAttention](https://github.com/alibaba-damo-academy/WorldAttention) |
-| [ReWorld: An Interactive World Model with Long-Horizon Memory](https://arxiv.org/abs/2608.23565) | arXiv 2026 | Retrieves landmarks near the current camera pose from host memory into a bounded GPU working set. | — |
-| [Partition the Support, Reconstruct the Residual: Training-Free Sparse Attention for Video Generation and World Models](https://arxiv.org/abs/2608.18484) | arXiv 2026 | Uses sampled queries to group keys and fits a low-rank residual from a small set of exact attention outputs. | [Project only](https://github.com/PardisTaghavi/SparsePR) |
-| [MotionCraft: Latent World Modeling with Sparse Attention for Visual Upscaling](https://arxiv.org/abs/2608.08553) | arXiv 2026 | Uses soft top-k during training to propagate gradients through selection based on pooled scores. | — |
-| [Wonder: Video World Model Done Better](https://arxiv.org/abs/2607.26037) | arXiv 2026 | Keeps the first and most recent chunks and retrieves top-k historical chunks by pooled query–key similarity. | — |
-| [Light Interaction: Training-Free Inference Acceleration for Interactive Video World Models](https://arxiv.org/abs/2605.31158) | arXiv 2026 | Preserves text context and fuses block layout conversion with pooling for interactive video. | — |
-| [Gamma-World: Generative Multi-Agent World Modeling Beyond Two Players](https://arxiv.org/abs/2605.28816) | arXiv 2026 | Encodes agent identities to support world simulation with more than two players. | — |
-| [X-Foresight: A Joint Vision-Action Causal Forecasting Network via Predictive World Modeling](https://arxiv.org/abs/2605.24892) | arXiv 2026 | Learns a predictive world model alongside visual action forecasting. | — |
-| [WorldKV: Efficient World Memory with World Retrieval and Compression](https://arxiv.org/abs/2605.22718) | arXiv 2026 | Matches camera motion and actions to retrieve historical KV chunks in a world model. | [WorldKV](https://github.com/cvlab-kaist/WorldKV) |
-| [Geometry-Aware Rotary Position Embedding for Consistent Video World Model](https://arxiv.org/abs/2602.07854) | arXiv 2026 | Uses camera-ray geometry to retrieve past views while preserving complete within-frame attention. | — |
-| [Fast Autoregressive Video Diffusion and World Models with Temporal Cache Compression and Sparse Attention](https://arxiv.org/abs/2602.01801) | ICML 2026 | Uses random projections and low-bit bucket matching to retrieve relevant autoregressive history. | — |
-| [GigaWorld-0: World Models as Data Engine to Empower Embodied AI](https://arxiv.org/abs/2511.19861) | arXiv 2025 | Uses generative world models to produce embodied training data. | — |
+| Method | Paper and key idea |
+| --- | --- |
+| **DreamFAR**<br>arXiv 2026 | [DreamFAR: Real-Time and Long-Horizon Interaction with Diverse Objects](https://arxiv.org/abs/2611.22001)<br>Models sustained interactions with diverse objects in real time. |
+| **Velox**<br>arXiv 2026 | [Velox: Spatial Memory Makes World Models Efficient](https://arxiv.org/abs/2610.22311)<br>Maintains spatial memory for efficient world model generation. |
+| **MosaiChunk**<br>arXiv 2026 | [MosaiChunk: Compositing Spatio-Temporal Memory for Autoregressive Video Generation](https://arxiv.org/abs/2610.02153)<br>Composes past spatial and temporal information into memory chunks. |
+| **DeCoPrune**<br>arXiv 2026<br>[Code](https://github.com/DeCoPrune/CMBench) | [DeCoPrune: Efficient KV-Cache Pruning for Autoregressive Video Diffusion via Denoising Consistency](https://arxiv.org/abs/2609.39096)<br>Prunes the video KV cache using consistency across denoising steps. |
+| **WorldAttention**<br>arXiv 2026<br>[Code](https://github.com/alibaba-damo-academy/WorldAttention) | [WorldAttention: An Efficient Attention Architecture for Interactive Video World Models](https://arxiv.org/abs/2609.34606)<br>Combines global linear attention with head-specific sparse attention and retrieves semantically indexed KV pages. |
+| **ReWorld**<br>arXiv 2026 | [ReWorld: An Interactive World Model with Long-Horizon Memory](https://arxiv.org/abs/2608.23565)<br>Retrieves landmarks near the current camera pose from host memory into a bounded GPU working set. |
+| **SparsePR**<br>arXiv 2026<br>[Project](https://github.com/PardisTaghavi/SparsePR) | [Partition the Support, Reconstruct the Residual: Training-Free Sparse Attention for Video Generation and World Models](https://arxiv.org/abs/2608.18484)<br>Uses sampled queries to group keys and fits a low-rank residual from a small set of exact attention outputs. |
+| **MotionCraft**<br>arXiv 2026 | [MotionCraft: Latent World Modeling with Sparse Attention for Visual Upscaling](https://arxiv.org/abs/2608.08553)<br>Uses soft top-k during training to propagate gradients through selection based on pooled scores. |
+| **Wonder**<br>arXiv 2026 | [Wonder: Video World Model Done Better](https://arxiv.org/abs/2607.26037)<br>Keeps the first and most recent chunks and retrieves top-k historical chunks by pooled query–key similarity. |
+| **Light Interaction**<br>arXiv 2026 | [Light Interaction: Training-Free Inference Acceleration for Interactive Video World Models](https://arxiv.org/abs/2605.31158)<br>Preserves text context and fuses block layout conversion with pooling for interactive video. |
+| **Gamma-World**<br>arXiv 2026 | [Gamma-World: Generative Multi-Agent World Modeling Beyond Two Players](https://arxiv.org/abs/2605.28816)<br>Encodes agent identities to support world simulation with more than two players. |
+| **X-Foresight**<br>arXiv 2026 | [X-Foresight: A Joint Vision-Action Causal Forecasting Network via Predictive World Modeling](https://arxiv.org/abs/2605.24892)<br>Learns a predictive world model alongside visual action forecasting. |
+| **WorldKV**<br>arXiv 2026<br>[Code](https://github.com/cvlab-kaist/WorldKV) | [WorldKV: Efficient World Memory with World Retrieval and Compression](https://arxiv.org/abs/2605.22718)<br>Matches camera motion and actions to retrieve historical KV chunks in a world model. |
+| **ViewRoPE**<br>arXiv 2026 | [Geometry-Aware Rotary Position Embedding for Consistent Video World Model](https://arxiv.org/abs/2602.07854)<br>Uses camera-ray geometry to retrieve past views while preserving complete within-frame attention. |
+| **FAST-AR**<br>ICML 2026 | [Fast Autoregressive Video Diffusion and World Models with Temporal Cache Compression and Sparse Attention](https://arxiv.org/abs/2602.01801)<br>Uses random projections and low-bit bucket matching to retrieve relevant autoregressive history. |
+| **GigaWorld-0**<br>arXiv 2025 | [GigaWorld-0: World Models as Data Engine to Empower Embodied AI](https://arxiv.org/abs/2511.19861)<br>Uses generative world models to produce embodied training data. |
 
 <!-- END PAPERS: application-world-models -->
 
@@ -756,20 +823,20 @@ Use this index to find papers by generation task. It includes the repository's b
 
 <!-- BEGIN PAPERS: application-3d-4d -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [Zebra3D: Efficient Hybrid Foundation Models For Scalable 3D Reconstruction](https://arxiv.org/abs/2610.12727) | arXiv 2026 | Combines complementary modeling approaches for scalable 3D reconstruction. | — |
-| [MC-Sparse: Deconstructing and Closing the Dense-Sparse Attention Gap in Diffusion Transformers](https://arxiv.org/abs/2610.06801) | arXiv 2026 | Studies the gap between dense and sparse attention in diffusion transformers. | — |
-| [UltraTex: Unleashing 2K Multi-View Diffusion for 3D Texturing](https://arxiv.org/abs/2609.23169) | arXiv 2026 | Drops background tokens and sparsifies attention for high-resolution multi-view texturing. | — |
-| [Think Locally, Refine Globally for Memory-Efficient 3D Reconstruction](https://arxiv.org/abs/2609.21437) | arXiv 2026 | Inserts cross-window attention in selected layers of a local 3D reconstruction model. | — |
-| [Helix4D: Complex 4D Mesh Generation](https://arxiv.org/abs/2605.26109) | arXiv 2026 | Combines a local temporal window with a first-frame reference for consistent 4D meshes. | — |
-| [Full-4D: Generating Full-Scope 4D Scenes from a Single-View Video](https://arxiv.org/abs/2605.25500) | arXiv 2026 | Fuses time and viewpoint attention to infer a dynamic scene from one video. | — |
-| [Z-Order Transformer for Feed-Forward Gaussian Splatting](https://arxiv.org/abs/2605.13465) | CVPR 2026 | Orders spatial tokens along a Z-curve for feed-forward Gaussian splatting. | — |
-| [Sculpt4D: Generating 4D Shapes via Sparse-Attention Diffusion Transformers](https://arxiv.org/abs/2604.21592) | arXiv 2026 | Increases the stride between retained blocks with temporal separation during 4D generation. | — |
-| [AnyRecon: Arbitrary-View 3D Reconstruction with Video Diffusion Model](https://arxiv.org/abs/2604.19747) | arXiv 2026 | Couples arbitrary-view generation with 3D reconstruction. | — |
-| [LSRM: High-Fidelity Object-Centric Reconstruction via Scaled Context Windows](https://arxiv.org/abs/2604.05182) | arXiv 2026 | Studies how larger transformer contexts affect object-centric 3D reconstruction. | — |
-| [Direct3D-S2: Gigascale 3D Generation Made Easy with Spatial Sparse Attention](https://arxiv.org/abs/2505.17412) | NeurIPS 2025 | Learns sparse 3D convolutional descriptors to score spatial blocks in a sparse volume. | [Direct3D-S2](https://github.com/DreamTechAI/Direct3D-S2) |
-| [Articulate That Object Part (ATOP): 3D Part Articulation via Text and Motion Personalization](https://arxiv.org/abs/2502.07278) | ACM TOG 2026 | Controls how individual 3D object parts move through text and motion personalization. | — |
+| Method | Paper and key idea |
+| --- | --- |
+| **Zebra3D**<br>arXiv 2026 | [Zebra3D: Efficient Hybrid Foundation Models For Scalable 3D Reconstruction](https://arxiv.org/abs/2610.12727)<br>Combines complementary modeling approaches for scalable 3D reconstruction. |
+| **MC-Sparse**<br>arXiv 2026 | [MC-Sparse: Deconstructing and Closing the Dense-Sparse Attention Gap in Diffusion Transformers](https://arxiv.org/abs/2610.06801)<br>Studies the gap between dense and sparse attention in diffusion transformers. |
+| **UltraTex**<br>arXiv 2026 | [UltraTex: Unleashing 2K Multi-View Diffusion for 3D Texturing](https://arxiv.org/abs/2609.23169)<br>Drops background tokens and sparsifies attention for high-resolution multi-view texturing. |
+| **Local-to-global 3D**<br>arXiv 2026 | [Think Locally, Refine Globally for Memory-Efficient 3D Reconstruction](https://arxiv.org/abs/2609.21437)<br>Inserts cross-window attention in selected layers of a local 3D reconstruction model. |
+| **Helix4D**<br>arXiv 2026 | [Helix4D: Complex 4D Mesh Generation](https://arxiv.org/abs/2605.26109)<br>Combines a local temporal window with a first-frame reference for consistent 4D meshes. |
+| **Full-4D**<br>arXiv 2026 | [Full-4D: Generating Full-Scope 4D Scenes from a Single-View Video](https://arxiv.org/abs/2605.25500)<br>Fuses time and viewpoint attention to infer a dynamic scene from one video. |
+| **Z-Order Transformer**<br>CVPR 2026 | [Z-Order Transformer for Feed-Forward Gaussian Splatting](https://arxiv.org/abs/2605.13465)<br>Orders spatial tokens along a Z-curve for feed-forward Gaussian splatting. |
+| **Sculpt4D**<br>arXiv 2026 | [Sculpt4D: Generating 4D Shapes via Sparse-Attention Diffusion Transformers](https://arxiv.org/abs/2604.21592)<br>Increases the stride between retained blocks with temporal separation during 4D generation. |
+| **AnyRecon**<br>arXiv 2026 | [AnyRecon: Arbitrary-View 3D Reconstruction with Video Diffusion Model](https://arxiv.org/abs/2604.19747)<br>Couples arbitrary-view generation with 3D reconstruction. |
+| **LSRM**<br>arXiv 2026 | [LSRM: High-Fidelity Object-Centric Reconstruction via Scaled Context Windows](https://arxiv.org/abs/2604.05182)<br>Studies how larger transformer contexts affect object-centric 3D reconstruction. |
+| **Direct3D-S2**<br>NeurIPS 2025<br>[Code](https://github.com/DreamTechAI/Direct3D-S2) | [Direct3D-S2: Gigascale 3D Generation Made Easy with Spatial Sparse Attention](https://arxiv.org/abs/2505.17412)<br>Learns sparse 3D convolutional descriptors to score spatial blocks in a sparse volume. |
+| **ATOP**<br>ACM TOG 2026 | [Articulate That Object Part (ATOP): 3D Part Articulation via Text and Motion Personalization](https://arxiv.org/abs/2502.07278)<br>Controls how individual 3D object parts move through text and motion personalization. |
 
 <!-- END PAPERS: application-3d-4d -->
 
@@ -780,22 +847,24 @@ Use this index to find papers by generation task. It includes the repository's b
 
 <!-- BEGIN PAPERS: application-audio-visual -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [Vidu S2: Real-Time Interactive, Editable, and Spatial Video Generation](https://arxiv.org/abs/2609.11638) | arXiv 2026 | Supports interactive video synthesis with spatial control and editing. | — |
-| [Long-Horizon Audio-Visual Generation for Persistent Stories and Interactive Worlds](https://arxiv.org/abs/2608.23383) | arXiv 2026 | Keeps a persistent prefix and recent chunks in the causal audio-video model. | — |
-| [Efficient Audio-Visual Generation via Synchrony-Aware Cross-Modal Sparse Attention](https://arxiv.org/abs/2608.15522) | arXiv 2026 | Preserves audio-video timing when sparsifying cross-modal interactions. | — |
-| [Vorch-Streamer: Extending Human Audio-Visual Generation to Real-Time Long-Form Streaming](https://arxiv.org/abs/2608.05663) | arXiv 2026 | Adapts bidirectional human video generation to long audio-visual streams. | — |
-| [Avatar V: Scaling Video-Reference Avatar Video Generation](https://arxiv.org/abs/2606.13872) | arXiv 2026 | Lets generated tokens read reference video while keeping the reference computation independent. | — |
-| [Hallo-Live: Real-Time Streaming Joint Audio-Video Avatar Generation with Asynchronous Dual-Stream and Human-Centric Preference Distillation](https://arxiv.org/abs/2604.23632) | arXiv 2026 | Uses asymmetric audio windows to expose past, synchronous and provisional future speech. | — |
-| [SkyReels-V4: Multi-modal Video-Audio Generation, Inpainting and Editing model](https://arxiv.org/abs/2602.21818) | arXiv 2026 | Combines multimodal instructions and in-context video generation for editing and inpainting. | — |
-| [Input-Aware Sparse Attention for Real-Time Co-Speech Video Generation](https://arxiv.org/abs/2510.02617) | arXiv 2025 | Uses pose keypoints to direct attention to body regions that matter for co-speech motion. | — |
-| [TalkingMachines: Real-Time Audio-Driven FaceTime-Style Video via Autoregressive Diffusion Models](https://arxiv.org/abs/2506.03099) | arXiv 2025 | Preserves the initial, previous and current chunks to stabilize a streaming talking avatar. | — |
-| [MM-Diffusion: Learning Multi-Modal Diffusion Models for Joint Audio and Video Generation](https://arxiv.org/abs/2212.09478) | CVPR 2023 | Shifts local cross-modal windows to connect audio and video at different time offsets. | [MM-Diffusion](https://github.com/researchmm/MM-Diffusion) |
+| Method | Paper and key idea |
+| --- | --- |
+| **Vidu S2**<br>arXiv 2026 | [Vidu S2: Real-Time Interactive, Editable, and Spatial Video Generation](https://arxiv.org/abs/2609.11638)<br>Supports interactive video synthesis with spatial control and editing. |
+| **JoyAI-Echo-1.5**<br>arXiv 2026 | [Long-Horizon Audio-Visual Generation for Persistent Stories and Interactive Worlds](https://arxiv.org/abs/2608.23383)<br>Keeps a persistent prefix and recent chunks in the causal audio-video model. |
+| **Synchrony-aware attention**<br>arXiv 2026 | [Efficient Audio-Visual Generation via Synchrony-Aware Cross-Modal Sparse Attention](https://arxiv.org/abs/2608.15522)<br>Preserves audio-video timing when sparsifying cross-modal interactions. |
+| **Vorch-Streamer**<br>arXiv 2026 | [Vorch-Streamer: Extending Human Audio-Visual Generation to Real-Time Long-Form Streaming](https://arxiv.org/abs/2608.05663)<br>Adapts bidirectional human video generation to long audio-visual streams. |
+| **Avatar V**<br>arXiv 2026 | [Avatar V: Scaling Video-Reference Avatar Video Generation](https://arxiv.org/abs/2606.13872)<br>Lets generated tokens read reference video while keeping the reference computation independent. |
+| **Hallo-Live**<br>arXiv 2026 | [Hallo-Live: Real-Time Streaming Joint Audio-Video Avatar Generation with Asynchronous Dual-Stream and Human-Centric Preference Distillation](https://arxiv.org/abs/2604.23632)<br>Uses asymmetric audio windows to expose past, synchronous and provisional future speech. |
+| **SkyReels-V4**<br>arXiv 2026 | [SkyReels-V4: Multi-modal Video-Audio Generation, Inpainting and Editing model](https://arxiv.org/abs/2602.21818)<br>Combines multimodal instructions and in-context video generation for editing and inpainting. |
+| **Input-Aware Sparse Attention**<br>arXiv 2025 | [Input-Aware Sparse Attention for Real-Time Co-Speech Video Generation](https://arxiv.org/abs/2510.02617)<br>Uses pose keypoints to direct attention to body regions that matter for co-speech motion. |
+| **TalkingMachines**<br>arXiv 2025 | [TalkingMachines: Real-Time Audio-Driven FaceTime-Style Video via Autoregressive Diffusion Models](https://arxiv.org/abs/2506.03099)<br>Preserves the initial, previous and current chunks to stabilize a streaming talking avatar. |
+| **MM-Diffusion**<br>CVPR 2023<br>[Code](https://github.com/researchmm/MM-Diffusion) | [MM-Diffusion: Learning Multi-Modal Diffusion Models for Joint Audio and Video Generation](https://arxiv.org/abs/2212.09478)<br>Shifts local cross-modal windows to connect audio and video at different time offsets. |
 
 <!-- END PAPERS: application-audio-visual -->
 
 </details>
+
+[↑ Back to top](#survey-guide)
 
 ## Additional references
 
@@ -806,22 +875,22 @@ These papers extend the reading list with further visual methods and work on spa
 
 <!-- BEGIN PAPERS: related-training-free -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [Efficient Audio-Visual Generation via Synchrony-Aware Cross-Modal Sparse Attention](https://arxiv.org/abs/2608.15522) | arXiv 2026 | Preserves audio-video timing when sparsifying cross-modal interactions. | — |
-| [SimInsert: Seamless Video Object Insertion via Regional Sparse Attention Fusion](https://arxiv.org/abs/2605.23245) | ICME 2026 | Fuses attention within selected regions for video object insertion. | — |
-| [PulseCol: Periodically Refreshed Column-Sparse Attention for Accelerating Diffusion Language Models](https://arxiv.org/abs/2605.20813) | arXiv 2026 | Refreshes selected attention columns periodically during text denoising. | — |
-| [LoSA: Locality Aware Sparse Attention for Block-Wise Diffusion Language Models](https://arxiv.org/abs/2604.12056) | arXiv 2026 | Uses locality between denoising steps in blockwise diffusion language models. | — |
-| [RESA: Bringing Back What Sparse Attention Ignores with Residual Estimation](https://proceedings.iclr.cc/paper_files/paper/2026/file/89bd6217280d1417370c89ee493ba3c7-Paper-Conference.pdf) | ICLR 2026 | Estimates a residual to recover contributions missing from sparse attention. | — |
-| [SparseD: Sparse Attention for Diffusion Language Models](https://arxiv.org/abs/2509.24014) | ICLR 2026 | Adapts sparse attention to the denoising process in diffusion language models. | [SparseD](https://github.com/INV-WZQ/SparseD) |
-| [DiTVR: Zero-Shot Diffusion Transformer for Video Restoration](https://arxiv.org/abs/2508.07811) | arXiv 2025 | Combines trajectory-aware attention with a flow-consistent sampler for video restoration. | — |
-| [Delta Attention: Fast and Accurate Sparse Attention Inference by Delta Correction](https://arxiv.org/abs/2505.11254) | arXiv 2025 | Corrects differences introduced by sparse attention during inference. | — |
-| [FlexPrefill: A Context-Aware Sparse Attention Mechanism for Efficient Long-Sequence Inference](https://arxiv.org/abs/2502.20766) | ICLR 2025 | Adapts sparse prefill patterns and computation budgets to the input context. | — |
-| [Twilight: Adaptive Attention Sparsity with Hierarchical Top-p Pruning](https://arxiv.org/abs/2502.02770) | NeurIPS 2025 | Prunes attention hierarchically under an adaptive cumulative probability budget. | — |
-| [Post-Training Sparse Attention with Double Sparsity](https://arxiv.org/abs/2408.07092) | arXiv 2024 | Uses a subset of feature channels to identify important tokens after training. | [DoubleSparse](https://github.com/andy-yang-1/DoubleSparse) |
-| [MInference 1.0: Accelerating Pre-filling for Long-Context LLMs via Dynamic Sparse Attention](https://arxiv.org/abs/2407.02490) | NeurIPS 2024 | Chooses among sparse patterns to accelerate long-context prompt processing. | [MInference](https://github.com/microsoft/MInference) |
-| [SampleAttention: Near-Lossless Acceleration of Long Context LLM Inference with Adaptive Structured Sparse Attention](https://arxiv.org/abs/2406.15486) | arXiv 2024 | Samples attention to locate important columns and preserves local context. | — |
-| [Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference](https://arxiv.org/abs/2406.10774) | ICML 2024 | Uses query-dependent page scores to retrieve relevant KV cache entries. | [Quest](https://github.com/mit-han-lab/Quest) |
+| Method | Paper and key idea |
+| --- | --- |
+| **Synchrony-aware attention**<br>arXiv 2026 | [Efficient Audio-Visual Generation via Synchrony-Aware Cross-Modal Sparse Attention](https://arxiv.org/abs/2608.15522)<br>Preserves audio-video timing when sparsifying cross-modal interactions. |
+| **SimInsert**<br>ICME 2026 | [SimInsert: Seamless Video Object Insertion via Regional Sparse Attention Fusion](https://arxiv.org/abs/2605.23245)<br>Fuses attention within selected regions for video object insertion. |
+| **PulseCol**<br>arXiv 2026 | [PulseCol: Periodically Refreshed Column-Sparse Attention for Accelerating Diffusion Language Models](https://arxiv.org/abs/2605.20813)<br>Refreshes selected attention columns periodically during text denoising. |
+| **LoSA for language**<br>arXiv 2026 | [LoSA: Locality Aware Sparse Attention for Block-Wise Diffusion Language Models](https://arxiv.org/abs/2604.12056)<br>Uses locality between denoising steps in blockwise diffusion language models. |
+| **RESA**<br>ICLR 2026 | [RESA: Bringing Back What Sparse Attention Ignores with Residual Estimation](https://proceedings.iclr.cc/paper_files/paper/2026/file/89bd6217280d1417370c89ee493ba3c7-Paper-Conference.pdf)<br>Estimates a residual to recover contributions missing from sparse attention. |
+| **SparseD**<br>ICLR 2026<br>[Code](https://github.com/INV-WZQ/SparseD) | [SparseD: Sparse Attention for Diffusion Language Models](https://arxiv.org/abs/2509.24014)<br>Adapts sparse attention to the denoising process in diffusion language models. |
+| **DiTVR**<br>arXiv 2025 | [DiTVR: Zero-Shot Diffusion Transformer for Video Restoration](https://arxiv.org/abs/2508.07811)<br>Combines trajectory-aware attention with a flow-consistent sampler for video restoration. |
+| **Delta Attention**<br>arXiv 2025 | [Delta Attention: Fast and Accurate Sparse Attention Inference by Delta Correction](https://arxiv.org/abs/2505.11254)<br>Corrects differences introduced by sparse attention during inference. |
+| **FlexPrefill**<br>ICLR 2025 | [FlexPrefill: A Context-Aware Sparse Attention Mechanism for Efficient Long-Sequence Inference](https://arxiv.org/abs/2502.20766)<br>Adapts sparse prefill patterns and computation budgets to the input context. |
+| **Twilight**<br>NeurIPS 2025 | [Twilight: Adaptive Attention Sparsity with Hierarchical Top-p Pruning](https://arxiv.org/abs/2502.02770)<br>Prunes attention hierarchically under an adaptive cumulative probability budget. |
+| **Double Sparsity**<br>arXiv 2024<br>[Code](https://github.com/andy-yang-1/DoubleSparse) | [Post-Training Sparse Attention with Double Sparsity](https://arxiv.org/abs/2408.07092)<br>Uses a subset of feature channels to identify important tokens after training. |
+| **MInference**<br>NeurIPS 2024<br>[Code](https://github.com/microsoft/MInference) | [MInference 1.0: Accelerating Pre-filling for Long-Context LLMs via Dynamic Sparse Attention](https://arxiv.org/abs/2407.02490)<br>Chooses among sparse patterns to accelerate long-context prompt processing. |
+| **SampleAttention**<br>arXiv 2024 | [SampleAttention: Near-Lossless Acceleration of Long Context LLM Inference with Adaptive Structured Sparse Attention](https://arxiv.org/abs/2406.15486)<br>Samples attention to locate important columns and preserves local context. |
+| **Quest**<br>ICML 2024<br>[Code](https://github.com/mit-han-lab/Quest) | [Quest: Query-Aware Sparsity for Efficient Long-Context LLM Inference](https://arxiv.org/abs/2406.10774)<br>Uses query-dependent page scores to retrieve relevant KV cache entries. |
 
 <!-- END PAPERS: related-training-free -->
 
@@ -832,37 +901,37 @@ These papers extend the reading list with further visual methods and work on spa
 
 <!-- BEGIN PAPERS: related-trainable -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [Gamma-World: Generative Multi-Agent World Modeling Beyond Two Players](https://arxiv.org/abs/2605.28816) | arXiv 2026 | Encodes agent identities to support world simulation with more than two players. | — |
-| [Full-4D: Generating Full-Scope 4D Scenes from a Single-View Video](https://arxiv.org/abs/2605.25500) | arXiv 2026 | Fuses time and viewpoint attention to infer a dynamic scene from one video. | — |
-| [X-Foresight: A Joint Vision-Action Causal Forecasting Network via Predictive World Modeling](https://arxiv.org/abs/2605.24892) | arXiv 2026 | Learns a predictive world model alongside visual action forecasting. | — |
-| [Z-Order Transformer for Feed-Forward Gaussian Splatting](https://arxiv.org/abs/2605.13465) | CVPR 2026 | Orders spatial tokens along a Z-curve for feed-forward Gaussian splatting. | — |
-| [AnyRecon: Arbitrary-View 3D Reconstruction with Video Diffusion Model](https://arxiv.org/abs/2604.19747) | arXiv 2026 | Couples arbitrary-view generation with 3D reconstruction. | — |
-| [MonarchRT: Efficient Attention for Real-Time Video Generation](https://arxiv.org/abs/2602.12271) | arXiv 2026 | Pairs structured attention with tuned Triton kernels for real-time generation. | — |
-| [VMonarch: Efficient Video Diffusion Transformers with Structured Attention](https://arxiv.org/abs/2601.22275) | arXiv 2026 | Factorizes spatiotemporal attention to capture both within-frame and cross-frame dependencies. | [VMonarch](https://github.com/EricLina/VMonarch) |
-| [SA-DiffuSeq: Addressing Computational and Scalability Challenges in Long-Document Generation with Sparse Attention](https://arxiv.org/abs/2512.20724) | arXiv 2025 | Couples sparse attention with a soft absorbing state for text diffusion. | — |
-| [MoE-DiffuSeq: Enhancing Long-Document Diffusion Models with Sparse Attention and Mixture of Experts](https://arxiv.org/abs/2512.20604) | arXiv 2025 | Combines sparse attention and expert routing for long-document diffusion. | — |
-| [GigaWorld-0: World Models as Data Engine to Empower Embodied AI](https://arxiv.org/abs/2511.19861) | arXiv 2025 | Uses generative world models to produce embodied training data. | — |
-| [Optimizing Mixture of Block Attention](https://arxiv.org/abs/2511.11571) | arXiv 2025 | Studies block size and key preprocessing for mixture-of-block attention. | [flash-moba](https://github.com/mit-han-lab/flash-moba) |
-| [Hilbert-Guided Sparse Local Attention](https://arxiv.org/abs/2511.05832) | ICLR 2026 | Orders tokens along a Hilbert curve to form local attention groups. | — |
-| [HoloCine: Holistic Generation of Cinematic Multi-Shot Long Video Narratives](https://arxiv.org/abs/2510.20822) | CVPR 2026 | Coordinates multiple shots within a shared long-form video narrative. | — |
-| [BSA: Ball Sparse Attention for Large-scale Geometries](https://arxiv.org/abs/2506.12541) | ICML LCFM Workshop 2025 | Adapts block selection to unordered 3D point sets using spatial neighborhoods. | [bsa](https://github.com/britacatalin/bsa) |
-| [VORTA: Efficient Video Diffusion via Routing Sparse Attention](https://arxiv.org/abs/2505.18809) | NeurIPS 2025 | Routes attention to selected regions in video diffusion transformers. | [VORTA](https://github.com/wenhao728/VORTA) |
-| [Mixture of Sparse Attention: Content-Based Learnable Sparse Attention via Expert-Choice Routing](https://arxiv.org/abs/2505.00315) | arXiv 2025 | Lets individual attention heads select tokens through expert-choice routing. | — |
-| [MoBA: Mixture of Block Attention for Long-Context LLMs](https://arxiv.org/abs/2502.13189) | arXiv 2025 | Routes queries to a subset of key-value blocks in long-context transformers. | [MoBA](https://github.com/MoonshotAI/MoBA) |
-| [Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention](https://arxiv.org/abs/2502.11089) | arXiv 2025 | Trains compression, selective retrieval and local attention branches together. | — |
-| [Articulate That Object Part (ATOP): 3D Part Articulation via Text and Motion Personalization](https://arxiv.org/abs/2502.07278) | ACM TOG 2026 | Controls how individual 3D object parts move through text and motion personalization. | — |
-| [SeerAttention: Learning Intrinsic Sparse Attention in Your LLMs](https://arxiv.org/abs/2410.13276) | arXiv 2024 | Learns a gate to predict which blocks matter for long-context attention. | [SeerAttention](https://github.com/microsoft/SeerAttention) |
-| [Sparser is Faster and Less is More: Efficient Sparse Attention for Long-Range Transformers](https://arxiv.org/abs/2406.16747) | arXiv 2024 | Trains a scoring network with differentiable top-k to limit the KV budget. | — |
-| [LongNet: Scaling Transformers to 1,000,000,000 Tokens](https://arxiv.org/abs/2307.02486) | arXiv 2023 | Increases the dilation of attention as the context expands. | — |
-| [SwinBERT: End-to-End Transformers with Sparse Attention for Video Captioning](https://arxiv.org/abs/2111.13196) | CVPR 2022 | Learns sparse attention over video tokens for end-to-end captioning. | [SwinBERT](https://github.com/microsoft/SwinBERT) |
-| [Combiner: Full Attention Transformer with Sparse Computation Cost](https://arxiv.org/abs/2107.05768) | NeurIPS 2021 | Summarizes distant groups while keeping local token interactions explicit. | — |
-| [Big Bird: Transformers for Longer Sequences](https://arxiv.org/abs/2007.14062) | NeurIPS 2020 | Connects local windows with random edges and global tokens. | [bigbird](https://github.com/google-research/bigbird) |
-| [ETC: Encoding Long and Structured Inputs in Transformers](https://arxiv.org/abs/2004.08483) | EMNLP 2020 | Routes long-input interactions through global tokens alongside local neighborhoods. | — |
-| [Longformer: The Long-Document Transformer](https://arxiv.org/abs/2004.05150) | arXiv 2020 | Combines sliding windows with a small set of globally accessible tokens. | [longformer](https://github.com/allenai/longformer) |
-| [Blockwise Self-Attention for Long Document Understanding](https://arxiv.org/abs/1911.02972) | Findings of EMNLP 2020 | Processes long documents in blocks to reduce the cost of self-attention. | — |
-| [Adaptive Attention Span in Transformers](https://arxiv.org/abs/1905.07799) | arXiv 2019 | Learns how far each attention head needs to look back. | [adaptive-span](https://github.com/facebookresearch/adaptive-span) |
+| Method | Paper and key idea |
+| --- | --- |
+| **Gamma-World**<br>arXiv 2026 | [Gamma-World: Generative Multi-Agent World Modeling Beyond Two Players](https://arxiv.org/abs/2605.28816)<br>Encodes agent identities to support world simulation with more than two players. |
+| **Full-4D**<br>arXiv 2026 | [Full-4D: Generating Full-Scope 4D Scenes from a Single-View Video](https://arxiv.org/abs/2605.25500)<br>Fuses time and viewpoint attention to infer a dynamic scene from one video. |
+| **X-Foresight**<br>arXiv 2026 | [X-Foresight: A Joint Vision-Action Causal Forecasting Network via Predictive World Modeling](https://arxiv.org/abs/2605.24892)<br>Learns a predictive world model alongside visual action forecasting. |
+| **Z-Order Transformer**<br>CVPR 2026 | [Z-Order Transformer for Feed-Forward Gaussian Splatting](https://arxiv.org/abs/2605.13465)<br>Orders spatial tokens along a Z-curve for feed-forward Gaussian splatting. |
+| **AnyRecon**<br>arXiv 2026 | [AnyRecon: Arbitrary-View 3D Reconstruction with Video Diffusion Model](https://arxiv.org/abs/2604.19747)<br>Couples arbitrary-view generation with 3D reconstruction. |
+| **MonarchRT**<br>arXiv 2026 | [MonarchRT: Efficient Attention for Real-Time Video Generation](https://arxiv.org/abs/2602.12271)<br>Pairs structured attention with tuned Triton kernels for real-time generation. |
+| **VMonarch**<br>arXiv 2026<br>[Code](https://github.com/EricLina/VMonarch) | [VMonarch: Efficient Video Diffusion Transformers with Structured Attention](https://arxiv.org/abs/2601.22275)<br>Factorizes spatiotemporal attention to capture both within-frame and cross-frame dependencies. |
+| **SA-DiffuSeq**<br>arXiv 2025 | [SA-DiffuSeq: Addressing Computational and Scalability Challenges in Long-Document Generation with Sparse Attention](https://arxiv.org/abs/2512.20724)<br>Couples sparse attention with a soft absorbing state for text diffusion. |
+| **MoE-DiffuSeq**<br>arXiv 2025 | [MoE-DiffuSeq: Enhancing Long-Document Diffusion Models with Sparse Attention and Mixture of Experts](https://arxiv.org/abs/2512.20604)<br>Combines sparse attention and expert routing for long-document diffusion. |
+| **GigaWorld-0**<br>arXiv 2025 | [GigaWorld-0: World Models as Data Engine to Empower Embodied AI](https://arxiv.org/abs/2511.19861)<br>Uses generative world models to produce embodied training data. |
+| **FlashMoBA**<br>arXiv 2025<br>[Code](https://github.com/mit-han-lab/flash-moba) | [Optimizing Mixture of Block Attention](https://arxiv.org/abs/2511.11571)<br>Studies block size and key preprocessing for mixture-of-block attention. |
+| **Hilbert Local Attention**<br>ICLR 2026 | [Hilbert-Guided Sparse Local Attention](https://arxiv.org/abs/2511.05832)<br>Orders tokens along a Hilbert curve to form local attention groups. |
+| **HoloCine**<br>CVPR 2026 | [HoloCine: Holistic Generation of Cinematic Multi-Shot Long Video Narratives](https://arxiv.org/abs/2510.20822)<br>Coordinates multiple shots within a shared long-form video narrative. |
+| **Ball Sparse Attention**<br>ICML LCFM Workshop 2025<br>[Code](https://github.com/britacatalin/bsa) | [BSA: Ball Sparse Attention for Large-scale Geometries](https://arxiv.org/abs/2506.12541)<br>Adapts block selection to unordered 3D point sets using spatial neighborhoods. |
+| **VORTA**<br>NeurIPS 2025<br>[Code](https://github.com/wenhao728/VORTA) | [VORTA: Efficient Video Diffusion via Routing Sparse Attention](https://arxiv.org/abs/2505.18809)<br>Routes attention to selected regions in video diffusion transformers. |
+| **MoSA**<br>arXiv 2025 | [Mixture of Sparse Attention: Content-Based Learnable Sparse Attention via Expert-Choice Routing](https://arxiv.org/abs/2505.00315)<br>Lets individual attention heads select tokens through expert-choice routing. |
+| **MoBA**<br>arXiv 2025<br>[Code](https://github.com/MoonshotAI/MoBA) | [MoBA: Mixture of Block Attention for Long-Context LLMs](https://arxiv.org/abs/2502.13189)<br>Routes queries to a subset of key-value blocks in long-context transformers. |
+| **NSA**<br>arXiv 2025 | [Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention](https://arxiv.org/abs/2502.11089)<br>Trains compression, selective retrieval and local attention branches together. |
+| **ATOP**<br>ACM TOG 2026 | [Articulate That Object Part (ATOP): 3D Part Articulation via Text and Motion Personalization](https://arxiv.org/abs/2502.07278)<br>Controls how individual 3D object parts move through text and motion personalization. |
+| **SeerAttention**<br>arXiv 2024<br>[Code](https://github.com/microsoft/SeerAttention) | [SeerAttention: Learning Intrinsic Sparse Attention in Your LLMs](https://arxiv.org/abs/2410.13276)<br>Learns a gate to predict which blocks matter for long-context attention. |
+| **SparseK**<br>arXiv 2024 | [Sparser is Faster and Less is More: Efficient Sparse Attention for Long-Range Transformers](https://arxiv.org/abs/2406.16747)<br>Trains a scoring network with differentiable top-k to limit the KV budget. |
+| **LongNet**<br>arXiv 2023 | [LongNet: Scaling Transformers to 1,000,000,000 Tokens](https://arxiv.org/abs/2307.02486)<br>Increases the dilation of attention as the context expands. |
+| **SwinBERT**<br>CVPR 2022<br>[Code](https://github.com/microsoft/SwinBERT) | [SwinBERT: End-to-End Transformers with Sparse Attention for Video Captioning](https://arxiv.org/abs/2111.13196)<br>Learns sparse attention over video tokens for end-to-end captioning. |
+| **Combiner**<br>NeurIPS 2021 | [Combiner: Full Attention Transformer with Sparse Computation Cost](https://arxiv.org/abs/2107.05768)<br>Summarizes distant groups while keeping local token interactions explicit. |
+| **Big Bird**<br>NeurIPS 2020<br>[Code](https://github.com/google-research/bigbird) | [Big Bird: Transformers for Longer Sequences](https://arxiv.org/abs/2007.14062)<br>Connects local windows with random edges and global tokens. |
+| **ETC**<br>EMNLP 2020 | [ETC: Encoding Long and Structured Inputs in Transformers](https://arxiv.org/abs/2004.08483)<br>Routes long-input interactions through global tokens alongside local neighborhoods. |
+| **Longformer**<br>arXiv 2020<br>[Code](https://github.com/allenai/longformer) | [Longformer: The Long-Document Transformer](https://arxiv.org/abs/2004.05150)<br>Combines sliding windows with a small set of globally accessible tokens. |
+| **Blockwise Self-Attention**<br>Findings of EMNLP 2020 | [Blockwise Self-Attention for Long Document Understanding](https://arxiv.org/abs/1911.02972)<br>Processes long documents in blocks to reduce the cost of self-attention. |
+| **Adaptive Span**<br>arXiv 2019<br>[Code](https://github.com/facebookresearch/adaptive-span) | [Adaptive Attention Span in Transformers](https://arxiv.org/abs/1905.07799)<br>Learns how far each attention head needs to look back. |
 
 <!-- END PAPERS: related-trainable -->
 
@@ -873,60 +942,62 @@ These papers extend the reading list with further visual methods and work on spa
 
 <!-- BEGIN PAPERS: related-systems -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [dit.xpu: Taming DiT Sparse Inference on Mobile SoCs](https://arxiv.org/abs/2611.19261) | arXiv 2026 | Schedules sparse diffusion inference across mobile processors. | [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu) |
-| [Token2Tile: Token-Wise Sparse Attention with Tile Execution through a Low-Rank Space for Video DiTs](https://arxiv.org/abs/2611.17930) | arXiv 2026 | Maps token-level selection through a low-rank space to tile execution. | — |
-| [OneReel: Efficient Multi-Scene Video Generation with Scene-Structured Attention](https://arxiv.org/abs/2611.10594) | arXiv 2026 | Structures attention around scene boundaries in multi-scene generation. | — |
-| [KPage: Cross-Block Page Compaction for Hardware-Efficient Sparse Attention](https://arxiv.org/abs/2610.28096) | arXiv 2026 | Compacts pages across block boundaries to improve sparse hardware utilization. | — |
-| [WaveAlign: Cache-Aware Query-Row Scheduling for Sparse Attention in Long-Video Generation](https://arxiv.org/abs/2609.34814) | arXiv 2026 | Reorders query rows to improve cache reuse in sparse video attention. | — |
-| [WorldAttention: An Efficient Attention Architecture for Interactive Video World Models](https://arxiv.org/abs/2609.34606) | arXiv 2026 | Combines global linear attention with head-specific sparse attention and retrieves semantically indexed KV pages. | [WorldAttention](https://github.com/alibaba-damo-academy/WorldAttention) |
-| [Carnator: Fast Text-to-Video Generation with Generation-Native Compatibility-Guided Cross-Request Reuse](https://arxiv.org/abs/2609.32420) | arXiv 2026 | Evaluates whether past computations can be reused for a new generation request. | — |
-| [SparSP: Exploiting Communication Sparsity for Sequence-Parallel Video DiTs](https://arxiv.org/abs/2609.32197) | arXiv 2026 | Routes only required communication between sequence-parallel video workers. | — |
-| [Decoupling Logical Masks from GPU Execution for Dynamic Block-Sparse Attention](https://arxiv.org/abs/2609.25869) | arXiv 2026 | Separates block selection from scheduling sparse work on the GPU. | — |
-| [FlashPrefill V2: Block-Sparse Prefill Attention for Long-Context LLM Serving](https://arxiv.org/abs/2608.19758) | arXiv 2026 | Adapts block-sparse prompt processing to long-context serving workloads. | — |
-| [Heterogeneous LLM Serving with General-Purpose Processing-Near-Memory for Retrieval-Based Sparse Attention](https://arxiv.org/abs/2608.03555) | arXiv 2026 | Moves retrieval work closer to memory in a heterogeneous inference system. | — |
-| [CoSA: Accelerating Long-Context Inference via Proxy-Kernel Co-Designed Sparse Attention](https://arxiv.org/abs/2607.25291) | arXiv 2026 | Designs proxy scoring and the sparse execution kernel together. | [AngelSlim](https://github.com/Tencent/AngelSlim) |
-| [RIS-Kernel: A Model-Agnostic Architecture for Long-Context LLM Inference via Sparse Attention](https://arxiv.org/abs/2607.21927) | arXiv 2026 | Studies model-independent sparse sampling for long-context inference. | — |
-| [DSTAR: Accelerating Diffusion Transformers via Spatial and Temporal Redundancy Reduction](https://arxiv.org/abs/2607.15846) | MICRO 2026 | Exploits redundancy across both spatial positions and diffusion steps. | — |
-| [LiteTopK: Exploiting the Curse of Dimensionality for a Fused Indexer-TopK Kernel in Long-Context Sparse Attention](https://arxiv.org/abs/2607.11976) | arXiv 2026 | Fuses candidate indexing and top-k selection for sparse long-context attention. | — |
-| [Sol Video Inference Engine: Agent-Native Full-Stack Acceleration Framework for Efficient Video Generation](https://arxiv.org/abs/2606.23743) | arXiv 2026 | Coordinates acceleration choices across the video inference stack. | — |
-| [Vortex: Efficient and Programmable Sparse Attention Serving for AI Agents](https://arxiv.org/abs/2606.06453) | arXiv 2026 | Exposes a page-based abstraction for programmable sparse attention serving. | — |
-| [DiSC: Resolution-Scalable Acceleration of Diffusion Models by Exploiting Sparsity and Cached Token Reuse with Hash-based Distribution](https://arxiv.org/abs/2605.25798) | arXiv 2026 | Uses temporal similarity to reuse sparsity patterns and maps mixed dense and sparse work to memory banks. | — |
-| [Salca: A Sparsity-Aware Hardware Accelerator for Efficient Long-Context Attention Decoding](https://arxiv.org/abs/2604.24820) | arXiv 2026 | Maps sparse long-context decoding to dedicated attention hardware. | — |
-| [Dynamic Sparse Attention: Access Patterns and Architecture](https://arxiv.org/abs/2603.13430) | arXiv 2026 | Measures how dynamic selection changes KV access patterns across layers. | — |
-| [IndexCache: Accelerating Sparse Attention via Cross-Layer Index Reuse](https://arxiv.org/abs/2603.12201) | arXiv 2026 | Reuses sparse routing indices across layers to skip repeated selection. | — |
-| [FAST-Prefill: FPGA Accelerated Sparse Attention for Long Context LLM Prefill](https://arxiv.org/abs/2602.20515) | arXiv 2026 | Accelerates sparse prompt processing with an FPGA matrix unit. | — |
-| [Designing Spatial Architectures for Sparse Attention: STAR Accelerator via Cross-Stage Tiling](https://arxiv.org/abs/2512.20198) | arXiv 2025 | Tiles work across stages to reduce the cost of predicting and executing sparse attention. | — |
-| [PADE: A Predictor-Free Sparse Attention Accelerator via Unified Execution and Stage Fusion](https://arxiv.org/abs/2512.14322) | HPCA 2026 | Fuses attention stages in an accelerator that avoids a separate sparsity predictor. | — |
-| [BLASST: Dynamic BLocked Attention Sparsity via Softmax Thresholding](https://arxiv.org/abs/2512.12087) | arXiv 2025 | Uses softmax thresholds to skip entire blocks dynamically. | — |
-| [db-SP: Accelerating Sparse Attention for Visual Generative Models with Dual-Balanced Sequence Parallelism](https://arxiv.org/abs/2511.23113) | arXiv 2025 | Balances both head and block workloads across sequence-parallel devices. | [db-SP](https://github.com/thu-nics/db-SP) |
-| [MTraining: Distributed Dynamic Sparse Attention for Efficient Ultra-Long Context Training](https://arxiv.org/abs/2510.18830) | arXiv 2025 | Distributes dynamic sparse attention for training on very long contexts. | [Project only](https://github.com/microsoft/MInference) |
-| [NOSA: Native and Offloadable Sparse Attention](https://arxiv.org/abs/2510.13602) | EMNLP 2026 | Trains a sparse attention mechanism around an offloadable KV cache. | [NOSA](https://github.com/thunlp/NOSA) |
-| [SparseServe: Unlocking Parallelism for Dynamic Sparse Attention in Long-Context LLM Serving](https://arxiv.org/abs/2509.24626) | arXiv 2025 | Uses hierarchical KV storage to increase serving parallelism under dynamic sparsity. | — |
-| [FSA: An Alternative Efficient Implementation of Native Sparse Attention Kernel](https://arxiv.org/abs/2508.18224) | arXiv 2025 | Implements the native sparse attention operator with alternative GPU kernels. | [Flash-Sparse-Attention](https://github.com/Relaxed-System-Lab/Flash-Sparse-Attention) |
-| [Fused3S: Fast Sparse Attention on Tensor Cores](https://arxiv.org/abs/2505.08098) | arXiv 2025 | Fuses sparse attention operations to use GPU tensor cores efficiently. | — |
-| [Generalized Neighborhood Attention: Multi-dimensional Sparse Attention at the Speed of Light](https://arxiv.org/abs/2504.16922) | arXiv 2025 | Simulates tile costs to choose how many adjacent queries can share a neighborhood. | [NATTEN](https://github.com/SHI-Labs/NATTEN) |
-| [Progressive Sparse Attention: Algorithm and System Co-design for Efficient Attention in LLM Serving](https://arxiv.org/abs/2503.00392) | arXiv 2025 | Progressively narrows attention candidates during language model serving. | — |
-| [LServe: Efficient Long-sequence LLM Serving with Unified Sparse Attention](https://arxiv.org/abs/2502.14866) | MLSys 2025 | Combines quantization and sparse attention for long-context language model serving. | [omniserve](https://github.com/mit-han-lab/omniserve) |
-| [SPLAT: A framework for optimised GPU code-generation for SParse reguLar ATtention](https://arxiv.org/abs/2407.16847) | ASPLOS 2025 | Generates optimized GPU code for structured sparse attention patterns. | — |
-| [CPSAA: Accelerating Sparse Attention using Crossbar-based Processing-In-Memory Architecture](https://arxiv.org/abs/2210.06696) | arXiv 2022 | Moves sparse attention operations into memory to reduce data movement. | — |
-| [Adaptable Butterfly Accelerator for Attention-based NNs via Hardware and Algorithm Co-design](https://arxiv.org/abs/2209.09570) | arXiv 2022 | Maps structured butterfly interactions to configurable attention hardware. | — |
-| [Sparse Attention Acceleration with Synergistic In-Memory Pruning and On-Chip Recomputation](https://arxiv.org/abs/2209.00606) | MICRO 2022 | Combines in-memory candidate pruning with on-chip recomputation. | — |
-| [A Length Adaptive Algorithm-Hardware Co-design of Transformer on FPGA Through Sparse Attention and Dynamic Pipelining](https://arxiv.org/abs/2208.03646) | DAC 2022 | Adapts sparse transformer execution to different sequence lengths on an FPGA. | — |
-| [SALO: An Efficient Spatial Accelerator Enabling Hybrid Sparse Attention Mechanisms for Long Sequences](https://arxiv.org/abs/2206.14550) | DAC 2022 | Maps hybrid sparse attention to a spatial accelerator for long sequences. | — |
-| [Accelerating Attention through Gradient-Based Learned Runtime Pruning](https://arxiv.org/abs/2204.03227) | ISCA 2022 | Trains a predictor with gradients to prune attention at runtime. | — |
-| [DOTA: Detect and Omit Weak Attentions for Scalable Transformer Acceleration](https://researchportal.hkust.edu.hk/en/publications/dota-detect-and-omitweak-attentions-for-scalable-transformer-acce/) | ASPLOS 2022 | Detects weak attention interactions early to avoid computing them in full. | — |
-| [Dynamic N:M Fine-grained Structured Sparse Attention Mechanism](https://arxiv.org/abs/2203.00091) | arXiv 2022 | Selects a fixed number of entries within each small group for structured sparsity. | — |
-| [Transformer Acceleration with Dynamic Sparse Attention](https://arxiv.org/abs/2110.11299) | arXiv 2021 | Accelerates transformer inference by adapting attention sparsity to the input. | — |
-| [Energon: Towards Efficient Acceleration of Transformers Using Dynamic Sparse Attention](https://arxiv.org/abs/2110.09310) | arXiv 2021 | Filters candidates at progressively higher precision before evaluating attention. | — |
-| [Sanger: A Co-Design Framework for Enabling Sparse Attention using Reconfigurable Architecture](https://liqianglu-zju.github.io/files/conference/2021/MICRO_2021_Sanger.pdf) | MICRO 2021 | Maps predicted sparse attention to a reconfigurable accelerator. | — |
-| [ELSA: Hardware-Software Co-design for Efficient, Lightweight Self-Attention Mechanism in Neural Networks](https://taejunham.github.io/data/elsa_isca21.pdf) | ISCA 2021 | Co-designs lightweight self-attention with dedicated accelerator hardware. | — |
-| [A³: Accelerating Attention Mechanisms in Neural Networks with Approximation](https://arxiv.org/abs/2002.10941) | HPCA 2020 | Uses approximate candidate selection to reduce attention work in a hardware accelerator. | — |
+| Method | Paper and key idea |
+| --- | --- |
+| **dit.xpu**<br>arXiv 2026<br>[Code](https://github.com/IF-LAB-PKU/dit.xpu) | [dit.xpu: Taming DiT Sparse Inference on Mobile SoCs](https://arxiv.org/abs/2611.19261)<br>Schedules sparse diffusion inference across mobile processors. |
+| **Token2Tile**<br>arXiv 2026 | [Token2Tile: Token-Wise Sparse Attention with Tile Execution through a Low-Rank Space for Video DiTs](https://arxiv.org/abs/2611.17930)<br>Maps token-level selection through a low-rank space to tile execution. |
+| **OneReel**<br>arXiv 2026 | [OneReel: Efficient Multi-Scene Video Generation with Scene-Structured Attention](https://arxiv.org/abs/2611.10594)<br>Structures attention around scene boundaries in multi-scene generation. |
+| **KPage**<br>arXiv 2026 | [KPage: Cross-Block Page Compaction for Hardware-Efficient Sparse Attention](https://arxiv.org/abs/2610.28096)<br>Compacts pages across block boundaries to improve sparse hardware utilization. |
+| **WaveAlign**<br>arXiv 2026 | [WaveAlign: Cache-Aware Query-Row Scheduling for Sparse Attention in Long-Video Generation](https://arxiv.org/abs/2609.34814)<br>Reorders query rows to improve cache reuse in sparse video attention. |
+| **WorldAttention**<br>arXiv 2026<br>[Code](https://github.com/alibaba-damo-academy/WorldAttention) | [WorldAttention: An Efficient Attention Architecture for Interactive Video World Models](https://arxiv.org/abs/2609.34606)<br>Combines global linear attention with head-specific sparse attention and retrieves semantically indexed KV pages. |
+| **Carnator**<br>arXiv 2026 | [Carnator: Fast Text-to-Video Generation with Generation-Native Compatibility-Guided Cross-Request Reuse](https://arxiv.org/abs/2609.32420)<br>Evaluates whether past computations can be reused for a new generation request. |
+| **SparSP**<br>arXiv 2026 | [SparSP: Exploiting Communication Sparsity for Sequence-Parallel Video DiTs](https://arxiv.org/abs/2609.32197)<br>Routes only required communication between sequence-parallel video workers. |
+| **Logical mask execution**<br>arXiv 2026 | [Decoupling Logical Masks from GPU Execution for Dynamic Block-Sparse Attention](https://arxiv.org/abs/2609.25869)<br>Separates block selection from scheduling sparse work on the GPU. |
+| **FlashPrefill V2**<br>arXiv 2026 | [FlashPrefill V2: Block-Sparse Prefill Attention for Long-Context LLM Serving](https://arxiv.org/abs/2608.19758)<br>Adapts block-sparse prompt processing to long-context serving workloads. |
+| **Near-memory serving**<br>arXiv 2026 | [Heterogeneous LLM Serving with General-Purpose Processing-Near-Memory for Retrieval-Based Sparse Attention](https://arxiv.org/abs/2608.03555)<br>Moves retrieval work closer to memory in a heterogeneous inference system. |
+| **CoSA**<br>arXiv 2026<br>[Code](https://github.com/Tencent/AngelSlim) | [CoSA: Accelerating Long-Context Inference via Proxy-Kernel Co-Designed Sparse Attention](https://arxiv.org/abs/2607.25291)<br>Designs proxy scoring and the sparse execution kernel together. |
+| **RIS-Kernel**<br>arXiv 2026 | [RIS-Kernel: A Model-Agnostic Architecture for Long-Context LLM Inference via Sparse Attention](https://arxiv.org/abs/2607.21927)<br>Studies model-independent sparse sampling for long-context inference. |
+| **DSTAR**<br>MICRO 2026 | [DSTAR: Accelerating Diffusion Transformers via Spatial and Temporal Redundancy Reduction](https://arxiv.org/abs/2607.15846)<br>Exploits redundancy across both spatial positions and diffusion steps. |
+| **LiteTopK**<br>arXiv 2026 | [LiteTopK: Exploiting the Curse of Dimensionality for a Fused Indexer-TopK Kernel in Long-Context Sparse Attention](https://arxiv.org/abs/2607.11976)<br>Fuses candidate indexing and top-k selection for sparse long-context attention. |
+| **Sol Video Inference Engine**<br>arXiv 2026 | [Sol Video Inference Engine: Agent-Native Full-Stack Acceleration Framework for Efficient Video Generation](https://arxiv.org/abs/2606.23743)<br>Coordinates acceleration choices across the video inference stack. |
+| **Vortex**<br>arXiv 2026 | [Vortex: Efficient and Programmable Sparse Attention Serving for AI Agents](https://arxiv.org/abs/2606.06453)<br>Exposes a page-based abstraction for programmable sparse attention serving. |
+| **DiSC**<br>arXiv 2026 | [DiSC: Resolution-Scalable Acceleration of Diffusion Models by Exploiting Sparsity and Cached Token Reuse with Hash-based Distribution](https://arxiv.org/abs/2605.25798)<br>Uses temporal similarity to reuse sparsity patterns and maps mixed dense and sparse work to memory banks. |
+| **Salca**<br>arXiv 2026 | [Salca: A Sparsity-Aware Hardware Accelerator for Efficient Long-Context Attention Decoding](https://arxiv.org/abs/2604.24820)<br>Maps sparse long-context decoding to dedicated attention hardware. |
+| **DSA access patterns**<br>arXiv 2026 | [Dynamic Sparse Attention: Access Patterns and Architecture](https://arxiv.org/abs/2603.13430)<br>Measures how dynamic selection changes KV access patterns across layers. |
+| **IndexCache**<br>arXiv 2026 | [IndexCache: Accelerating Sparse Attention via Cross-Layer Index Reuse](https://arxiv.org/abs/2603.12201)<br>Reuses sparse routing indices across layers to skip repeated selection. |
+| **FAST-Prefill**<br>arXiv 2026 | [FAST-Prefill: FPGA Accelerated Sparse Attention for Long Context LLM Prefill](https://arxiv.org/abs/2602.20515)<br>Accelerates sparse prompt processing with an FPGA matrix unit. |
+| **STAR**<br>arXiv 2025<br>Accepted by IEEE Transactions on Computers | [Designing Spatial Architectures for Sparse Attention: STAR Accelerator via Cross-Stage Tiling](https://arxiv.org/abs/2512.20198)<br>Tiles work across stages to reduce the cost of predicting and executing sparse attention. |
+| **PADE**<br>HPCA 2026 | [PADE: A Predictor-Free Sparse Attention Accelerator via Unified Execution and Stage Fusion](https://arxiv.org/abs/2512.14322)<br>Fuses attention stages in an accelerator that avoids a separate sparsity predictor. |
+| **BLASST**<br>arXiv 2025 | [BLASST: Dynamic BLocked Attention Sparsity via Softmax Thresholding](https://arxiv.org/abs/2512.12087)<br>Uses softmax thresholds to skip entire blocks dynamically. |
+| **db-SP**<br>arXiv 2025<br>[Code](https://github.com/thu-nics/db-SP) | [db-SP: Accelerating Sparse Attention for Visual Generative Models with Dual-Balanced Sequence Parallelism](https://arxiv.org/abs/2511.23113)<br>Balances both head and block workloads across sequence-parallel devices. |
+| **MTraining**<br>arXiv 2025<br>[Project](https://github.com/microsoft/MInference) | [MTraining: Distributed Dynamic Sparse Attention for Efficient Ultra-Long Context Training](https://arxiv.org/abs/2510.18830)<br>Distributes dynamic sparse attention for training on very long contexts. |
+| **NOSA**<br>EMNLP 2026<br>[Code](https://github.com/thunlp/NOSA) | [NOSA: Native and Offloadable Sparse Attention](https://arxiv.org/abs/2510.13602)<br>Trains a sparse attention mechanism around an offloadable KV cache. |
+| **SparseServe**<br>arXiv 2025 | [SparseServe: Unlocking Parallelism for Dynamic Sparse Attention in Long-Context LLM Serving](https://arxiv.org/abs/2509.24626)<br>Uses hierarchical KV storage to increase serving parallelism under dynamic sparsity. |
+| **FSA**<br>arXiv 2025<br>[Code](https://github.com/Relaxed-System-Lab/Flash-Sparse-Attention) | [FSA: An Alternative Efficient Implementation of Native Sparse Attention Kernel](https://arxiv.org/abs/2508.18224)<br>Implements the native sparse attention operator with alternative GPU kernels. |
+| **Fused3S**<br>arXiv 2025 | [Fused3S: Fast Sparse Attention on Tensor Cores](https://arxiv.org/abs/2505.08098)<br>Fuses sparse attention operations to use GPU tensor cores efficiently. |
+| **Generalized Neighborhood Attention**<br>arXiv 2025<br>[Code](https://github.com/SHI-Labs/NATTEN) | [Generalized Neighborhood Attention: Multi-dimensional Sparse Attention at the Speed of Light](https://arxiv.org/abs/2504.16922)<br>Simulates tile costs to choose how many adjacent queries can share a neighborhood. |
+| **Progressive Sparse Attention**<br>arXiv 2025 | [Progressive Sparse Attention: Algorithm and System Co-design for Efficient Attention in LLM Serving](https://arxiv.org/abs/2503.00392)<br>Progressively narrows attention candidates during language model serving. |
+| **LServe**<br>MLSys 2025<br>[Code](https://github.com/mit-han-lab/omniserve) | [LServe: Efficient Long-sequence LLM Serving with Unified Sparse Attention](https://arxiv.org/abs/2502.14866)<br>Combines quantization and sparse attention for long-context language model serving. |
+| **SPLAT**<br>ASPLOS 2025 | [SPLAT: A framework for optimised GPU code-generation for SParse reguLar ATtention](https://arxiv.org/abs/2407.16847)<br>Generates optimized GPU code for structured sparse attention patterns. |
+| **CPSAA**<br>arXiv 2022 | [CPSAA: Accelerating Sparse Attention using Crossbar-based Processing-In-Memory Architecture](https://arxiv.org/abs/2210.06696)<br>Moves sparse attention operations into memory to reduce data movement. |
+| **Butterfly Accelerator**<br>arXiv 2022 | [Adaptable Butterfly Accelerator for Attention-based NNs via Hardware and Algorithm Co-design](https://arxiv.org/abs/2209.09570)<br>Maps structured butterfly interactions to configurable attention hardware. |
+| **In-memory pruning**<br>MICRO 2022 | [Sparse Attention Acceleration with Synergistic In-Memory Pruning and On-Chip Recomputation](https://arxiv.org/abs/2209.00606)<br>Combines in-memory candidate pruning with on-chip recomputation. |
+| **Length-adaptive FPGA**<br>DAC 2022 | [A Length Adaptive Algorithm-Hardware Co-design of Transformer on FPGA Through Sparse Attention and Dynamic Pipelining](https://arxiv.org/abs/2208.03646)<br>Adapts sparse transformer execution to different sequence lengths on an FPGA. |
+| **SALO**<br>DAC 2022 | [SALO: An Efficient Spatial Accelerator Enabling Hybrid Sparse Attention Mechanisms for Long Sequences](https://arxiv.org/abs/2206.14550)<br>Maps hybrid sparse attention to a spatial accelerator for long sequences. |
+| **Learned Runtime Pruning**<br>ISCA 2022 | [Accelerating Attention through Gradient-Based Learned Runtime Pruning](https://arxiv.org/abs/2204.03227)<br>Trains a predictor with gradients to prune attention at runtime. |
+| **DOTA**<br>ASPLOS 2022 | [DOTA: Detect and Omit Weak Attentions for Scalable Transformer Acceleration](https://researchportal.hkust.edu.hk/en/publications/dota-detect-and-omitweak-attentions-for-scalable-transformer-acce/)<br>Detects weak attention interactions early to avoid computing them in full. |
+| **Dynamic N:M**<br>arXiv 2022 | [Dynamic N:M Fine-grained Structured Sparse Attention Mechanism](https://arxiv.org/abs/2203.00091)<br>Selects a fixed number of entries within each small group for structured sparsity. |
+| **Dynamic Sparse Attention**<br>arXiv 2021 | [Transformer Acceleration with Dynamic Sparse Attention](https://arxiv.org/abs/2110.11299)<br>Accelerates transformer inference by adapting attention sparsity to the input. |
+| **Energon**<br>arXiv 2021 | [Energon: Towards Efficient Acceleration of Transformers Using Dynamic Sparse Attention](https://arxiv.org/abs/2110.09310)<br>Filters candidates at progressively higher precision before evaluating attention. |
+| **Sanger**<br>MICRO 2021 | [Sanger: A Co-Design Framework for Enabling Sparse Attention using Reconfigurable Architecture](https://liqianglu-zju.github.io/files/conference/2021/MICRO_2021_Sanger.pdf)<br>Maps predicted sparse attention to a reconfigurable accelerator. |
+| **ELSA**<br>ISCA 2021 | [ELSA: Hardware-Software Co-design for Efficient, Lightweight Self-Attention Mechanism in Neural Networks](https://taejunham.github.io/data/elsa_isca21.pdf)<br>Co-designs lightweight self-attention with dedicated accelerator hardware. |
+| **A³**<br>HPCA 2020 | [A³: Accelerating Attention Mechanisms in Neural Networks with Approximation](https://arxiv.org/abs/2002.10941)<br>Uses approximate candidate selection to reduce attention work in a hardware accelerator. |
 
 <!-- END PAPERS: related-systems -->
 
 </details>
+
+[↑ Back to top](#survey-guide)
 
 <!-- BEGIN PAPERS: references -->
 

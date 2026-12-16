@@ -2,11 +2,14 @@
 """Validate the catalog and regenerate the reading guide and paper indexes."""
 
 import argparse
+import calendar
 import csv
 from datetime import date
+from itertools import groupby
 import json
 import math
 from pathlib import Path
+import posixpath
 import re
 import sys
 import unicodedata
@@ -19,8 +22,8 @@ RESULTS = ROOT / "data" / "hunyuanvideo.csv"
 TAXONOMY = ROOT / "data" / "taxonomy.json"
 DOCS = ROOT / "docs"
 GUIDE = DOCS / "guide.md"
-HOME_BLOCKS = {"stats", "recent", "hunyuanvideo", "references"}
-GUIDE_BLOCKS = {"featured", "index", "hunyuanvideo", "references"}
+HOME_BLOCKS = {"nav", "stats", "recent", "hunyuanvideo", "references"}
+GUIDE_BLOCKS = {"nav", "featured", "index", "hunyuanvideo", "references"}
 DIMENSIONS = ("source", "evidence", "granularity", "selection",
               "auxiliary", "organization", "execution", "dataflow")
 README = ROOT / "README.md"
@@ -36,6 +39,11 @@ DOI = re.compile(r"doi:(10\.\d{4,9}/[a-z0-9._;()/:+-]+)", re.IGNORECASE)
 VENUE_ID = re.compile(r"venue:[a-z0-9]+(?:-[a-z0-9]+)+")
 PUBLIC_DATE = re.compile(r"\d{4}-\d{2}(?:-\d{2})?")
 SECTION = re.compile(r"(?:mechanism|application|related)-[a-z0-9-]+")
+NAVIGATION = (
+    ("Home", "README.md"), ("Guide", "docs/guide.md"), ("Papers", "docs/papers.md"),
+    ("Profiles", "docs/framework.md"), ("Code", "docs/implementations.md"),
+    ("Contribute", "CONTRIBUTING.md"),
+)
 CODE_SCOPES = {
     "implementation": "Method implementations",
     "kernels": "Kernel releases",
@@ -224,31 +232,77 @@ def resource(paper):
     return "—"
 
 
-def paper_table(records, full_title=False, featured=False):
-    lines = ["| Paper | Venue | Key idea | Code or project |", "| --- | --- | --- | --- |"]
+def navigation(page):
+    items = []
+    for label, target in NAVIGATION:
+        if target == page:
+            items.append(f"<strong>{label}</strong>")
+        else:
+            target = posixpath.relpath(target, posixpath.dirname(page) or ".")
+            items.append(f'<a href="{target}">{label}</a>')
+    halves = ["&nbsp;·&nbsp;".join(group) for group in (items[:3], items[3:])]
+    return '<p align="center">' + ' &emsp; '.join(halves) + '</p>'
+
+
+def badges(total, profiles, releases):
+    lines = ['<p align="center">']
+    for label, count, color, path, alt in (
+        ("Papers", total, "245C9E", "papers", "papers"),
+        ("Profiles", profiles, "6945A0", "framework", "core profiles"),
+        ("With%20code", releases, "087567", "implementations", "papers with official code"),
+    ):
+        lines.append(
+            f'  <a href="docs/{path}.md"><img height="22" alt="{count} {alt}" '
+            f'src="https://img.shields.io/badge/{label}-{count}-{color}?style=flat"></a>'
+        )
+    return lines + ["</p>"]
+
+
+def fold(label, lines, expanded=False):
+    return ["<details open>" if expanded else "<details>", f"<summary>{label}</summary>",
+            "", *lines, "", "</details>"]
+
+
+def paper_table(records, featured=False):
+    lines = ["| Paper | Key idea | Code or project |", "| --- | --- | --- |"]
     for p in records:
-        label = p["title"] if full_title else p["method"]
-        idea = p["summary"]
+        label, idea = p["method"], p["summary"]
         if featured:
             label, idea = p["featured"]["name"], p["featured"]["note"]
         lines.append(
-            f"| {link(label, paper_url(p))} | {venue(p)} | {cell(idea)} | {resource(p)} |"
+            f"| {link(label, paper_url(p))}<br>{venue(p)} | {cell(idea)} | {resource(p)} |"
         )
     return lines
 
 
+def catalog_table(records):
+    lines = ["| Method | Paper and key idea |", "| --- | --- |"]
+    for p in records:
+        info = [f"**{cell(p['method'])}**", venue(p)]
+        if "publication_note" in p:
+            info.append(cell(p["publication_note"]))
+        if "code" in p:
+            info.append(link("Code", p["code"]["url"]))
+        elif "project" in p:
+            info.append(link("Project", p["project"]))
+        lines.append(f"| {'<br>'.join(info)} | {link(p['title'], paper_url(p))}<br>{cell(p['summary'])} |")
+    return lines
+
+
 def render_index(core, taxonomy):
-    lines = [
-        "<details>",
-        f"<summary>{len(core)} papers discussed in the text of §V, grouped by subsection</summary>",
-        "", "| Section | Topic | Papers |", "| --- | --- | --- |",
-    ]
-    for key, title in taxonomy["survey_sections"].items():
-        papers = [link(p["method"], paper_url(p)) for p in core if key in p["survey_sections"]]
-        if not papers:
-            raise ValueError(f"No papers assigned to §V-{key}")
-        lines.append(f"| V-{key} | {cell(title)} | {', '.join(papers)} |")
-    return lines + ["", "</details>"]
+    lines = [f"**{len(core)} papers** grouped by their citations in §V."]
+    groups = {"A": "Static support", "B": "Dynamic support", "C": "Auxiliary mechanisms",
+              "D": "Algorithm–system co-design"}
+    sections = taxonomy["survey_sections"].items()
+    for letter, topics in groupby(sections, key=lambda item: item[0][0]):
+        items = []
+        for key, title in topics:
+            papers = [link(p["method"], paper_url(p)) for p in core if key in p["survey_sections"]]
+            if not papers:
+                raise ValueError(f"No papers assigned to §V-{key}")
+            items.extend([f"**V-{key} · {title}**", "", ", ".join(papers), ""])
+        lines.extend(["", *fold(f"V-{letter} · {groups[letter]}", items[:-1])])
+    return lines
 
 
 def blocks(source, required):
@@ -279,11 +333,9 @@ def render_page(source, papers, tables):
     return BLOCK.sub(replace, source)
 
 
-def document(title, lines):
+def document(filename, title, lines):
     return "\n".join([
-        f"# {title}", "",
-        "[Home](../README.md) · [Guide](guide.md) · [Papers](papers.md) · "
-        "[Profiles](framework.md) · [Code](implementations.md)", "",
+        f"# {title}", "", navigation("docs/" + filename), "",
         "<!-- Generated by scripts/render_readme.py. Edit data/papers.json. -->", "",
         *lines, "",
     ])
@@ -292,64 +344,112 @@ def document(title, lines):
 def catalog_page(ordered):
     years = sorted({p["first_public"][:4] for p in ordered}, reverse=True)
     lines = [
-        f"Browse {len(ordered)} papers by **first public year**. The venue column gives the "
-        "bibliographic year, which can differ. An arXiv entry identifies the version indexed "
-        "here. A dash means we have no verified link on file.",
+        f"Browse **{len(ordered)} papers** by first public date, newest first. "
+        "Venue years refer to the cited version. Expand a group to see titles and summaries. "
+        "A **Code** link opens a verified release. **Project** links lead to project pages.",
         "", " · ".join(f"[{year}](#{year})" for year in years),
     ]
     for year in years:
-        lines.extend(["", f"## {year}", "", "| Method | Paper | Venue | Key idea | Code or project |",
-                      "| --- | --- | --- | --- | --- |"])
-        for p in ordered:
-            if p["first_public"].startswith(year):
-                note = f"<br>{cell(p['publication_note'])}" if "publication_note" in p else ""
-                lines.append(
-                    f"| {cell(p['method'])} | {link(p['title'], paper_url(p))} | {venue(p)}{note} "
-                    f"| {cell(p['summary'])} | {resource(p)} |"
-                )
-    return document("Paper catalog", lines)
+        records = [p for p in ordered if p["first_public"].startswith(year)]
+        lines.extend(["", f"## {year}", ""])
+        if len(records) > 24:
+            for month, group in groupby(records, key=lambda p: p["first_public"][5:7]):
+                batch = list(group)
+                label = f"{calendar.month_name[int(month)]} {year} · {len(batch)}"
+                lines.extend([*fold(label, catalog_table(batch), batch[0] is ordered[0]), ""])
+        elif len(records) > 5:
+            lines.extend([*fold(f"View {len(records)} papers", catalog_table(records)), ""])
+        else:
+            lines.extend([*catalog_table(records), ""])
+        lines.append("[↑ Back to top](#paper-catalog)")
+    return document("papers.md", "Paper catalog", lines)
 
 
 def implementations_page(records):
+    groups = [(title, [p for p in records if p["code"]["scope"] == scope])
+              for scope, title in CODE_SCOPES.items()]
+    jumps = [f"[{title} ({len(group)})](#{title.lower().replace(' ', '-')})"
+             for title, group in groups if group]
     lines = [
-        "These links point to author or project repositories. Some methods share a codebase. "
+        " · ".join(jumps), "",
+        "Counts refer to papers. Some papers share a codebase. "
+        "Links point to author or project repositories. "
         "Availability does not imply that we reproduced the reported results.",
     ]
-    for scope, title in CODE_SCOPES.items():
-        group = [p for p in records if p["code"]["scope"] == scope]
-        if group:
-            lines.extend(["", f"## {title} ({len(group)})", "", *paper_table(group)])
-    return document("Official code", lines)
+    for title, group in groups:
+        if not group:
+            continue
+        lines.extend(["", f"## {title}", ""])
+        if len(group) > 24:
+            for year, papers in groupby(group, key=lambda p: p["first_public"][:4]):
+                batch = list(papers)
+                lines.extend([*fold(f"{year} · {len(batch)}", paper_table(batch),
+                                    batch[0] is group[0]), ""])
+        else:
+            lines.extend([*paper_table(group), ""])
+        lines.append("[↑ Back to top](#official-code)")
+    return document("implementations.md", "Official code", lines)
+
+
+def profile_table(records, systems):
+    if systems:
+        header = "| Method | Reuse or correction | System implementation |"
+    else:
+        header = "| Method · §V<br>Support / training | Source<br>Evidence | Unit<br>Selection |"
+    lines = [header, "| --- | --- | --- |"]
+    for p in records:
+        tags = {k: ", ".join(v) or "—" for k, v in p["framework"].items()}
+        method = link(p["method"], paper_url(p))
+        if systems:
+            if "code" in p or "project" in p:
+                method += "<br>" + resource(p)
+            system = "<br>".join(
+                f"**{label}** · {tags[key]}" for key, label in (
+                    ("organization", "Organization"), ("execution", "Execution"),
+                    ("dataflow", "Dataflow")) if p["framework"][key]
+            )
+            lines.append(f"| {method} | {tags['auxiliary']} | {system or '—'} |")
+        else:
+            lines.append(
+                f"| {method} · {', '.join(p['survey_sections'])}<br>{p['support']} / {p['training']} "
+                f"| {tags['source']}<br>{tags['evidence']} "
+                f"| {tags['granularity']}<br>{tags['selection']} |"
+            )
+    return lines
 
 
 def framework_page(core):
     lines = [
-        f"These {len(core)} profiles cover the text of [§V](guide.md#survey-reading-index). "
-        "The tags describe the configuration discussed in the guide. A dash means the source "
-        "does not establish a separate mechanism here. See the [tag definitions](../CONTRIBUTING.md#survey-profiles) and [controlled vocabulary](../data/taxonomy.json).",
-        "", "Support depends on runtime content for dynamic methods. Training is independent. "
-        "The **native** label covers models trained with the pattern. **Trained** covers learned or tuned components, "
-        "and **both** denotes training-free and tuned options.",
-        "", "[Support construction](#support-construction) · [Auxiliary mechanisms and systems](#auxiliary-mechanisms-and-systems)",
-        "", "## Support construction", "",
-        "| Method | §V | Support / training | Source | Evidence | Unit | Selection |",
-        "| --- | --- | --- | --- | --- | --- | --- |",
+        "[Support construction](#support-construction) · "
+        "[Auxiliary mechanisms and systems](#auxiliary-mechanisms-and-systems)", "",
+        f"Compare **{len(core)} methods** discussed in [§V](guide.md#survey-reading-index) "
+        "by name. Both tables use the same alphabetical groups. A dash marks an undocumented "
+        "or inapplicable dimension. See [tag definitions](../CONTRIBUTING.md#survey-profiles) "
+        "and the [controlled vocabulary](../data/taxonomy.json).",
     ]
+    def name_range(p):
+        initial = p["method"][0].upper()
+        for start, end in (("A", "D"), ("E", "K"), ("L", "Q"), ("R", "S"), ("T", "Z")):
+            if start <= initial <= end:
+                return f"{start}–{end}"
+        return "Other"
 
-    def tags(paper, dimensions):
-        return " | ".join(", ".join(paper["framework"][d]) or "—" for d in dimensions)
-
-    for p in core:
-        lines.append(
-            f"| {link(p['method'], paper_url(p))} | {', '.join(p['survey_sections'])} "
-            f"| {p['support']} / {p['training']} | {tags(p, DIMENSIONS[:4])} |"
-        )
-    lines.extend(["", "## Auxiliary mechanisms and systems", "",
-                  "| Method | Reuse or correction | Data organization | Execution | Dataflow | Code or project |",
-                  "| --- | --- | --- | --- | --- | --- |"])
-    for p in core:
-        lines.append(f"| {link(p['method'], paper_url(p))} | {tags(p, DIMENSIONS[4:])} | {resource(p)} |")
-    return document("4+1+3 method profiles", lines)
+    for systems, title, note in (
+        (False, "Support construction",
+         "Dynamic methods select support using runtime content. The training regime is independent. "
+         "**Native** models train with the pattern, **trained** methods learn or tune components, "
+         "and **both** indicates that tuned and training-free options exist."),
+        (True, "Auxiliary mechanisms and systems",
+         "The final column lists the data organization, execution and dataflow mechanisms "
+         "reported for each method."),
+    ):
+        lines.extend(["", f"## {title}", "", note, ""])
+        for label, records in groupby(core, key=name_range):
+            batch = list(records)
+            lines.extend([*fold(f"{label} · {len(batch)} methods", profile_table(batch, systems),
+                                expanded=batch[0] is core[0]), ""])
+        lines.append("[↑ Back to top](#413-method-profiles)")
+    return document("framework.md", "4+1+3 method profiles", lines)
 
 
 def render_documents(home, guide):
@@ -366,8 +466,7 @@ def render_documents(home, guide):
     core = sorted((p for p in ordered if "framework" in p), key=lambda p: p["method"].casefold())
     code = [p for p in ordered if "code" in p]
     tables = {
-        "stats": [f"**{len(ordered)} papers** · **{len(core)} core profiles** · "
-                  f"**{len(code)} papers with official code**"],
+        "stats": badges(len(ordered), len(core), len(code)),
         "recent": paper_table(ordered[:6]),
         "featured": paper_table([p for p in ordered if "featured" in p], featured=True),
         "index": render_index(core, taxonomy),
@@ -375,11 +474,13 @@ def render_documents(home, guide):
     }
     for section in sections:
         group = [p for p in ordered if section in p["sections"]]
-        tables[section] = paper_table(group, full_title=True)
+        tables[section] = catalog_table(group)
+        if section in ("mechanism-structural", "mechanism-calibrated"):
+            tables[section] = fold(f"Browse {len(group)} papers", tables[section])
 
     return {
-        README: render_page(home, papers, tables),
-        GUIDE: render_page(guide, papers, tables),
+        README: render_page(home, papers, dict(tables, nav=[navigation("README.md")])),
+        GUIDE: render_page(guide, papers, dict(tables, nav=[navigation("docs/guide.md")])),
         DOCS / "papers.md": catalog_page(ordered),
         DOCS / "framework.md": framework_page(core),
         DOCS / "implementations.md": implementations_page(code),

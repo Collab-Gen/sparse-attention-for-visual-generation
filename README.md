@@ -1,24 +1,33 @@
 <h1 align="center">Sparse Attention for Visual Generation</h1>
 
+<p align="center"><strong>Toward Algorithm–System Co-Design</strong></p>
+
 <p align="center">
-  <a href="https://arxiv.org/abs/2611.21029"><img alt="arXiv 2611.21029" src="https://img.shields.io/badge/arXiv-2611.21029-B31B1B?style=plastic&amp;logo=arxiv&amp;logoColor=white"></a>
-  <a href="https://arxiv.org/pdf/2611.21029"><img alt="Download the survey PDF" src="https://img.shields.io/badge/Paper-PDF-2563A6?style=plastic"></a>
-  <a href="https://github.com/Collab-Gen/sparse-attention-for-visual-generation"><img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-181717?style=plastic&amp;logo=github&amp;logoColor=white"></a>
+  Majun&nbsp;Zhang · Yuan&nbsp;Guo · Decheng&nbsp;Wu · Jiayang&nbsp;Xu · Changhao&nbsp;Pan · Fan&nbsp;Zhuo · Zhou&nbsp;Zhao
 </p>
 
-**Sparse Attention for Visual Generation: Toward Algorithm–System Co-Design**
-
-Revised manuscript by Majun Zhang, Yuan Guo, Decheng Wu, Jiayang Xu, Changhao Pan, Fan Zhuo, and Zhou Zhao
-
-[Survey guide](docs/guide.md) · [Paper catalog](docs/papers.md) · [Method profiles](docs/framework.md) · [Official code](docs/implementations.md) · [Benchmarks](#hunyuanvideo-results) · [Contribute](CONTRIBUTING.md)
+<p align="center">
+  <a href="https://arxiv.org/abs/2611.21029v1"><img height="22" alt="arXiv 2611.21029v1" src="https://img.shields.io/badge/arXiv-2611.21029v1-B31B1B?style=flat&amp;logo=arxiv&amp;logoColor=white"></a>
+  <a href="https://arxiv.org/pdf/2611.21029v1"><img height="22" alt="Download the public v1 PDF" src="https://img.shields.io/badge/Survey-PDF-245C9E?style=flat"></a>
+</p>
 
 <!-- BEGIN PAPERS: stats -->
 
-**272 papers** · **106 core profiles** · **84 papers with official code**
+<p align="center">
+  <a href="docs/papers.md"><img height="22" alt="272 papers" src="https://img.shields.io/badge/Papers-272-245C9E?style=flat"></a>
+  <a href="docs/framework.md"><img height="22" alt="106 core profiles" src="https://img.shields.io/badge/Profiles-106-6945A0?style=flat"></a>
+  <a href="docs/implementations.md"><img height="22" alt="84 papers with official code" src="https://img.shields.io/badge/With%20code-84-087567?style=flat"></a>
+</p>
 
 <!-- END PAPERS: stats -->
 
-Two video attention masks can each skip about 56% of query–key pairs and still deliver **0.37×** and **1.24×** end-to-end speedup on the same backend. This collection connects the selection rule to the tiles, memory traffic and scheduling that explain those results.
+<!-- BEGIN PAPERS: nav -->
+
+<p align="center"><strong>Home</strong>&nbsp;·&nbsp;<a href="docs/guide.md">Guide</a>&nbsp;·&nbsp;<a href="docs/papers.md">Papers</a> &emsp; <a href="docs/framework.md">Profiles</a>&nbsp;·&nbsp;<a href="docs/implementations.md">Code</a>&nbsp;·&nbsp;<a href="CONTRIBUTING.md">Contribute</a></p>
+
+<!-- END PAPERS: nav -->
+
+On the same H100, two masks that skip about 56% of query–key pairs deliver **0.37×** and **1.24×** end-to-end speedup. [Compare the measurements](#hunyuanvideo-results) or [explore the framework](#the-413-framework) to see how tile layout, memory traffic and scheduling affect speed.
 
 ![From local image attention to tile-aware video attention and cluster-based execution](assets/sparse-attention-timeline.png)
 
@@ -27,7 +36,7 @@ Two video attention masks can each skip about 56% of query–key pairs and still
 - **December 2026** · The [revised survey guide](docs/guide.md) now includes the §V reading index, [method profiles](docs/framework.md) and [HunyuanVideo measurements](data/hunyuanvideo.csv).
 - **November 2026** · The [first public preprint](https://arxiv.org/abs/2611.21029v1) appeared on arXiv.
 
-The manuscript covers work through September 2026. The catalog continues beyond that cutoff.
+The authors listed above are those of the revised manuscript, which covers work through September 2026. The catalog also includes later papers. [Cite the public v1](#cite-the-survey).
 
 ## Must-read papers
 
@@ -57,14 +66,14 @@ The six newest entries by first public date. [Browse the full catalog](docs/pape
 
 <!-- BEGIN PAPERS: recent -->
 
-| Paper | Venue | Key idea | Code or project |
-| --- | --- | --- | --- |
-| [DreamFAR](https://arxiv.org/abs/2611.22001) | arXiv 2026 | Models sustained interactions with diverse objects in real time. | — |
-| [Reference Forcing](https://arxiv.org/abs/2611.21559) | arXiv 2026 | Corrects regional drift during long video generation using reference guidance. | — |
-| [ScoutCache](https://arxiv.org/abs/2611.21038) | arXiv 2026 | Selects which cached information to read during few-step autoregressive video generation. | — |
-| [QASK-Edit](https://arxiv.org/abs/2611.20704) | arXiv 2026 | Adapts video editing sparsity by query and key source. | — |
-| [PoCoAttn](https://arxiv.org/abs/2611.20307) | arXiv 2026 | Resolves stable positional interactions offline and content-dependent interactions online. | — |
-| [dit.xpu](https://arxiv.org/abs/2611.19261) | arXiv 2026 | Schedules sparse diffusion inference across mobile processors. | [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu) |
+| Paper | Key idea | Code or project |
+| --- | --- | --- |
+| [DreamFAR](https://arxiv.org/abs/2611.22001)<br>arXiv 2026 | Models sustained interactions with diverse objects in real time. | — |
+| [Reference Forcing](https://arxiv.org/abs/2611.21559)<br>arXiv 2026 | Corrects regional drift during long video generation using reference guidance. | — |
+| [ScoutCache](https://arxiv.org/abs/2611.21038)<br>arXiv 2026 | Selects which cached information to read during few-step autoregressive video generation. | — |
+| [QASK-Edit](https://arxiv.org/abs/2611.20704)<br>arXiv 2026 | Adapts video editing sparsity by query and key source. | — |
+| [PoCoAttn](https://arxiv.org/abs/2611.20307)<br>arXiv 2026 | Resolves stable positional interactions offline and content-dependent interactions online. | — |
+| [dit.xpu](https://arxiv.org/abs/2611.19261)<br>arXiv 2026 | Schedules sparse diffusion inference across mobile processors. | [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu) |
 
 <!-- END PAPERS: recent -->
 
@@ -108,6 +117,8 @@ The following BibTeX and [CITATION.cff](CITATION.cff) cite the [public arXiv v1]
   url           = {https://arxiv.org/abs/2611.21029v1}
 }
 ```
+
+[↑ Back to top](#sparse-attention-for-visual-generation)
 
 <!-- BEGIN PAPERS: references -->
 

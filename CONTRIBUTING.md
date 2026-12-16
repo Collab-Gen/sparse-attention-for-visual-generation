@@ -1,5 +1,7 @@
 # Contributing
 
+<p align="center"><a href="README.md">Home</a>&nbsp;·&nbsp;<a href="docs/guide.md">Guide</a>&nbsp;·&nbsp;<a href="docs/papers.md">Papers</a> &emsp; <a href="docs/framework.md">Profiles</a>&nbsp;·&nbsp;<a href="docs/implementations.md">Code</a>&nbsp;·&nbsp;<strong>Contribute</strong></p>
+
 [Open an issue](https://github.com/Collab-Gen/sparse-attention-for-visual-generation/issues/new/choose) to suggest a paper, correction or official implementation. For a pull request, edit the source data and regenerate the affected pages.
 
 ## Add or update a paper
@@ -47,3 +49,5 @@ python3 -B -m unittest discover -s tests -v
 Edit prose in [README.md](README.md) and [docs/guide.md](docs/guide.md) outside the generated markers. Cite catalog records as `[WorldKV][paper:arxiv:2605.22718]`. The generator maintains link definitions in each file independently. It also writes the complete paper, method and implementation indexes under `docs/`. Include generated changes with the data in your PR.
 
 The [catalog workflow](.github/workflows/catalog.yml) checks generated files, metadata, internal links and tests on pushes and pull requests. Checks run offline after Python setup. External URLs are validated for format. Verify destination content manually.
+
+[↑ Back to top](#contributing)
