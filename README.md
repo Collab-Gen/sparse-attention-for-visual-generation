@@ -3,7 +3,7 @@
 <p align="center"><strong>Toward Algorithm–System Co-Design</strong></p>
 
 <p align="center">
-  Majun&nbsp;Zhang · Yuan&nbsp;Guo · Decheng&nbsp;Wu · Jiayang&nbsp;Xu · Changhao&nbsp;Pan · Fan&nbsp;Zhuo · Zhou&nbsp;Zhao
+  Majun&nbsp;Zhang, Yuan&nbsp;Guo, Decheng&nbsp;Wu, Jiayang&nbsp;Xu, Changhao&nbsp;Pan, Fan&nbsp;Zhuo&nbsp;and&nbsp;Zhou&nbsp;Zhao
 </p>
 
 <p align="center">
@@ -40,15 +40,15 @@ The authors listed above are those of the revised manuscript, which covers work 
 
 ## Must-read papers
 
-| Reading goal | Start with | What to compare |
-| --- | --- | --- |
-| Understand sparse support | [Image Transformer][paper:arxiv:1802.05751] → [Sparse Transformer][paper:arxiv:1904.10509] | How do strided links extend local windows? |
-| Accelerate video diffusion | [SVG][paper:arxiv:2502.01776] → [STA][paper:arxiv:2502.04507] → [SVG2][paper:arxiv:2505.18875] | Compare head templates, tile alignment and cluster permutation. |
-| Select blocks at runtime | [DraftAttention][paper:arxiv:2505.14708] → [SpargeAttention][paper:arxiv:2502.18137] | Which scores can be estimated before the kernel runs? |
-| Train with sparse support | [VSA][paper:arxiv:2505.13389] → [MoGA][paper:arxiv:2510.18692] | Contrast fixed spatial cubes with learned groups. |
-| Recover skipped context | [SVG-EAR][paper:arxiv:2603.08982] → [PISA][paper:arxiv:2602.01077] | Compare cluster means with Taylor corrections. |
-| Schedule GPU work | [DSV][paper:arxiv:2502.07590] → [FG-Attn][paper:arxiv:2509.16518] | How do kernels fuse selection and balance uneven tasks? |
-| Retrieve long histories | [Light Forcing][paper:arxiv:2602.04789] → [WorldKV][paper:arxiv:2605.22718] | Compare frame retrieval with camera- and action-guided memory. |
+| Reading goal | Papers and questions |
+| --- | --- |
+| Understand sparse support | [Image Transformer][paper:arxiv:1802.05751] → [Sparse Transformer][paper:arxiv:1904.10509]<br>How do strided links extend local windows? |
+| Accelerate video diffusion | [SVG][paper:arxiv:2502.01776] → [STA][paper:arxiv:2502.04507] → [SVG2][paper:arxiv:2505.18875]<br>Compare head templates, tile alignment and cluster permutation. |
+| Select blocks at runtime | [DraftAttention][paper:arxiv:2505.14708] → [SpargeAttention][paper:arxiv:2502.18137]<br>Which scores can be estimated before the kernel runs? |
+| Train with sparse support | [VSA][paper:arxiv:2505.13389] → [MoGA][paper:arxiv:2510.18692]<br>Contrast fixed spatial cubes with learned groups. |
+| Recover skipped context | [SVG-EAR][paper:arxiv:2603.08982] → [PISA][paper:arxiv:2602.01077]<br>Compare cluster means with Taylor corrections. |
+| Schedule GPU work | [DSV][paper:arxiv:2502.07590] → [FG-Attn][paper:arxiv:2509.16518]<br>How do kernels fuse selection and balance uneven tasks? |
+| Retrieve long histories | [Light Forcing][paper:arxiv:2602.04789] → [WorldKV][paper:arxiv:2605.22718]<br>Compare frame retrieval with camera- and action-guided memory. |
 
 ## The 4+1+3 framework
 
@@ -66,14 +66,14 @@ The six newest entries by first public date. [Browse the full catalog](docs/pape
 
 <!-- BEGIN PAPERS: recent -->
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [DreamFAR](https://arxiv.org/abs/2611.22001)<br>arXiv 2026 | Models sustained interactions with diverse objects in real time. | — |
-| [Reference Forcing](https://arxiv.org/abs/2611.21559)<br>arXiv 2026 | Corrects regional drift during long video generation using reference guidance. | — |
-| [ScoutCache](https://arxiv.org/abs/2611.21038)<br>arXiv 2026 | Selects which cached information to read during few-step autoregressive video generation. | — |
-| [QASK-Edit](https://arxiv.org/abs/2611.20704)<br>arXiv 2026 | Adapts video editing sparsity by query and key source. | — |
-| [PoCoAttn](https://arxiv.org/abs/2611.20307)<br>arXiv 2026 | Resolves stable positional interactions offline and content-dependent interactions online. | — |
-| [dit.xpu](https://arxiv.org/abs/2611.19261)<br>arXiv 2026 | Schedules sparse diffusion inference across mobile processors. | [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [DreamFAR](https://arxiv.org/abs/2611.22001)<br>arXiv 2026 | Models sustained interactions with diverse objects in real time. |
+| [Reference Forcing](https://arxiv.org/abs/2611.21559)<br>arXiv 2026 | Corrects regional drift during long video generation using reference guidance. |
+| [ScoutCache](https://arxiv.org/abs/2611.21038)<br>arXiv 2026 | Selects which cached information to read during few-step autoregressive video generation. |
+| [QASK-Edit](https://arxiv.org/abs/2611.20704)<br>arXiv 2026 | Adapts video editing sparsity by query and key source. |
+| [PoCoAttn](https://arxiv.org/abs/2611.20307)<br>arXiv 2026 | Resolves stable positional interactions offline and content-dependent interactions online. |
+| [dit.xpu](https://arxiv.org/abs/2611.19261)<br>arXiv 2026 | Schedules sparse diffusion inference across mobile processors.<br>Code · [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu) |
 
 <!-- END PAPERS: recent -->
 

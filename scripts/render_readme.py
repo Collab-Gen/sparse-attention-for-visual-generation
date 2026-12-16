@@ -264,14 +264,17 @@ def fold(label, lines, expanded=False):
 
 
 def paper_table(records, featured=False):
-    lines = ["| Paper | Key idea | Code or project |", "| --- | --- | --- |"]
+    lines = ["| Paper | Key idea and resources |", "| --- | --- |"]
     for p in records:
         label, idea = p["method"], p["summary"]
         if featured:
             label, idea = p["featured"]["name"], p["featured"]["note"]
-        lines.append(
-            f"| {link(label, paper_url(p))}<br>{venue(p)} | {cell(idea)} | {resource(p)} |"
-        )
+        description = cell(idea)
+        if "code" in p:
+            description += "<br>Code · " + resource(p)
+        elif "project" in p:
+            description += "<br>" + resource(p)
+        lines.append(f"| {link(label, paper_url(p))}<br>{venue(p)} | {description} |")
     return lines
 
 
@@ -392,29 +395,29 @@ def implementations_page(records):
 
 
 def profile_table(records, systems):
-    if systems:
-        header = "| Method | Reuse or correction | System implementation |"
-    else:
-        header = "| Method · §V<br>Support / training | Source<br>Evidence | Unit<br>Selection |"
-    lines = [header, "| --- | --- | --- |"]
+    header = ("| Method | Reuse, correction and systems |" if systems else
+              "| Method · §V | Support construction |")
+    lines = [header, "| --- | --- |"]
     for p in records:
         tags = {k: ", ".join(v) or "—" for k, v in p["framework"].items()}
         method = link(p["method"], paper_url(p))
         if systems:
-            if "code" in p or "project" in p:
+            if "code" in p:
+                method += "<br>" + link("Code", p["code"]["url"])
+            elif "project" in p:
                 method += "<br>" + resource(p)
-            system = "<br>".join(
+            details = "<br>".join(
                 f"**{label}** · {tags[key]}" for key, label in (
-                    ("organization", "Organization"), ("execution", "Execution"),
-                    ("dataflow", "Dataflow")) if p["framework"][key]
+                    ("auxiliary", "Reuse or correction"), ("organization", "Organization"),
+                    ("execution", "Execution"), ("dataflow", "Dataflow")) if p["framework"][key]
             )
-            lines.append(f"| {method} | {tags['auxiliary']} | {system or '—'} |")
         else:
-            lines.append(
-                f"| {method} · {', '.join(p['survey_sections'])}<br>{p['support']} / {p['training']} "
-                f"| {tags['source']}<br>{tags['evidence']} "
-                f"| {tags['granularity']}<br>{tags['selection']} |"
+            method += f" · {', '.join(p['survey_sections'])}<br>{p['support']} / {p['training']}"
+            details = (
+                f"**Source** {tags['source']} · **Evidence** {tags['evidence']}<br>"
+                f"**Unit** {tags['granularity']} · **Selection** {tags['selection']}"
             )
+        lines.append(f"| {method} | {details or '—'} |")
     return lines
 
 
@@ -440,8 +443,7 @@ def framework_page(core):
          "**Native** models train with the pattern, **trained** methods learn or tune components, "
          "and **both** indicates that tuned and training-free options exist."),
         (True, "Auxiliary mechanisms and systems",
-         "The final column lists the data organization, execution and dataflow mechanisms "
-         "reported for each method."),
+         "Each entry lists the auxiliary mechanisms and system details documented for that method."),
     ):
         lines.extend(["", f"## {title}", "", note, ""])
         for label, records in groupby(core, key=name_range):

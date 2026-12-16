@@ -13,120 +13,120 @@ Counts refer to papers. Some papers share a codebase. Links point to author or p
 <details open>
 <summary>2026 · 26</summary>
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [dit.xpu](https://arxiv.org/abs/2611.19261)<br>arXiv 2026 | Schedules sparse diffusion inference across mobile processors. | [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu) |
-| [AB-Attention](https://arxiv.org/abs/2610.39663)<br>arXiv 2026 | Improves block selection accuracy in video diffusion transformers. | [AB-Attention](https://github.com/InfRec-Cardinal/AB-Attention) |
-| [RECAP](https://arxiv.org/abs/2610.26244)<br>arXiv 2026 | Couples reciprocal sparse attention with hierarchical caching. | [RECAP](https://github.com/lyraxtg/RECAP) |
-| [BASA](https://arxiv.org/abs/2610.08772)<br>arXiv 2026 | Uses backend-independent sparsity for high-resolution visual synthesis. | [BASA](https://github.com/lama0110/BASA) |
-| [DeCoPrune](https://arxiv.org/abs/2609.39096)<br>arXiv 2026 | Prunes the video KV cache using consistency across denoising steps. | [CMBench](https://github.com/DeCoPrune/CMBench) |
-| [ReCaVSR](https://arxiv.org/abs/2609.37831)<br>arXiv 2026 | Recycles latents and learns cache routing for streaming video super-resolution. | [ReCaVSR](https://github.com/kopperx/ReCaVSR) |
-| [WorldAttention](https://arxiv.org/abs/2609.34606)<br>arXiv 2026 | Combines global linear attention with head-specific sparse attention and retrieves semantically indexed KV pages. | [WorldAttention](https://github.com/alibaba-damo-academy/WorldAttention) |
-| [DensityKV](https://arxiv.org/abs/2608.27922)<br>arXiv 2026 | Compresses video KV history using density estimates. | [DensityKV](https://github.com/ZhaoWQQ/DensityKV) |
-| [SPADE](https://arxiv.org/abs/2608.03335)<br>DAC 2026 | Chooses blocking schemes by head and batches heads that share a scheme into one launch. | [DAC-SPADE](https://github.com/6somehow/DAC-SPADE) |
-| [Token Radius Attention](https://arxiv.org/abs/2608.02504)<br>arXiv 2026 | Estimates token budgets from entropy and reuses warm-up masks after rounding selections to blocks. | [Token-Radius-Attention](https://github.com/IF-LAB-PKU/Token-Radius-Attention) |
-| [HeadCast](https://arxiv.org/abs/2607.20125)<br>arXiv 2026 | Tests restricted contexts after warm-up and retains sliding windows for heads that fail fidelity checks. | [HeadCast](https://github.com/sjlgaga/HeadCast) |
-| [LVSA](https://arxiv.org/abs/2605.31057)<br>arXiv 2026 | Retains nearby frames densely and periodically samples complete distant frames. | [LongVideoSparseAttention](https://github.com/JiusiServe/LongVideoSparseAttention) |
-| [DFSAttn](https://arxiv.org/abs/2605.23445)<br>ICML 2026 | Pools queries and keys within sub-blocks, aggregates scores into block masks and reuses them across steps. | [DFSAttn](https://github.com/jessica-hujie/DFSAttn) |
-| [WorldKV](https://arxiv.org/abs/2605.22718)<br>arXiv 2026 | Matches camera motion and actions to retrieve historical KV chunks in a world model. | [WorldKV](https://github.com/cvlab-kaist/WorldKV) |
-| [LIVEditor-14B](https://arxiv.org/abs/2605.04569)<br>ICML 2026 | Packs selected context and routes queries with large estimated approximation error to exact attention. | [LIVEditor-14B](https://github.com/xie-lab-ml/Lightning-Unified-Video-Editor-via-In-Context-Sparse-Attention) |
-| [DynamicRad](https://arxiv.org/abs/2604.20470)<br>NeurIPS 2026 | Constrains content-adaptive block selection with a radial locality prior. | [DynamicRad](https://github.com/Adamlong3/DynamicRad) |
-| [AdaCluster](https://arxiv.org/abs/2604.18348)<br>CVPR 2026 | Seeds query and key clustering with centroids from the preceding denoising step. | [Adacluster](https://github.com/USTC-MLSys/Adacluster) |
-| [VecAttention](https://arxiv.org/abs/2603.29494)<br>CVPR 2026 | Scores keys individually against pooled queries and tests each score against the running maximum. | [VecAttention](https://github.com/anminliu/VecAttention) |
-| [SVOO](https://arxiv.org/abs/2603.18636)<br>ICML 2026 | Alternates query and key clustering and reuses group assignments between scheduled updates. | [SVOO](https://github.com/Mutual-Luo/SVOO) |
-| [AccelAes](https://arxiv.org/abs/2603.12575)<br>ECCV 2026 | Adapts spatiotemporal computation to aesthetic importance in image synthesis. | [AccelAes](https://github.com/xuanhuayin/AccelAes) |
-| [SVG-EAR](https://arxiv.org/abs/2603.08982)<br>ECCV 2026 | Ranks blocks by expected compensation error per cost and estimates the rest with cluster means. | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
-| [CalibAtt](https://arxiv.org/abs/2603.05503)<br>ECCV 2026 | Calibrates a top-p mask for each layer and head, then encodes frequently selected blocks as intervals. | [ml-calibatt](https://github.com/apple-aiml-research/ml-calibatt) |
-| [Light Forcing](https://arxiv.org/abs/2602.04789)<br>ICML 2026 | Retrieves relevant past frames before selecting individual blocks within those frames. | [Light Forcing](https://github.com/chengtao-lv/LightForcing) |
-| [SparVAR](https://arxiv.org/abs/2602.04361)<br>CVPR 2026 | Rounds token selections to blocks and upsamples a residual from an earlier image scale. | [SparVAR](https://github.com/CAS-CLab/SparVAR) |
-| [PISA](https://arxiv.org/abs/2602.01077)<br>NeurIPS 2026 | Adds Taylor estimates for omitted blocks and shares first-order statistics to limit memory reads. | [PISA](https://github.com/xie-lab-ml/piecewise-sparse-attention) |
-| [VMonarch](https://arxiv.org/abs/2601.22275)<br>arXiv 2026 | Factorizes spatiotemporal attention to capture both within-frame and cross-frame dependencies. | [VMonarch](https://github.com/EricLina/VMonarch) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [dit.xpu](https://arxiv.org/abs/2611.19261)<br>arXiv 2026 | Schedules sparse diffusion inference across mobile processors.<br>Code · [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu) |
+| [AB-Attention](https://arxiv.org/abs/2610.39663)<br>arXiv 2026 | Improves block selection accuracy in video diffusion transformers.<br>Code · [AB-Attention](https://github.com/InfRec-Cardinal/AB-Attention) |
+| [RECAP](https://arxiv.org/abs/2610.26244)<br>arXiv 2026 | Couples reciprocal sparse attention with hierarchical caching.<br>Code · [RECAP](https://github.com/lyraxtg/RECAP) |
+| [BASA](https://arxiv.org/abs/2610.08772)<br>arXiv 2026 | Uses backend-independent sparsity for high-resolution visual synthesis.<br>Code · [BASA](https://github.com/lama0110/BASA) |
+| [DeCoPrune](https://arxiv.org/abs/2609.39096)<br>arXiv 2026 | Prunes the video KV cache using consistency across denoising steps.<br>Code · [CMBench](https://github.com/DeCoPrune/CMBench) |
+| [ReCaVSR](https://arxiv.org/abs/2609.37831)<br>arXiv 2026 | Recycles latents and learns cache routing for streaming video super-resolution.<br>Code · [ReCaVSR](https://github.com/kopperx/ReCaVSR) |
+| [WorldAttention](https://arxiv.org/abs/2609.34606)<br>arXiv 2026 | Combines global linear attention with head-specific sparse attention and retrieves semantically indexed KV pages.<br>Code · [WorldAttention](https://github.com/alibaba-damo-academy/WorldAttention) |
+| [DensityKV](https://arxiv.org/abs/2608.27922)<br>arXiv 2026 | Compresses video KV history using density estimates.<br>Code · [DensityKV](https://github.com/ZhaoWQQ/DensityKV) |
+| [SPADE](https://arxiv.org/abs/2608.03335)<br>DAC 2026 | Chooses blocking schemes by head and batches heads that share a scheme into one launch.<br>Code · [DAC-SPADE](https://github.com/6somehow/DAC-SPADE) |
+| [Token Radius Attention](https://arxiv.org/abs/2608.02504)<br>arXiv 2026 | Estimates token budgets from entropy and reuses warm-up masks after rounding selections to blocks.<br>Code · [Token-Radius-Attention](https://github.com/IF-LAB-PKU/Token-Radius-Attention) |
+| [HeadCast](https://arxiv.org/abs/2607.20125)<br>arXiv 2026 | Tests restricted contexts after warm-up and retains sliding windows for heads that fail fidelity checks.<br>Code · [HeadCast](https://github.com/sjlgaga/HeadCast) |
+| [LVSA](https://arxiv.org/abs/2605.31057)<br>arXiv 2026 | Retains nearby frames densely and periodically samples complete distant frames.<br>Code · [LongVideoSparseAttention](https://github.com/JiusiServe/LongVideoSparseAttention) |
+| [DFSAttn](https://arxiv.org/abs/2605.23445)<br>ICML 2026 | Pools queries and keys within sub-blocks, aggregates scores into block masks and reuses them across steps.<br>Code · [DFSAttn](https://github.com/jessica-hujie/DFSAttn) |
+| [WorldKV](https://arxiv.org/abs/2605.22718)<br>arXiv 2026 | Matches camera motion and actions to retrieve historical KV chunks in a world model.<br>Code · [WorldKV](https://github.com/cvlab-kaist/WorldKV) |
+| [LIVEditor-14B](https://arxiv.org/abs/2605.04569)<br>ICML 2026 | Packs selected context and routes queries with large estimated approximation error to exact attention.<br>Code · [LIVEditor-14B](https://github.com/xie-lab-ml/Lightning-Unified-Video-Editor-via-In-Context-Sparse-Attention) |
+| [DynamicRad](https://arxiv.org/abs/2604.20470)<br>NeurIPS 2026 | Constrains content-adaptive block selection with a radial locality prior.<br>Code · [DynamicRad](https://github.com/Adamlong3/DynamicRad) |
+| [AdaCluster](https://arxiv.org/abs/2604.18348)<br>CVPR 2026 | Seeds query and key clustering with centroids from the preceding denoising step.<br>Code · [Adacluster](https://github.com/USTC-MLSys/Adacluster) |
+| [VecAttention](https://arxiv.org/abs/2603.29494)<br>CVPR 2026 | Scores keys individually against pooled queries and tests each score against the running maximum.<br>Code · [VecAttention](https://github.com/anminliu/VecAttention) |
+| [SVOO](https://arxiv.org/abs/2603.18636)<br>ICML 2026 | Alternates query and key clustering and reuses group assignments between scheduled updates.<br>Code · [SVOO](https://github.com/Mutual-Luo/SVOO) |
+| [AccelAes](https://arxiv.org/abs/2603.12575)<br>ECCV 2026 | Adapts spatiotemporal computation to aesthetic importance in image synthesis.<br>Code · [AccelAes](https://github.com/xuanhuayin/AccelAes) |
+| [SVG-EAR](https://arxiv.org/abs/2603.08982)<br>ECCV 2026 | Ranks blocks by expected compensation error per cost and estimates the rest with cluster means.<br>Code · [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
+| [CalibAtt](https://arxiv.org/abs/2603.05503)<br>ECCV 2026 | Calibrates a top-p mask for each layer and head, then encodes frequently selected blocks as intervals.<br>Code · [ml-calibatt](https://github.com/apple-aiml-research/ml-calibatt) |
+| [Light Forcing](https://arxiv.org/abs/2602.04789)<br>ICML 2026 | Retrieves relevant past frames before selecting individual blocks within those frames.<br>Code · [Light Forcing](https://github.com/chengtao-lv/LightForcing) |
+| [SparVAR](https://arxiv.org/abs/2602.04361)<br>CVPR 2026 | Rounds token selections to blocks and upsamples a residual from an earlier image scale.<br>Code · [SparVAR](https://github.com/CAS-CLab/SparVAR) |
+| [PISA](https://arxiv.org/abs/2602.01077)<br>NeurIPS 2026 | Adds Taylor estimates for omitted blocks and shares first-order statistics to limit memory reads.<br>Code · [PISA](https://github.com/xie-lab-ml/piecewise-sparse-attention) |
+| [VMonarch](https://arxiv.org/abs/2601.22275)<br>arXiv 2026 | Factorizes spatiotemporal attention to capture both within-frame and cross-frame dependencies.<br>Code · [VMonarch](https://github.com/EricLina/VMonarch) |
 
 </details>
 
 <details>
 <summary>2025 · 24</summary>
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615)<br>CVPR 2026 | Recursively ranks descendants of coarse groups and builds reverse index lists for backpropagation. | [LLSA](https://github.com/SingleZombie/LLSA) |
-| [PSA](https://arxiv.org/abs/2512.04025)<br>arXiv 2025 | Uses sampled maxima to allocate higher-resolution KV representations to important regions. | [Pyramid-Sparse-Attention](https://github.com/ziplab/Pyramid-Sparse-Attention) |
-| [db-SP](https://arxiv.org/abs/2511.23113)<br>arXiv 2025 | Balances both head and block workloads across sequence-parallel devices. | [db-SP](https://github.com/thu-nics/db-SP) |
-| [Rectified SpaAttn](https://arxiv.org/abs/2511.19835)<br>arXiv 2025 | Estimates retained attention mass from pooled full-context weights and rescales the sparse result. | [Rectified-SpaAttn](https://github.com/BienLuky/Rectified-SpaAttn) |
-| [FlashMoBA](https://arxiv.org/abs/2511.11571)<br>arXiv 2025 | Studies block size and key preprocessing for mixture-of-block attention. | [flash-moba](https://github.com/mit-han-lab/flash-moba) |
-| [LiteAttention](https://arxiv.org/abs/2511.11062)<br>arXiv 2025 | Carries tile-skip decisions across denoising steps and updates the mask as additional tiles qualify. | [LiteAttention](https://github.com/moonmath-ai/LiteAttention) |
-| [NOSA](https://arxiv.org/abs/2510.13602)<br>EMNLP 2026 | Trains a sparse attention mechanism around an offloadable KV cache. | [NOSA](https://github.com/thunlp/NOSA) |
-| [FlashVSR](https://openaccess.thecvf.com/content/CVPR2026/html/Zhuang_FlashVSR_Towards_Real-time_Diffusion-Based_Streaming_Video_Super_Resolution_CVPR_2026_paper.html)<br>CVPR 2026 | Applies one-step streaming diffusion to video super-resolution. | [FlashVSR](https://github.com/OpenImagingLab/FlashVSR) |
-| [SparseD](https://arxiv.org/abs/2509.24014)<br>ICLR 2026 | Adapts sparse attention to the denoising process in diffusion language models. | [SparseD](https://github.com/INV-WZQ/SparseD) |
-| [SLA](https://arxiv.org/abs/2509.24006)<br>ICLR 2026 | Evaluates critical blocks exactly and learns a projection of linear attention over marginal blocks. | [SLA](https://github.com/thu-ml/SLA) |
-| [FSA](https://arxiv.org/abs/2508.18224)<br>arXiv 2025 | Implements the native sparse attention operator with alternative GPU kernels. | [Flash-Sparse-Attention](https://github.com/Relaxed-System-Lab/Flash-Sparse-Attention) |
-| [VMoBA](https://arxiv.org/abs/2506.23858)<br>arXiv 2025 | Adapts mixture-of-block routing to video diffusion. | [VMoBA](https://github.com/KlingAIResearch/VMoBA) |
-| [Radial Attention](https://arxiv.org/abs/2506.19852)<br>NeurIPS 2025 | Narrows spatial attention bands as frame distance grows to thin out distant interactions. | [radial-attention](https://github.com/mit-han-lab/radial-attention) |
-| [Ball Sparse Attention](https://arxiv.org/abs/2506.12541)<br>ICML LCFM Workshop 2025 | Adapts block selection to unordered 3D point sets using spatial neighborhoods. | [bsa](https://github.com/britacatalin/bsa) |
-| [Re-ttention](https://arxiv.org/abs/2505.22918)<br>NeurIPS 2025 | Rescales retained weights with a cached denominator ratio and adds a reference residual. | [Re-ttention](https://github.com/cccrrrccc/Re-ttention) |
-| [SVG2](https://arxiv.org/abs/2505.18875)<br>NeurIPS 2025 | Reuses centroids, selects key clusters by cumulative mass and packs each cluster contiguously. | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
-| [VORTA](https://arxiv.org/abs/2505.18809)<br>NeurIPS 2025 | Routes attention to selected regions in video diffusion transformers. | [VORTA](https://github.com/wenhao728/VORTA) |
-| [Direct3D-S2](https://arxiv.org/abs/2505.17412)<br>NeurIPS 2025 | Learns sparse 3D convolutional descriptors to score spatial blocks in a sparse volume. | [Direct3D-S2](https://github.com/DreamTechAI/Direct3D-S2) |
-| [Jenga](https://arxiv.org/abs/2505.16864)<br>NeurIPS 2025 | Keeps a minimum fraction of top blocks, adds blocks to meet a mass target and preserves text links. | [Jenga](https://github.com/JIA-Lab-research/Jenga) |
-| [DraftAttention](https://arxiv.org/abs/2505.14708)<br>arXiv 2025 | Averages regional queries and keys to rank regions before computing detailed attention. | [DraftAttention](https://github.com/shawnricecake/draft-attention) |
-| [XAttention](https://arxiv.org/abs/2503.16428)<br>ICML 2025 | Estimates block importance from strided antidiagonals and keeps enough estimated attention mass. | [x-attention](https://github.com/mit-han-lab/x-attention) |
-| [SpargeAttention](https://arxiv.org/abs/2502.18137)<br>ICML 2025 | Screens blocks with pooled features and skips further work using running softmax maxima. | [SpargeAttn](https://github.com/thu-ml/SpargeAttn) |
-| [MoBA](https://arxiv.org/abs/2502.13189)<br>arXiv 2025 | Routes queries to a subset of key-value blocks in long-context transformers. | [MoBA](https://github.com/MoonshotAI/MoBA) |
-| [SVG](https://arxiv.org/abs/2502.01776)<br>ICML 2025 | Tests spatial and temporal masks on sampled queries and makes temporal keys contiguous. | [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615)<br>CVPR 2026 | Recursively ranks descendants of coarse groups and builds reverse index lists for backpropagation.<br>Code · [LLSA](https://github.com/SingleZombie/LLSA) |
+| [PSA](https://arxiv.org/abs/2512.04025)<br>arXiv 2025 | Uses sampled maxima to allocate higher-resolution KV representations to important regions.<br>Code · [Pyramid-Sparse-Attention](https://github.com/ziplab/Pyramid-Sparse-Attention) |
+| [db-SP](https://arxiv.org/abs/2511.23113)<br>arXiv 2025 | Balances both head and block workloads across sequence-parallel devices.<br>Code · [db-SP](https://github.com/thu-nics/db-SP) |
+| [Rectified SpaAttn](https://arxiv.org/abs/2511.19835)<br>arXiv 2025 | Estimates retained attention mass from pooled full-context weights and rescales the sparse result.<br>Code · [Rectified-SpaAttn](https://github.com/BienLuky/Rectified-SpaAttn) |
+| [FlashMoBA](https://arxiv.org/abs/2511.11571)<br>arXiv 2025 | Studies block size and key preprocessing for mixture-of-block attention.<br>Code · [flash-moba](https://github.com/mit-han-lab/flash-moba) |
+| [LiteAttention](https://arxiv.org/abs/2511.11062)<br>arXiv 2025 | Carries tile-skip decisions across denoising steps and updates the mask as additional tiles qualify.<br>Code · [LiteAttention](https://github.com/moonmath-ai/LiteAttention) |
+| [NOSA](https://arxiv.org/abs/2510.13602)<br>EMNLP 2026 | Trains a sparse attention mechanism around an offloadable KV cache.<br>Code · [NOSA](https://github.com/thunlp/NOSA) |
+| [FlashVSR](https://openaccess.thecvf.com/content/CVPR2026/html/Zhuang_FlashVSR_Towards_Real-time_Diffusion-Based_Streaming_Video_Super_Resolution_CVPR_2026_paper.html)<br>CVPR 2026 | Applies one-step streaming diffusion to video super-resolution.<br>Code · [FlashVSR](https://github.com/OpenImagingLab/FlashVSR) |
+| [SparseD](https://arxiv.org/abs/2509.24014)<br>ICLR 2026 | Adapts sparse attention to the denoising process in diffusion language models.<br>Code · [SparseD](https://github.com/INV-WZQ/SparseD) |
+| [SLA](https://arxiv.org/abs/2509.24006)<br>ICLR 2026 | Evaluates critical blocks exactly and learns a projection of linear attention over marginal blocks.<br>Code · [SLA](https://github.com/thu-ml/SLA) |
+| [FSA](https://arxiv.org/abs/2508.18224)<br>arXiv 2025 | Implements the native sparse attention operator with alternative GPU kernels.<br>Code · [Flash-Sparse-Attention](https://github.com/Relaxed-System-Lab/Flash-Sparse-Attention) |
+| [VMoBA](https://arxiv.org/abs/2506.23858)<br>arXiv 2025 | Adapts mixture-of-block routing to video diffusion.<br>Code · [VMoBA](https://github.com/KlingAIResearch/VMoBA) |
+| [Radial Attention](https://arxiv.org/abs/2506.19852)<br>NeurIPS 2025 | Narrows spatial attention bands as frame distance grows to thin out distant interactions.<br>Code · [radial-attention](https://github.com/mit-han-lab/radial-attention) |
+| [Ball Sparse Attention](https://arxiv.org/abs/2506.12541)<br>ICML LCFM Workshop 2025 | Adapts block selection to unordered 3D point sets using spatial neighborhoods.<br>Code · [bsa](https://github.com/britacatalin/bsa) |
+| [Re-ttention](https://arxiv.org/abs/2505.22918)<br>NeurIPS 2025 | Rescales retained weights with a cached denominator ratio and adds a reference residual.<br>Code · [Re-ttention](https://github.com/cccrrrccc/Re-ttention) |
+| [SVG2](https://arxiv.org/abs/2505.18875)<br>NeurIPS 2025 | Reuses centroids, selects key clusters by cumulative mass and packs each cluster contiguously.<br>Code · [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
+| [VORTA](https://arxiv.org/abs/2505.18809)<br>NeurIPS 2025 | Routes attention to selected regions in video diffusion transformers.<br>Code · [VORTA](https://github.com/wenhao728/VORTA) |
+| [Direct3D-S2](https://arxiv.org/abs/2505.17412)<br>NeurIPS 2025 | Learns sparse 3D convolutional descriptors to score spatial blocks in a sparse volume.<br>Code · [Direct3D-S2](https://github.com/DreamTechAI/Direct3D-S2) |
+| [Jenga](https://arxiv.org/abs/2505.16864)<br>NeurIPS 2025 | Keeps a minimum fraction of top blocks, adds blocks to meet a mass target and preserves text links.<br>Code · [Jenga](https://github.com/JIA-Lab-research/Jenga) |
+| [DraftAttention](https://arxiv.org/abs/2505.14708)<br>arXiv 2025 | Averages regional queries and keys to rank regions before computing detailed attention.<br>Code · [DraftAttention](https://github.com/shawnricecake/draft-attention) |
+| [XAttention](https://arxiv.org/abs/2503.16428)<br>ICML 2025 | Estimates block importance from strided antidiagonals and keeps enough estimated attention mass.<br>Code · [x-attention](https://github.com/mit-han-lab/x-attention) |
+| [SpargeAttention](https://arxiv.org/abs/2502.18137)<br>ICML 2025 | Screens blocks with pooled features and skips further work using running softmax maxima.<br>Code · [SpargeAttn](https://github.com/thu-ml/SpargeAttn) |
+| [MoBA](https://arxiv.org/abs/2502.13189)<br>arXiv 2025 | Routes queries to a subset of key-value blocks in long-context transformers.<br>Code · [MoBA](https://github.com/MoonshotAI/MoBA) |
+| [SVG](https://arxiv.org/abs/2502.01776)<br>ICML 2025 | Tests spatial and temporal masks on sampled queries and makes temporal keys contiguous.<br>Code · [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) |
 
 </details>
 
 <details>
 <summary>2024 · 7</summary>
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [CLEAR](https://arxiv.org/abs/2412.16112)<br>NeurIPS 2025 | Limits each image query to a circular neighborhood in a pretrained diffusion model. | [CLEAR](https://github.com/Huage001/CLEAR) |
-| [Open-Sora Plan](https://arxiv.org/abs/2412.00131)<br>arXiv 2024 | Alternates partitions of regularly spaced tokens and groups to extend spatial and temporal coverage. | [Open-Sora-Plan](https://github.com/PKU-YuanGroup/Open-Sora-Plan) |
-| [SeerAttention](https://arxiv.org/abs/2410.13276)<br>arXiv 2024 | Learns a gate to predict which blocks matter for long-context attention. | [SeerAttention](https://github.com/microsoft/SeerAttention) |
-| [Double Sparsity](https://arxiv.org/abs/2408.07092)<br>arXiv 2024 | Uses a subset of feature channels to identify important tokens after training. | [DoubleSparse](https://github.com/andy-yang-1/DoubleSparse) |
-| [MInference](https://arxiv.org/abs/2407.02490)<br>NeurIPS 2024 | Chooses among sparse patterns to accelerate long-context prompt processing. | [MInference](https://github.com/microsoft/MInference) |
-| [Quest](https://arxiv.org/abs/2406.10774)<br>ICML 2024 | Uses query-dependent page scores to retrieve relevant KV cache entries. | [Quest](https://github.com/mit-han-lab/Quest) |
-| [DiTFastAttn](https://arxiv.org/abs/2406.08552)<br>NeurIPS 2024 | Selects windows by output error and reuses the dense-to-window residual from a reference step. | [DiTFastAttn](https://github.com/thu-nics/DiTFastAttn) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [CLEAR](https://arxiv.org/abs/2412.16112)<br>NeurIPS 2025 | Limits each image query to a circular neighborhood in a pretrained diffusion model.<br>Code · [CLEAR](https://github.com/Huage001/CLEAR) |
+| [Open-Sora Plan](https://arxiv.org/abs/2412.00131)<br>arXiv 2024 | Alternates partitions of regularly spaced tokens and groups to extend spatial and temporal coverage.<br>Code · [Open-Sora-Plan](https://github.com/PKU-YuanGroup/Open-Sora-Plan) |
+| [SeerAttention](https://arxiv.org/abs/2410.13276)<br>arXiv 2024 | Learns a gate to predict which blocks matter for long-context attention.<br>Code · [SeerAttention](https://github.com/microsoft/SeerAttention) |
+| [Double Sparsity](https://arxiv.org/abs/2408.07092)<br>arXiv 2024 | Uses a subset of feature channels to identify important tokens after training.<br>Code · [DoubleSparse](https://github.com/andy-yang-1/DoubleSparse) |
+| [MInference](https://arxiv.org/abs/2407.02490)<br>NeurIPS 2024 | Chooses among sparse patterns to accelerate long-context prompt processing.<br>Code · [MInference](https://github.com/microsoft/MInference) |
+| [Quest](https://arxiv.org/abs/2406.10774)<br>ICML 2024 | Uses query-dependent page scores to retrieve relevant KV cache entries.<br>Code · [Quest](https://github.com/mit-han-lab/Quest) |
+| [DiTFastAttn](https://arxiv.org/abs/2406.08552)<br>NeurIPS 2024 | Selects windows by output error and reuses the dense-to-window residual from a reference step.<br>Code · [DiTFastAttn](https://github.com/thu-nics/DiTFastAttn) |
 
 </details>
 
 <details>
 <summary>2022 · 2</summary>
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [MM-Diffusion](https://arxiv.org/abs/2212.09478)<br>CVPR 2023 | Shifts local cross-modal windows to connect audio and video at different time offsets. | [MM-Diffusion](https://github.com/researchmm/MM-Diffusion) |
-| [DynaST](https://arxiv.org/abs/2207.06124)<br>ECCV 2022 | Learns sparse correspondences across image domains for exemplar-guided translation. | [DynaST](https://github.com/Huage001/DynaST) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [MM-Diffusion](https://arxiv.org/abs/2212.09478)<br>CVPR 2023 | Shifts local cross-modal windows to connect audio and video at different time offsets.<br>Code · [MM-Diffusion](https://github.com/researchmm/MM-Diffusion) |
+| [DynaST](https://arxiv.org/abs/2207.06124)<br>ECCV 2022 | Learns sparse correspondences across image domains for exemplar-guided translation.<br>Code · [DynaST](https://github.com/Huage001/DynaST) |
 
 </details>
 
 <details>
 <summary>2021 · 2</summary>
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [SwinBERT](https://arxiv.org/abs/2111.13196)<br>CVPR 2022 | Learns sparse attention over video tokens for end-to-end captioning. | [SwinBERT](https://github.com/microsoft/SwinBERT) |
-| [VideoGPT](https://arxiv.org/abs/2104.10157)<br>arXiv 2021 | Extends local and strided attention over a grid of discrete video latents. | [VideoGPT](https://github.com/wilson1yan/VideoGPT) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [SwinBERT](https://arxiv.org/abs/2111.13196)<br>CVPR 2022 | Learns sparse attention over video tokens for end-to-end captioning.<br>Code · [SwinBERT](https://github.com/microsoft/SwinBERT) |
+| [VideoGPT](https://arxiv.org/abs/2104.10157)<br>arXiv 2021 | Extends local and strided attention over a grid of discrete video latents.<br>Code · [VideoGPT](https://github.com/wilson1yan/VideoGPT) |
 
 </details>
 
 <details>
 <summary>2020 · 2</summary>
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [Big Bird](https://arxiv.org/abs/2007.14062)<br>NeurIPS 2020 | Connects local windows with random edges and global tokens. | [bigbird](https://github.com/google-research/bigbird) |
-| [Longformer](https://arxiv.org/abs/2004.05150)<br>arXiv 2020 | Combines sliding windows with a small set of globally accessible tokens. | [longformer](https://github.com/allenai/longformer) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [Big Bird](https://arxiv.org/abs/2007.14062)<br>NeurIPS 2020 | Connects local windows with random edges and global tokens.<br>Code · [bigbird](https://github.com/google-research/bigbird) |
+| [Longformer](https://arxiv.org/abs/2004.05150)<br>arXiv 2020 | Combines sliding windows with a small set of globally accessible tokens.<br>Code · [longformer](https://github.com/allenai/longformer) |
 
 </details>
 
 <details>
 <summary>2019 · 1</summary>
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [Adaptive Span](https://arxiv.org/abs/1905.07799)<br>arXiv 2019 | Learns how far each attention head needs to look back. | [adaptive-span](https://github.com/facebookresearch/adaptive-span) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [Adaptive Span](https://arxiv.org/abs/1905.07799)<br>arXiv 2019 | Learns how far each attention head needs to look back.<br>Code · [adaptive-span](https://github.com/facebookresearch/adaptive-span) |
 
 </details>
 
@@ -134,41 +134,41 @@ Counts refer to papers. Some papers share a codebase. Links point to author or p
 
 ## Kernel releases
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [PAROAttention](https://arxiv.org/abs/2506.16054)<br>NeurIPS 2025 | Reorders tokens, thresholds calibrated block sums and reuses a common mask at later steps. | [Hardware kernels](https://github.com/jamescsq47/PAROAtten) |
-| [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922)<br>arXiv 2025 | Simulates tile costs to choose how many adjacent queries can share a neighborhood. | [NATTEN](https://github.com/SHI-Labs/NATTEN) |
-| [FlashAttention-3](https://arxiv.org/abs/2407.08608)<br>NeurIPS 2024 | Overlaps data movement and computation in a dense attention kernel for Hopper GPUs. | [flash-attention](https://github.com/Dao-AILab/flash-attention) |
-| [Sparse Transformer](https://arxiv.org/abs/1904.10509)<br>arXiv 2019 | Combines local and strided factors and rearranges strided tokens for block execution. | [sparse_attention](https://github.com/openai/sparse_attention) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [PAROAttention](https://arxiv.org/abs/2506.16054)<br>NeurIPS 2025 | Reorders tokens, thresholds calibrated block sums and reuses a common mask at later steps.<br>Code · [Hardware kernels](https://github.com/jamescsq47/PAROAtten) |
+| [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922)<br>arXiv 2025 | Simulates tile costs to choose how many adjacent queries can share a neighborhood.<br>Code · [NATTEN](https://github.com/SHI-Labs/NATTEN) |
+| [FlashAttention-3](https://arxiv.org/abs/2407.08608)<br>NeurIPS 2024 | Overlaps data movement and computation in a dense attention kernel for Hopper GPUs.<br>Code · [flash-attention](https://github.com/Dao-AILab/flash-attention) |
+| [Sparse Transformer](https://arxiv.org/abs/1904.10509)<br>arXiv 2019 | Combines local and strided factors and rearranges strided tokens for block execution.<br>Code · [sparse_attention](https://github.com/openai/sparse_attention) |
 
 [↑ Back to top](#official-code)
 
 ## Shared frameworks and models
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [CoSA](https://arxiv.org/abs/2607.25291)<br>arXiv 2026 | Designs proxy scoring and the sparse execution kernel together. | [AngelSlim](https://github.com/Tencent/AngelSlim) |
-| [LongCat-Video](https://arxiv.org/abs/2510.22200)<br>arXiv 2025 | Pools 3D video blocks and fixes the key-block count per query block to balance training work. | [LongCat-Video](https://github.com/meituan-longcat/LongCat-Video) |
-| [VSA](https://arxiv.org/abs/2505.13389)<br>NeurIPS 2025 | Trains a coarse selector and evaluates fine attention inside selected video cubes aligned with tiles. | [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
-| [Wan](https://arxiv.org/abs/2503.20314)<br>arXiv 2025 | Provides open image-to-video and text-to-video backbones for acceleration studies. | [Wan2.1](https://github.com/Wan-Video/Wan2.1) |
-| [LServe](https://arxiv.org/abs/2502.14866)<br>MLSys 2025 | Combines quantization and sparse attention for long-context language model serving. | [omniserve](https://github.com/mit-han-lab/omniserve) |
-| [STA](https://arxiv.org/abs/2502.04507)<br>ICML 2025 | Calibrates per-head 3D windows and slides them in whole tiles to avoid partial blocks. | [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
-| [Open-Sora](https://arxiv.org/abs/2412.20404)<br>arXiv 2024 | Separates within-frame attention from temporal attention at matching spatial positions. | [Open-Sora](https://github.com/hpcaitech/Open-Sora) |
-| [HunyuanVideo](https://arxiv.org/abs/2412.03603)<br>arXiv 2024 | Provides the text-to-video backbone used in the survey's matched 720p comparisons. | [HunyuanVideo](https://github.com/Tencent-Hunyuan/HunyuanVideo) |
-| [Swin](https://arxiv.org/abs/2103.14030)<br>ICCV 2021 | Shifts window partitions between layers to connect neighboring image regions. | [Swin-Transformer](https://github.com/microsoft/Swin-Transformer) |
-| [Reformer](https://arxiv.org/abs/2001.04451)<br>ICLR 2020 | Hashes projected queries and keys into buckets so nearby features can attend together. | [Trax](https://github.com/google/trax) |
-| [Image Transformer](https://arxiv.org/abs/1802.05751)<br>ICML 2018 | Restricts image self-attention to one- or two-dimensional neighborhoods. | [Tensor2Tensor](https://github.com/tensorflow/tensor2tensor) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [CoSA](https://arxiv.org/abs/2607.25291)<br>arXiv 2026 | Designs proxy scoring and the sparse execution kernel together.<br>Code · [AngelSlim](https://github.com/Tencent/AngelSlim) |
+| [LongCat-Video](https://arxiv.org/abs/2510.22200)<br>arXiv 2025 | Pools 3D video blocks and fixes the key-block count per query block to balance training work.<br>Code · [LongCat-Video](https://github.com/meituan-longcat/LongCat-Video) |
+| [VSA](https://arxiv.org/abs/2505.13389)<br>NeurIPS 2025 | Trains a coarse selector and evaluates fine attention inside selected video cubes aligned with tiles.<br>Code · [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
+| [Wan](https://arxiv.org/abs/2503.20314)<br>arXiv 2025 | Provides open image-to-video and text-to-video backbones for acceleration studies.<br>Code · [Wan2.1](https://github.com/Wan-Video/Wan2.1) |
+| [LServe](https://arxiv.org/abs/2502.14866)<br>MLSys 2025 | Combines quantization and sparse attention for long-context language model serving.<br>Code · [omniserve](https://github.com/mit-han-lab/omniserve) |
+| [STA](https://arxiv.org/abs/2502.04507)<br>ICML 2025 | Calibrates per-head 3D windows and slides them in whole tiles to avoid partial blocks.<br>Code · [FastVideo](https://github.com/hao-ai-lab/FastVideo) |
+| [Open-Sora](https://arxiv.org/abs/2412.20404)<br>arXiv 2024 | Separates within-frame attention from temporal attention at matching spatial positions.<br>Code · [Open-Sora](https://github.com/hpcaitech/Open-Sora) |
+| [HunyuanVideo](https://arxiv.org/abs/2412.03603)<br>arXiv 2024 | Provides the text-to-video backbone used in the survey's matched 720p comparisons.<br>Code · [HunyuanVideo](https://github.com/Tencent-Hunyuan/HunyuanVideo) |
+| [Swin](https://arxiv.org/abs/2103.14030)<br>ICCV 2021 | Shifts window partitions between layers to connect neighboring image regions.<br>Code · [Swin-Transformer](https://github.com/microsoft/Swin-Transformer) |
+| [Reformer](https://arxiv.org/abs/2001.04451)<br>ICLR 2020 | Hashes projected queries and keys into buckets so nearby features can attend together.<br>Code · [Trax](https://github.com/google/trax) |
+| [Image Transformer](https://arxiv.org/abs/1802.05751)<br>ICML 2018 | Restricts image self-attention to one- or two-dimensional neighborhoods.<br>Code · [Tensor2Tensor](https://github.com/tensorflow/tensor2tensor) |
 
 [↑ Back to top](#official-code)
 
 ## Evaluation benchmarks
 
-| Paper | Key idea | Code or project |
-| --- | --- | --- |
-| [VBench++](https://arxiv.org/abs/2411.13503)<br>TPAMI 2026 | Extends video evaluation across conditioning modes and long sequences. | [VBench](https://github.com/Vchitect/VBench) |
-| [T2V-CompBench](https://arxiv.org/abs/2407.14505)<br>CVPR 2025 | Tests attribute binding, actions, interactions and spatial relations in generated videos. | [T2V-CompBench](https://github.com/KaiyueSun98/T2V-CompBench) |
-| [VBench](https://arxiv.org/abs/2311.17982)<br>CVPR 2024 | Separates video quality into dimensions including motion and subject consistency. | [VBench](https://github.com/Vchitect/VBench) |
-| [GenEval](https://arxiv.org/abs/2310.11513)<br>NeurIPS 2023 | Checks objects, counts, colors and relative positions in generated images. | [geneval](https://github.com/djghosh13/geneval) |
-| [EvalCrafter](https://arxiv.org/abs/2310.11440)<br>CVPR 2024 | Evaluates video synthesis across visual quality, motion and prompt alignment. | [EvalCrafter](https://github.com/evalcrafter/EvalCrafter) |
+| Paper | Key idea and resources |
+| --- | --- |
+| [VBench++](https://arxiv.org/abs/2411.13503)<br>TPAMI 2026 | Extends video evaluation across conditioning modes and long sequences.<br>Code · [VBench](https://github.com/Vchitect/VBench) |
+| [T2V-CompBench](https://arxiv.org/abs/2407.14505)<br>CVPR 2025 | Tests attribute binding, actions, interactions and spatial relations in generated videos.<br>Code · [T2V-CompBench](https://github.com/KaiyueSun98/T2V-CompBench) |
+| [VBench](https://arxiv.org/abs/2311.17982)<br>CVPR 2024 | Separates video quality into dimensions including motion and subject consistency.<br>Code · [VBench](https://github.com/Vchitect/VBench) |
+| [GenEval](https://arxiv.org/abs/2310.11513)<br>NeurIPS 2023 | Checks objects, counts, colors and relative positions in generated images.<br>Code · [geneval](https://github.com/djghosh13/geneval) |
+| [EvalCrafter](https://arxiv.org/abs/2310.11440)<br>CVPR 2024 | Evaluates video synthesis across visual quality, motion and prompt alignment.<br>Code · [EvalCrafter](https://github.com/evalcrafter/EvalCrafter) |
 
 [↑ Back to top](#official-code)

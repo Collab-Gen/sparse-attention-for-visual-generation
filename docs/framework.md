@@ -15,146 +15,146 @@ Dynamic methods select support using runtime content. The training regime is ind
 <details open>
 <summary>A–D · 21 methods</summary>
 
-| Method · §V<br>Support / training | Source<br>Evidence | Unit<br>Selection |
-| --- | --- | --- |
-| [AdaCluster](https://arxiv.org/abs/2604.18348) · B2, C1<br>dynamic / training-free | current, history<br>clustering, scoring | cluster<br>ranked |
-| [AdaSpa](https://arxiv.org/abs/2502.21079) · C1<br>dynamic / training-free | current, history<br>scoring | block<br>ranked |
-| [ADSA](https://arxiv.org/abs/2506.18226) · B1, B3<br>dynamic / training-free | history<br>scoring | token<br>top-k |
-| [Avatar V](https://arxiv.org/abs/2606.13872) · A1<br>static / native | structural, conditioning<br>— | frame<br>mandatory, template |
-| [BLADE](https://arxiv.org/abs/2508.10774) · B2<br>dynamic / trained | current<br>sampling, scoring | block<br>ranked |
-| [BSA](https://arxiv.org/abs/2509.01085) · B3, D3<br>dynamic / native | current<br>scoring | block<br>top-p |
-| [CalibAtt](https://arxiv.org/abs/2603.05503) · A2, D1<br>static / training-free | structural, calibration<br>pooling, scoring | block<br>top-p, threshold |
-| [Chorus II](https://arxiv.org/abs/2606.25040) · C1<br>dynamic / unspecified | conditioning, history<br>scoring | block<br>search |
-| [ClusterAttention](https://arxiv.org/abs/2608.26965) · B2, C2, D4<br>dynamic / training-free | current<br>projection, clustering, scoring | cluster<br>top-k, top-p |
-| [CogView](https://arxiv.org/abs/2105.13290) · A1, D3<br>static / native | structural<br>— | block, token<br>template, mandatory, randomized |
-| [Compact Attention](https://arxiv.org/abs/2508.12969) · A2<br>static / unspecified | calibration<br>pooling, scoring | region<br>search, template |
-| [DALL·E](https://arxiv.org/abs/2102.12092) · A1<br>static / native | structural<br>— | token<br>template, mandatory |
-| [DFSAttn](https://arxiv.org/abs/2605.23445) · C1, D4<br>dynamic / training-free | current, history<br>pooling, scoring | block<br>ranked |
-| [Direct3D-S2](https://arxiv.org/abs/2505.17412) · B2<br>dynamic / native | current<br>pooling, network | block<br>ranked |
-| [DiSC](https://arxiv.org/abs/2605.25798) · D3<br>dynamic / unspecified | current, history<br>— | block<br>— |
-| [DiTFastAttn](https://arxiv.org/abs/2406.08552) · A2, C2<br>static / training-free | structural, calibration<br>scoring | region<br>template, search |
-| [DiTFastAttnV2](https://arxiv.org/abs/2503.22796) · A2<br>static / unspecified | calibration<br>scoring | block<br>search |
-| [DraftAttention](https://arxiv.org/abs/2505.14708) · B1, B2, B3<br>dynamic / training-free | current<br>pooling, scoring | region<br>top-k |
-| [DSA](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf) · B2, D3, D4<br>dynamic / unspecified | current, structural<br>sampling, scoring | block<br>search, mandatory |
-| [DSV](https://arxiv.org/abs/2502.07590) · B1, B2, B3, D2, D4<br>dynamic / trained | current, calibration<br>projection, scoring | region<br>top-k |
-| [DynSparse](https://arxiv.org/abs/2606.16317) · B1, B2, B3, D4<br>dynamic / training-free | current<br>scoring | block<br>threshold |
+| Method · §V | Support construction |
+| --- | --- |
+| [AdaCluster](https://arxiv.org/abs/2604.18348) · B2, C1<br>dynamic / training-free | **Source** current, history · **Evidence** clustering, scoring<br>**Unit** cluster · **Selection** ranked |
+| [AdaSpa](https://arxiv.org/abs/2502.21079) · C1<br>dynamic / training-free | **Source** current, history · **Evidence** scoring<br>**Unit** block · **Selection** ranked |
+| [ADSA](https://arxiv.org/abs/2506.18226) · B1, B3<br>dynamic / training-free | **Source** history · **Evidence** scoring<br>**Unit** token · **Selection** top-k |
+| [Avatar V](https://arxiv.org/abs/2606.13872) · A1<br>static / native | **Source** structural, conditioning · **Evidence** —<br>**Unit** frame · **Selection** mandatory, template |
+| [BLADE](https://arxiv.org/abs/2508.10774) · B2<br>dynamic / trained | **Source** current · **Evidence** sampling, scoring<br>**Unit** block · **Selection** ranked |
+| [BSA](https://arxiv.org/abs/2509.01085) · B3, D3<br>dynamic / native | **Source** current · **Evidence** scoring<br>**Unit** block · **Selection** top-p |
+| [CalibAtt](https://arxiv.org/abs/2603.05503) · A2, D1<br>static / training-free | **Source** structural, calibration · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-p, threshold |
+| [Chorus II](https://arxiv.org/abs/2606.25040) · C1<br>dynamic / unspecified | **Source** conditioning, history · **Evidence** scoring<br>**Unit** block · **Selection** search |
+| [ClusterAttention](https://arxiv.org/abs/2608.26965) · B2, C2, D4<br>dynamic / training-free | **Source** current · **Evidence** projection, clustering, scoring<br>**Unit** cluster · **Selection** top-k, top-p |
+| [CogView](https://arxiv.org/abs/2105.13290) · A1, D3<br>static / native | **Source** structural · **Evidence** —<br>**Unit** block, token · **Selection** template, mandatory, randomized |
+| [Compact Attention](https://arxiv.org/abs/2508.12969) · A2<br>static / unspecified | **Source** calibration · **Evidence** pooling, scoring<br>**Unit** region · **Selection** search, template |
+| [DALL·E](https://arxiv.org/abs/2102.12092) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** token · **Selection** template, mandatory |
+| [DFSAttn](https://arxiv.org/abs/2605.23445) · C1, D4<br>dynamic / training-free | **Source** current, history · **Evidence** pooling, scoring<br>**Unit** block · **Selection** ranked |
+| [Direct3D-S2](https://arxiv.org/abs/2505.17412) · B2<br>dynamic / native | **Source** current · **Evidence** pooling, network<br>**Unit** block · **Selection** ranked |
+| [DiSC](https://arxiv.org/abs/2605.25798) · D3<br>dynamic / unspecified | **Source** current, history · **Evidence** —<br>**Unit** block · **Selection** — |
+| [DiTFastAttn](https://arxiv.org/abs/2406.08552) · A2, C2<br>static / training-free | **Source** structural, calibration · **Evidence** scoring<br>**Unit** region · **Selection** template, search |
+| [DiTFastAttnV2](https://arxiv.org/abs/2503.22796) · A2<br>static / unspecified | **Source** calibration · **Evidence** scoring<br>**Unit** block · **Selection** search |
+| [DraftAttention](https://arxiv.org/abs/2505.14708) · B1, B2, B3<br>dynamic / training-free | **Source** current · **Evidence** pooling, scoring<br>**Unit** region · **Selection** top-k |
+| [DSA](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf) · B2, D3, D4<br>dynamic / unspecified | **Source** current, structural · **Evidence** sampling, scoring<br>**Unit** block · **Selection** search, mandatory |
+| [DSV](https://arxiv.org/abs/2502.07590) · B1, B2, B3, D2, D4<br>dynamic / trained | **Source** current, calibration · **Evidence** projection, scoring<br>**Unit** region · **Selection** top-k |
+| [DynSparse](https://arxiv.org/abs/2606.16317) · B1, B2, B3, D4<br>dynamic / training-free | **Source** current · **Evidence** scoring<br>**Unit** block · **Selection** threshold |
 
 </details>
 
 <details>
 <summary>E–K · 21 methods</summary>
 
-| Method · §V<br>Support / training | Source<br>Evidence | Unit<br>Selection |
-| --- | --- | --- |
-| [Efficient-vDiT](https://arxiv.org/abs/2502.06155) · A2<br>static / unspecified | calibration<br>sampling, scoring | frame<br>search, mandatory |
-| [ElasticDiT](https://arxiv.org/abs/2605.15684) · B2<br>dynamic / native | current, structural<br>pooling, scoring | block<br>top-k |
-| [FAST-AR](https://arxiv.org/abs/2602.01801) · B2, B3, D2<br>dynamic / training-free | current, history, conditioning<br>projection, hashing | bucket, token<br>membership, top-k |
-| [FG-Attn](https://arxiv.org/abs/2509.16518) · B2, B3, D3<br>dynamic / unspecified | current<br>pooling, scoring | block<br>top-p |
-| [FlashOmni](https://arxiv.org/abs/2509.25401) · D3<br>multiple / unspecified | —<br>— | block<br>— |
-| [Focused Forcing](https://arxiv.org/abs/2605.18346) · B1, D5<br>dynamic / training-free | current, history<br>scoring | frame<br>ranked |
-| [FPSAttention](https://arxiv.org/abs/2506.04648) · D3<br>unspecified / trained | current<br>— | block<br>— |
-| [FVAttn](https://arxiv.org/abs/2607.16190) · D2, D4<br>dynamic / training-free | current<br>scoring | block<br>top-p |
-| [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922) · D3, D4<br>static / training-free | structural, calibration<br>scoring | region<br>template, search |
-| [GRAT](https://arxiv.org/abs/2505.14687) · D3, D4<br>static / training-free | structural<br>— | region<br>template |
-| [Hallo-Live](https://arxiv.org/abs/2604.23632) · A1<br>static / native | structural, conditioning<br>— | chunk<br>template, mandatory |
-| [HeadCast](https://arxiv.org/abs/2607.20125) · B3, C2<br>dynamic / training-free | current, history<br>scoring | chunk, block<br>search |
-| [HEART](https://arxiv.org/abs/2605.14513) · C1, D4<br>dynamic / training-free | current, history, calibration<br>pooling, scoring | block, cluster<br>top-p |
-| [Helix4D](https://arxiv.org/abs/2605.26109) · A1<br>static / native | structural<br>— | frame<br>template, mandatory |
-| [High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288) · B3<br>dynamic / native | conditioning, current<br>sampling, scoring | token<br>randomized |
-| [HilbertA](https://proceedings.mlr.press/v306/zheng26m.html) · D1<br>static / unspecified | structural<br>— | token<br>template |
-| [HyperVAttention](https://arxiv.org/abs/2607.03012) · D2, D4<br>dynamic / training-free | structural, current, history<br>clustering, scoring | cluster<br>top-p |
-| [Image Transformer](https://arxiv.org/abs/1802.05751) · A1<br>static / native | structural<br>— | token<br>template |
-| [Input-Aware Sparse Attention](https://arxiv.org/abs/2510.02617) · B1<br>dynamic / trained | conditioning<br>scoring | region<br>— |
-| [Jenga](https://arxiv.org/abs/2505.16864) · B3, D3<br>dynamic / training-free | current<br>scoring | block<br>top-k, top-p, mandatory |
-| [JoyAI-Echo-1.5](https://arxiv.org/abs/2608.23383) · A1, D4<br>static / native | structural<br>— | chunk<br>template, mandatory |
+| Method · §V | Support construction |
+| --- | --- |
+| [Efficient-vDiT](https://arxiv.org/abs/2502.06155) · A2<br>static / unspecified | **Source** calibration · **Evidence** sampling, scoring<br>**Unit** frame · **Selection** search, mandatory |
+| [ElasticDiT](https://arxiv.org/abs/2605.15684) · B2<br>dynamic / native | **Source** current, structural · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-k |
+| [FAST-AR](https://arxiv.org/abs/2602.01801) · B2, B3, D2<br>dynamic / training-free | **Source** current, history, conditioning · **Evidence** projection, hashing<br>**Unit** bucket, token · **Selection** membership, top-k |
+| [FG-Attn](https://arxiv.org/abs/2509.16518) · B2, B3, D3<br>dynamic / unspecified | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-p |
+| [FlashOmni](https://arxiv.org/abs/2509.25401) · D3<br>multiple / unspecified | **Source** — · **Evidence** —<br>**Unit** block · **Selection** — |
+| [Focused Forcing](https://arxiv.org/abs/2605.18346) · B1, D5<br>dynamic / training-free | **Source** current, history · **Evidence** scoring<br>**Unit** frame · **Selection** ranked |
+| [FPSAttention](https://arxiv.org/abs/2506.04648) · D3<br>unspecified / trained | **Source** current · **Evidence** —<br>**Unit** block · **Selection** — |
+| [FVAttn](https://arxiv.org/abs/2607.16190) · D2, D4<br>dynamic / training-free | **Source** current · **Evidence** scoring<br>**Unit** block · **Selection** top-p |
+| [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922) · D3, D4<br>static / training-free | **Source** structural, calibration · **Evidence** scoring<br>**Unit** region · **Selection** template, search |
+| [GRAT](https://arxiv.org/abs/2505.14687) · D3, D4<br>static / training-free | **Source** structural · **Evidence** —<br>**Unit** region · **Selection** template |
+| [Hallo-Live](https://arxiv.org/abs/2604.23632) · A1<br>static / native | **Source** structural, conditioning · **Evidence** —<br>**Unit** chunk · **Selection** template, mandatory |
+| [HeadCast](https://arxiv.org/abs/2607.20125) · B3, C2<br>dynamic / training-free | **Source** current, history · **Evidence** scoring<br>**Unit** chunk, block · **Selection** search |
+| [HEART](https://arxiv.org/abs/2605.14513) · C1, D4<br>dynamic / training-free | **Source** current, history, calibration · **Evidence** pooling, scoring<br>**Unit** block, cluster · **Selection** top-p |
+| [Helix4D](https://arxiv.org/abs/2605.26109) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** frame · **Selection** template, mandatory |
+| [High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288) · B3<br>dynamic / native | **Source** conditioning, current · **Evidence** sampling, scoring<br>**Unit** token · **Selection** randomized |
+| [HilbertA](https://proceedings.mlr.press/v306/zheng26m.html) · D1<br>static / unspecified | **Source** structural · **Evidence** —<br>**Unit** token · **Selection** template |
+| [HyperVAttention](https://arxiv.org/abs/2607.03012) · D2, D4<br>dynamic / training-free | **Source** structural, current, history · **Evidence** clustering, scoring<br>**Unit** cluster · **Selection** top-p |
+| [Image Transformer](https://arxiv.org/abs/1802.05751) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** token · **Selection** template |
+| [Input-Aware Sparse Attention](https://arxiv.org/abs/2510.02617) · B1<br>dynamic / trained | **Source** conditioning · **Evidence** scoring<br>**Unit** region · **Selection** — |
+| [Jenga](https://arxiv.org/abs/2505.16864) · B3, D3<br>dynamic / training-free | **Source** current · **Evidence** scoring<br>**Unit** block · **Selection** top-k, top-p, mandatory |
+| [JoyAI-Echo-1.5](https://arxiv.org/abs/2608.23383) · A1, D4<br>static / native | **Source** structural · **Evidence** —<br>**Unit** chunk · **Selection** template, mandatory |
 
 </details>
 
 <details>
 <summary>L–Q · 22 methods</summary>
 
-| Method · §V<br>Support / training | Source<br>Evidence | Unit<br>Selection |
-| --- | --- | --- |
-| [Light Forcing](https://arxiv.org/abs/2602.04789) · B3<br>dynamic / training-free | current, history<br>scoring | frame, block<br>hierarchical, ranked |
-| [Light Interaction](https://arxiv.org/abs/2605.31158) · B3, D2<br>dynamic / training-free | current, conditioning<br>pooling | block<br>mandatory |
-| [LiteAttention](https://arxiv.org/abs/2511.11062) · C1<br>dynamic / unspecified | current, history<br>scoring | block<br>threshold |
-| [LiteVAR](https://arxiv.org/abs/2411.17178) · A2<br>static / training-free | calibration<br>pooling, scoring | region<br>template, search |
-| [LIVEditor-14B](https://arxiv.org/abs/2605.04569) · C2, D2<br>dynamic / unspecified | current<br>pooling, scoring | block<br>top-k |
-| [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615) · B3, D3<br>dynamic / native | current<br>scoring | block<br>top-k, hierarchical |
-| [LongCat-Video](https://arxiv.org/abs/2510.22200) · B2, D4<br>dynamic / native | current<br>pooling, scoring | block<br>top-k |
-| [LVSA](https://arxiv.org/abs/2605.31057) · A1<br>static / training-free | structural<br>— | frame<br>template |
-| [MM-Diffusion](https://arxiv.org/abs/2212.09478) · A1<br>static / native | structural<br>— | frame<br>template, randomized |
-| [MOD-DiT](https://arxiv.org/abs/2601.11641) · C1<br>dynamic / unspecified | current, history<br>scoring | block<br>— |
-| [MoGA](https://arxiv.org/abs/2510.18692) · B2, B3, D2<br>dynamic / native | current<br>network | cluster<br>membership |
-| [MotionCraft](https://arxiv.org/abs/2608.08553) · B2<br>dynamic / native | current<br>pooling, scoring | block<br>top-k |
-| [MSC](https://arxiv.org/abs/2412.09828) · A1<br>static / native | structural<br>— | frame, block<br>template |
-| [NUWA-Infinity](https://arxiv.org/abs/2207.09814) · A1<br>static / native | structural<br>— | region<br>template |
-| [NÜWA](https://arxiv.org/abs/2111.12417) · A1<br>static / native | structural<br>— | token<br>template |
-| [Open-Sora](https://arxiv.org/abs/2412.20404) · A1<br>static / native | structural<br>— | token, frame<br>template |
-| [Open-Sora Plan](https://arxiv.org/abs/2412.00131) · A1<br>static / native | structural<br>— | token, block<br>membership, template |
-| [PAROAttention](https://arxiv.org/abs/2506.16054) · A2, D3, D4<br>static / unspecified | calibration<br>pooling, scoring | block<br>threshold |
-| [PASA](https://arxiv.org/abs/2604.12219) · B3, C2, D3, D4<br>dynamic / training-free | current<br>pooling, scoring | block<br>randomized, top-k |
-| [PISA](https://arxiv.org/abs/2602.01077) · C2, D3, D4<br>dynamic / training-free | current<br>pooling, scoring | block<br>top-k |
-| [PSA](https://arxiv.org/abs/2512.04025) · B2, D3<br>dynamic / unspecified | current<br>sampling, scoring, pooling | block<br>ranked |
-| [QuantSparse](https://arxiv.org/abs/2509.23681) · C2<br>dynamic / unspecified | history, current<br>scoring | block<br>— |
+| Method · §V | Support construction |
+| --- | --- |
+| [Light Forcing](https://arxiv.org/abs/2602.04789) · B3<br>dynamic / training-free | **Source** current, history · **Evidence** scoring<br>**Unit** frame, block · **Selection** hierarchical, ranked |
+| [Light Interaction](https://arxiv.org/abs/2605.31158) · B3, D2<br>dynamic / training-free | **Source** current, conditioning · **Evidence** pooling<br>**Unit** block · **Selection** mandatory |
+| [LiteAttention](https://arxiv.org/abs/2511.11062) · C1<br>dynamic / unspecified | **Source** current, history · **Evidence** scoring<br>**Unit** block · **Selection** threshold |
+| [LiteVAR](https://arxiv.org/abs/2411.17178) · A2<br>static / training-free | **Source** calibration · **Evidence** pooling, scoring<br>**Unit** region · **Selection** template, search |
+| [LIVEditor-14B](https://arxiv.org/abs/2605.04569) · C2, D2<br>dynamic / unspecified | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-k |
+| [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615) · B3, D3<br>dynamic / native | **Source** current · **Evidence** scoring<br>**Unit** block · **Selection** top-k, hierarchical |
+| [LongCat-Video](https://arxiv.org/abs/2510.22200) · B2, D4<br>dynamic / native | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-k |
+| [LVSA](https://arxiv.org/abs/2605.31057) · A1<br>static / training-free | **Source** structural · **Evidence** —<br>**Unit** frame · **Selection** template |
+| [MM-Diffusion](https://arxiv.org/abs/2212.09478) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** frame · **Selection** template, randomized |
+| [MOD-DiT](https://arxiv.org/abs/2601.11641) · C1<br>dynamic / unspecified | **Source** current, history · **Evidence** scoring<br>**Unit** block · **Selection** — |
+| [MoGA](https://arxiv.org/abs/2510.18692) · B2, B3, D2<br>dynamic / native | **Source** current · **Evidence** network<br>**Unit** cluster · **Selection** membership |
+| [MotionCraft](https://arxiv.org/abs/2608.08553) · B2<br>dynamic / native | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-k |
+| [MSC](https://arxiv.org/abs/2412.09828) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** frame, block · **Selection** template |
+| [NUWA-Infinity](https://arxiv.org/abs/2207.09814) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** region · **Selection** template |
+| [NÜWA](https://arxiv.org/abs/2111.12417) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** token · **Selection** template |
+| [Open-Sora](https://arxiv.org/abs/2412.20404) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** token, frame · **Selection** template |
+| [Open-Sora Plan](https://arxiv.org/abs/2412.00131) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** token, block · **Selection** membership, template |
+| [PAROAttention](https://arxiv.org/abs/2506.16054) · A2, D3, D4<br>static / unspecified | **Source** calibration · **Evidence** pooling, scoring<br>**Unit** block · **Selection** threshold |
+| [PASA](https://arxiv.org/abs/2604.12219) · B3, C2, D3, D4<br>dynamic / training-free | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** randomized, top-k |
+| [PISA](https://arxiv.org/abs/2602.01077) · C2, D3, D4<br>dynamic / training-free | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-k |
+| [PSA](https://arxiv.org/abs/2512.04025) · B2, D3<br>dynamic / unspecified | **Source** current · **Evidence** sampling, scoring, pooling<br>**Unit** block · **Selection** ranked |
+| [QuantSparse](https://arxiv.org/abs/2509.23681) · C2<br>dynamic / unspecified | **Source** history, current · **Evidence** scoring<br>**Unit** block · **Selection** — |
 
 </details>
 
 <details>
 <summary>R–S · 29 methods</summary>
 
-| Method · §V<br>Support / training | Source<br>Evidence | Unit<br>Selection |
-| --- | --- | --- |
-| [Radial Attention](https://arxiv.org/abs/2506.19852) · A1<br>static / trained | structural<br>— | block<br>template, mandatory |
-| [RainFusion](https://arxiv.org/abs/2505.21036) · B2, B3<br>dynamic / training-free | current<br>sampling, scoring | block<br>search |
-| [RainFusion2.0](https://arxiv.org/abs/2512.24086) · B3<br>dynamic / unspecified | current, structural<br>pooling | frame, block<br>mandatory |
-| [RAPID](https://openaccess.thecvf.com/content/CVPR2026/papers/Lin_RAPID_Reusing_Attention_Sparsity_with_Inter-step_Adaptation_for_Efficient_Video_CVPR_2026_paper.pdf) · C1<br>dynamic / unspecified | current, history<br>scoring | block<br>ranked |
-| [Re-ttention](https://arxiv.org/abs/2505.22918) · C2<br>dynamic / unspecified | current, history<br>scoring | block<br>— |
-| [Rectified SpaAttn](https://arxiv.org/abs/2511.19835) · C2<br>dynamic / unspecified | current<br>pooling, scoring | block<br>— |
-| [Reformer](https://arxiv.org/abs/2001.04451) · B2, B3<br>dynamic / native | current<br>projection, hashing | bucket<br>membership |
-| [ReWorld](https://arxiv.org/abs/2608.23565) · B3, D3, D4, D5<br>dynamic / trained | history, conditioning, structural<br>scoring | chunk<br>mandatory, ranked |
-| [Routing Transformer](https://arxiv.org/abs/2003.05997) · B2, B3, D4<br>dynamic / native | current<br>clustering, scoring | cluster<br>membership |
-| [ScalingAttention](https://arxiv.org/abs/2606.23019) · A2, D1<br>static / training-free | calibration<br>pooling, sampling, scoring | block<br>search, threshold |
-| [SCOPE](https://arxiv.org/abs/2608.12780) · B2, B3<br>dynamic / training-free | current<br>clustering, scoring | cluster<br>top-k, top-p |
-| [Sculpt4D](https://arxiv.org/abs/2604.21592) · A1<br>static / native | structural<br>— | block<br>template |
-| [SLA](https://arxiv.org/abs/2509.24006) · C2<br>dynamic / trained | current<br>pooling, scoring | block<br>top-k |
-| [SLA2](https://arxiv.org/abs/2602.12675) · B2<br>dynamic / trained | current<br>projection, pooling, scoring | block<br>top-k |
-| [Sol-Attn](https://arxiv.org/abs/2607.24027) · B3, D2, D4, D5<br>dynamic / training-free | current<br>pooling, scoring | block<br>threshold |
-| [SPADE](https://arxiv.org/abs/2608.03335) · D3<br>dynamic / training-free | current<br>— | block<br>search |
-| [SpargeAttention](https://arxiv.org/abs/2502.18137) · B1, B2, B3<br>dynamic / training-free | current<br>pooling, scoring | block<br>top-p, threshold |
-| [SpargeAttention2](https://arxiv.org/abs/2602.13515) · B3<br>dynamic / trained | current<br>pooling, scoring | block<br>top-k, top-p |
-| [Sparse Forcing](https://arxiv.org/abs/2604.21221) · D4, D5<br>dynamic / native | current, history<br>scoring | block<br>ranked, template |
-| [Sparse Sinkhorn](https://arxiv.org/abs/2002.11296) · B2<br>dynamic / native | current<br>network | block<br>membership |
-| [Sparse Transformer](https://arxiv.org/abs/1904.10509) · A1, D1<br>static / native | structural<br>— | block<br>template |
-| [Sparse-vDiT](https://arxiv.org/abs/2506.03065) · A2, C2, D1<br>static / unspecified | structural, calibration<br>scoring | block<br>template, search |
-| [SparsePR](https://arxiv.org/abs/2608.18484) · B2, C2<br>dynamic / training-free | current<br>projection, clustering, sampling | cluster<br>ranked |
-| [SparVAR](https://arxiv.org/abs/2602.04361) · C2, D4<br>dynamic / training-free | current, history<br>scoring | token, block<br>ranked |
-| [STA](https://arxiv.org/abs/2502.04507) · A2, D3, D4, D5<br>static / both | structural, calibration<br>scoring | block<br>template, search |
-| [SVG](https://arxiv.org/abs/2502.01776) · B2, B3, D5<br>dynamic / training-free | current<br>sampling, scoring | frame, block<br>search |
-| [SVG-EAR](https://arxiv.org/abs/2603.08982) · C2, D2<br>dynamic / training-free | current<br>clustering, scoring | block, cluster<br>ranked |
-| [SVG2](https://arxiv.org/abs/2505.18875) · B1, B2, B3, C1, D2, D5<br>dynamic / training-free | current, history<br>clustering, scoring | cluster<br>top-p |
-| [SVOO](https://arxiv.org/abs/2603.18636) · B2, C1<br>dynamic / training-free | current, history, calibration<br>clustering, scoring | cluster<br>membership |
+| Method · §V | Support construction |
+| --- | --- |
+| [Radial Attention](https://arxiv.org/abs/2506.19852) · A1<br>static / trained | **Source** structural · **Evidence** —<br>**Unit** block · **Selection** template, mandatory |
+| [RainFusion](https://arxiv.org/abs/2505.21036) · B2, B3<br>dynamic / training-free | **Source** current · **Evidence** sampling, scoring<br>**Unit** block · **Selection** search |
+| [RainFusion2.0](https://arxiv.org/abs/2512.24086) · B3<br>dynamic / unspecified | **Source** current, structural · **Evidence** pooling<br>**Unit** frame, block · **Selection** mandatory |
+| [RAPID](https://openaccess.thecvf.com/content/CVPR2026/papers/Lin_RAPID_Reusing_Attention_Sparsity_with_Inter-step_Adaptation_for_Efficient_Video_CVPR_2026_paper.pdf) · C1<br>dynamic / unspecified | **Source** current, history · **Evidence** scoring<br>**Unit** block · **Selection** ranked |
+| [Re-ttention](https://arxiv.org/abs/2505.22918) · C2<br>dynamic / unspecified | **Source** current, history · **Evidence** scoring<br>**Unit** block · **Selection** — |
+| [Rectified SpaAttn](https://arxiv.org/abs/2511.19835) · C2<br>dynamic / unspecified | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** — |
+| [Reformer](https://arxiv.org/abs/2001.04451) · B2, B3<br>dynamic / native | **Source** current · **Evidence** projection, hashing<br>**Unit** bucket · **Selection** membership |
+| [ReWorld](https://arxiv.org/abs/2608.23565) · B3, D3, D4, D5<br>dynamic / trained | **Source** history, conditioning, structural · **Evidence** scoring<br>**Unit** chunk · **Selection** mandatory, ranked |
+| [Routing Transformer](https://arxiv.org/abs/2003.05997) · B2, B3, D4<br>dynamic / native | **Source** current · **Evidence** clustering, scoring<br>**Unit** cluster · **Selection** membership |
+| [ScalingAttention](https://arxiv.org/abs/2606.23019) · A2, D1<br>static / training-free | **Source** calibration · **Evidence** pooling, sampling, scoring<br>**Unit** block · **Selection** search, threshold |
+| [SCOPE](https://arxiv.org/abs/2608.12780) · B2, B3<br>dynamic / training-free | **Source** current · **Evidence** clustering, scoring<br>**Unit** cluster · **Selection** top-k, top-p |
+| [Sculpt4D](https://arxiv.org/abs/2604.21592) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** block · **Selection** template |
+| [SLA](https://arxiv.org/abs/2509.24006) · C2<br>dynamic / trained | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-k |
+| [SLA2](https://arxiv.org/abs/2602.12675) · B2<br>dynamic / trained | **Source** current · **Evidence** projection, pooling, scoring<br>**Unit** block · **Selection** top-k |
+| [Sol-Attn](https://arxiv.org/abs/2607.24027) · B3, D2, D4, D5<br>dynamic / training-free | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** threshold |
+| [SPADE](https://arxiv.org/abs/2608.03335) · D3<br>dynamic / training-free | **Source** current · **Evidence** —<br>**Unit** block · **Selection** search |
+| [SpargeAttention](https://arxiv.org/abs/2502.18137) · B1, B2, B3<br>dynamic / training-free | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-p, threshold |
+| [SpargeAttention2](https://arxiv.org/abs/2602.13515) · B3<br>dynamic / trained | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-k, top-p |
+| [Sparse Forcing](https://arxiv.org/abs/2604.21221) · D4, D5<br>dynamic / native | **Source** current, history · **Evidence** scoring<br>**Unit** block · **Selection** ranked, template |
+| [Sparse Sinkhorn](https://arxiv.org/abs/2002.11296) · B2<br>dynamic / native | **Source** current · **Evidence** network<br>**Unit** block · **Selection** membership |
+| [Sparse Transformer](https://arxiv.org/abs/1904.10509) · A1, D1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** block · **Selection** template |
+| [Sparse-vDiT](https://arxiv.org/abs/2506.03065) · A2, C2, D1<br>static / unspecified | **Source** structural, calibration · **Evidence** scoring<br>**Unit** block · **Selection** template, search |
+| [SparsePR](https://arxiv.org/abs/2608.18484) · B2, C2<br>dynamic / training-free | **Source** current · **Evidence** projection, clustering, sampling<br>**Unit** cluster · **Selection** ranked |
+| [SparVAR](https://arxiv.org/abs/2602.04361) · C2, D4<br>dynamic / training-free | **Source** current, history · **Evidence** scoring<br>**Unit** token, block · **Selection** ranked |
+| [STA](https://arxiv.org/abs/2502.04507) · A2, D3, D4, D5<br>static / both | **Source** structural, calibration · **Evidence** scoring<br>**Unit** block · **Selection** template, search |
+| [SVG](https://arxiv.org/abs/2502.01776) · B2, B3, D5<br>dynamic / training-free | **Source** current · **Evidence** sampling, scoring<br>**Unit** frame, block · **Selection** search |
+| [SVG-EAR](https://arxiv.org/abs/2603.08982) · C2, D2<br>dynamic / training-free | **Source** current · **Evidence** clustering, scoring<br>**Unit** block, cluster · **Selection** ranked |
+| [SVG2](https://arxiv.org/abs/2505.18875) · B1, B2, B3, C1, D2, D5<br>dynamic / training-free | **Source** current, history · **Evidence** clustering, scoring<br>**Unit** cluster · **Selection** top-p |
+| [SVOO](https://arxiv.org/abs/2603.18636) · B2, C1<br>dynamic / training-free | **Source** current, history, calibration · **Evidence** clustering, scoring<br>**Unit** cluster · **Selection** membership |
 
 </details>
 
 <details>
 <summary>T–Z · 13 methods</summary>
 
-| Method · §V<br>Support / training | Source<br>Evidence | Unit<br>Selection |
-| --- | --- | --- |
-| [TalkingMachines](https://arxiv.org/abs/2506.03099) · A1<br>static / native | structural<br>— | chunk<br>mandatory, template |
-| [Token Radius Attention](https://arxiv.org/abs/2608.02504) · B2, B3, C1, D4<br>dynamic / training-free | current, history<br>scoring | token, block<br>search, threshold |
-| [USV](https://arxiv.org/abs/2512.05754) · B3<br>dynamic / trained | current<br>scoring | block<br>ranked |
-| [VecAttention](https://arxiv.org/abs/2603.29494) · B2, B3, D4<br>dynamic / unspecified | current<br>pooling, scoring | token<br>threshold |
-| [Veda](https://arxiv.org/abs/2605.30325) · B2, D3, D4<br>dynamic / trained | current, calibration<br>pooling, network | block<br>ranked |
-| [VideoGPT](https://arxiv.org/abs/2104.10157) · A1<br>static / native | structural<br>— | block<br>template |
-| [ViewRoPE](https://arxiv.org/abs/2602.07854) · B3<br>dynamic / unspecified | conditioning, history, structural<br>scoring | frame<br>mandatory, ranked |
-| [VSA](https://arxiv.org/abs/2505.13389) · B2, D4, D5<br>dynamic / native | current<br>pooling, scoring | block<br>top-k |
-| [W.A.L.T.](https://arxiv.org/abs/2312.06662) · A1<br>static / native | structural<br>— | block<br>template |
-| [Wonder](https://arxiv.org/abs/2607.26037) · B3<br>dynamic / native | current, history, structural<br>pooling, scoring | chunk<br>mandatory, top-k |
-| [WorldKV](https://arxiv.org/abs/2605.22718) · B1<br>dynamic / training-free | conditioning, history<br>scoring | chunk, segment<br>ranked |
-| [XAttention](https://arxiv.org/abs/2503.16428) · B2, B3<br>dynamic / training-free | current<br>sampling, scoring | block<br>top-p |
-| [Your Local GAN](https://arxiv.org/abs/1911.12287) · A1<br>static / native | structural<br>— | token<br>template |
+| Method · §V | Support construction |
+| --- | --- |
+| [TalkingMachines](https://arxiv.org/abs/2506.03099) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** chunk · **Selection** mandatory, template |
+| [Token Radius Attention](https://arxiv.org/abs/2608.02504) · B2, B3, C1, D4<br>dynamic / training-free | **Source** current, history · **Evidence** scoring<br>**Unit** token, block · **Selection** search, threshold |
+| [USV](https://arxiv.org/abs/2512.05754) · B3<br>dynamic / trained | **Source** current · **Evidence** scoring<br>**Unit** block · **Selection** ranked |
+| [VecAttention](https://arxiv.org/abs/2603.29494) · B2, B3, D4<br>dynamic / unspecified | **Source** current · **Evidence** pooling, scoring<br>**Unit** token · **Selection** threshold |
+| [Veda](https://arxiv.org/abs/2605.30325) · B2, D3, D4<br>dynamic / trained | **Source** current, calibration · **Evidence** pooling, network<br>**Unit** block · **Selection** ranked |
+| [VideoGPT](https://arxiv.org/abs/2104.10157) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** block · **Selection** template |
+| [ViewRoPE](https://arxiv.org/abs/2602.07854) · B3<br>dynamic / unspecified | **Source** conditioning, history, structural · **Evidence** scoring<br>**Unit** frame · **Selection** mandatory, ranked |
+| [VSA](https://arxiv.org/abs/2505.13389) · B2, D4, D5<br>dynamic / native | **Source** current · **Evidence** pooling, scoring<br>**Unit** block · **Selection** top-k |
+| [W.A.L.T.](https://arxiv.org/abs/2312.06662) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** block · **Selection** template |
+| [Wonder](https://arxiv.org/abs/2607.26037) · B3<br>dynamic / native | **Source** current, history, structural · **Evidence** pooling, scoring<br>**Unit** chunk · **Selection** mandatory, top-k |
+| [WorldKV](https://arxiv.org/abs/2605.22718) · B1<br>dynamic / training-free | **Source** conditioning, history · **Evidence** scoring<br>**Unit** chunk, segment · **Selection** ranked |
+| [XAttention](https://arxiv.org/abs/2503.16428) · B2, B3<br>dynamic / training-free | **Source** current · **Evidence** sampling, scoring<br>**Unit** block · **Selection** top-p |
+| [Your Local GAN](https://arxiv.org/abs/1911.12287) · A1<br>static / native | **Source** structural · **Evidence** —<br>**Unit** token · **Selection** template |
 
 </details>
 
@@ -162,151 +162,151 @@ Dynamic methods select support using runtime content. The training regime is ind
 
 ## Auxiliary mechanisms and systems
 
-The final column lists the data organization, execution and dataflow mechanisms reported for each method.
+Each entry lists the auxiliary mechanisms and system details documented for that method.
 
 <details open>
 <summary>A–D · 21 methods</summary>
 
-| Method | Reuse or correction | System implementation |
-| --- | --- | --- |
-| [AdaCluster](https://arxiv.org/abs/2604.18348)<br>[Adacluster](https://github.com/USTC-MLSys/Adacluster) | intermediate-reuse | — |
-| [AdaSpa](https://arxiv.org/abs/2502.21079) | intermediate-reuse | **Execution** · kernel |
-| [ADSA](https://arxiv.org/abs/2506.18226) | — | — |
-| [Avatar V](https://arxiv.org/abs/2606.13872) | — | — |
-| [BLADE](https://arxiv.org/abs/2508.10774) | — | — |
-| [BSA](https://arxiv.org/abs/2509.01085) | — | **Organization** · list<br>**Execution** · kernel |
-| [CalibAtt](https://arxiv.org/abs/2603.05503)<br>[ml-calibatt](https://github.com/apple-aiml-research/ml-calibatt) | — | **Organization** · interval<br>**Execution** · kernel, tiling |
-| [Chorus II](https://arxiv.org/abs/2606.25040) | mask-reuse | — |
-| [ClusterAttention](https://arxiv.org/abs/2608.26965) | pooled | **Execution** · tiling |
-| [CogView](https://arxiv.org/abs/2105.13290) | — | **Organization** · stride-remapping |
-| [Compact Attention](https://arxiv.org/abs/2508.12969) | — | — |
-| [DALL·E](https://arxiv.org/abs/2102.12092)<br>[Project only](https://github.com/openai/DALL-E) | — | — |
-| [DFSAttn](https://arxiv.org/abs/2605.23445)<br>[DFSAttn](https://github.com/jessica-hujie/DFSAttn) | mask-reuse | **Execution** · tiling |
-| [Direct3D-S2](https://arxiv.org/abs/2505.17412)<br>[Direct3D-S2](https://github.com/DreamTechAI/Direct3D-S2) | — | — |
-| [DiSC](https://arxiv.org/abs/2605.25798) | mask-reuse | **Organization** · bank-mapping<br>**Execution** · kernel |
-| [DiTFastAttn](https://arxiv.org/abs/2406.08552)<br>[DiTFastAttn](https://github.com/thu-nics/DiTFastAttn) | output-reuse, residual | — |
-| [DiTFastAttnV2](https://arxiv.org/abs/2503.22796) | — | — |
-| [DraftAttention](https://arxiv.org/abs/2505.14708)<br>[DraftAttention](https://github.com/shawnricecake/draft-attention) | — | **Organization** · permutation<br>**Execution** · tiling |
-| [DSA](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf) | — | **Dataflow** · selective-communication |
-| [DSV](https://arxiv.org/abs/2502.07590) | fallback | **Execution** · kernel, query-grouping, cost-dispatch<br>**Dataflow** · selective-communication |
-| [DynSparse](https://arxiv.org/abs/2606.16317) | — | **Execution** · kernel |
+| Method | Reuse, correction and systems |
+| --- | --- |
+| [AdaCluster](https://arxiv.org/abs/2604.18348)<br>[Code](https://github.com/USTC-MLSys/Adacluster) | **Reuse or correction** · intermediate-reuse |
+| [AdaSpa](https://arxiv.org/abs/2502.21079) | **Reuse or correction** · intermediate-reuse<br>**Execution** · kernel |
+| [ADSA](https://arxiv.org/abs/2506.18226) | — |
+| [Avatar V](https://arxiv.org/abs/2606.13872) | — |
+| [BLADE](https://arxiv.org/abs/2508.10774) | — |
+| [BSA](https://arxiv.org/abs/2509.01085) | **Organization** · list<br>**Execution** · kernel |
+| [CalibAtt](https://arxiv.org/abs/2603.05503)<br>[Code](https://github.com/apple-aiml-research/ml-calibatt) | **Organization** · interval<br>**Execution** · kernel, tiling |
+| [Chorus II](https://arxiv.org/abs/2606.25040) | **Reuse or correction** · mask-reuse |
+| [ClusterAttention](https://arxiv.org/abs/2608.26965) | **Reuse or correction** · pooled<br>**Execution** · tiling |
+| [CogView](https://arxiv.org/abs/2105.13290) | **Organization** · stride-remapping |
+| [Compact Attention](https://arxiv.org/abs/2508.12969) | — |
+| [DALL·E](https://arxiv.org/abs/2102.12092)<br>[Project only](https://github.com/openai/DALL-E) | — |
+| [DFSAttn](https://arxiv.org/abs/2605.23445)<br>[Code](https://github.com/jessica-hujie/DFSAttn) | **Reuse or correction** · mask-reuse<br>**Execution** · tiling |
+| [Direct3D-S2](https://arxiv.org/abs/2505.17412)<br>[Code](https://github.com/DreamTechAI/Direct3D-S2) | — |
+| [DiSC](https://arxiv.org/abs/2605.25798) | **Reuse or correction** · mask-reuse<br>**Organization** · bank-mapping<br>**Execution** · kernel |
+| [DiTFastAttn](https://arxiv.org/abs/2406.08552)<br>[Code](https://github.com/thu-nics/DiTFastAttn) | **Reuse or correction** · output-reuse, residual |
+| [DiTFastAttnV2](https://arxiv.org/abs/2503.22796) | — |
+| [DraftAttention](https://arxiv.org/abs/2505.14708)<br>[Code](https://github.com/shawnricecake/draft-attention) | **Organization** · permutation<br>**Execution** · tiling |
+| [DSA](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf) | **Dataflow** · selective-communication |
+| [DSV](https://arxiv.org/abs/2502.07590) | **Reuse or correction** · fallback<br>**Execution** · kernel, query-grouping, cost-dispatch<br>**Dataflow** · selective-communication |
+| [DynSparse](https://arxiv.org/abs/2606.16317) | **Execution** · kernel |
 
 </details>
 
 <details>
 <summary>E–K · 21 methods</summary>
 
-| Method | Reuse or correction | System implementation |
-| --- | --- | --- |
-| [Efficient-vDiT](https://arxiv.org/abs/2502.06155) | — | — |
-| [ElasticDiT](https://arxiv.org/abs/2605.15684) | — | — |
-| [FAST-AR](https://arxiv.org/abs/2602.01801) | — | **Execution** · mixed-precision |
-| [FG-Attn](https://arxiv.org/abs/2509.16518) | — | **Organization** · list<br>**Execution** · query-grouping, cost-dispatch, persistent<br>**Dataflow** · cooperative-gather, asynchronous |
-| [FlashOmni](https://arxiv.org/abs/2509.25401) | output-reuse | **Organization** · symbols<br>**Execution** · kernel |
-| [Focused Forcing](https://arxiv.org/abs/2605.18346)<br>[Project only](https://github.com/caipeiliang2004/Focused-Forcing) | — | — |
-| [FPSAttention](https://arxiv.org/abs/2506.04648) | — | **Execution** · mixed-precision, tiling |
-| [FVAttn](https://arxiv.org/abs/2607.16190) | — | **Execution** · migration, cost-dispatch |
-| [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922)<br>[NATTEN](https://github.com/SHI-Labs/NATTEN) | — | **Organization** · implicit<br>**Execution** · query-grouping, tiling |
-| [GRAT](https://arxiv.org/abs/2505.14687) | — | **Execution** · query-grouping |
-| [Hallo-Live](https://arxiv.org/abs/2604.23632) | — | — |
-| [HeadCast](https://arxiv.org/abs/2607.20125)<br>[HeadCast](https://github.com/sjlgaga/HeadCast) | fallback | — |
-| [HEART](https://arxiv.org/abs/2605.14513) | mask-reuse | — |
-| [Helix4D](https://arxiv.org/abs/2605.26109) | — | — |
-| [High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288) | — | — |
-| [HilbertA](https://proceedings.mlr.press/v306/zheng26m.html) | — | **Organization** · permutation |
-| [HyperVAttention](https://arxiv.org/abs/2607.03012) | intermediate-reuse | **Organization** · permutation<br>**Execution** · kernel, query-grouping |
-| [Image Transformer](https://arxiv.org/abs/1802.05751)<br>[Tensor2Tensor](https://github.com/tensorflow/tensor2tensor) | — | — |
-| [Input-Aware Sparse Attention](https://arxiv.org/abs/2510.02617) | — | — |
-| [Jenga](https://arxiv.org/abs/2505.16864)<br>[Jenga](https://github.com/JIA-Lab-research/Jenga) | — | **Execution** · kernel |
-| [JoyAI-Echo-1.5](https://arxiv.org/abs/2608.23383) | — | — |
+| Method | Reuse, correction and systems |
+| --- | --- |
+| [Efficient-vDiT](https://arxiv.org/abs/2502.06155) | — |
+| [ElasticDiT](https://arxiv.org/abs/2605.15684) | — |
+| [FAST-AR](https://arxiv.org/abs/2602.01801) | **Execution** · mixed-precision |
+| [FG-Attn](https://arxiv.org/abs/2509.16518) | **Organization** · list<br>**Execution** · query-grouping, cost-dispatch, persistent<br>**Dataflow** · cooperative-gather, asynchronous |
+| [FlashOmni](https://arxiv.org/abs/2509.25401) | **Reuse or correction** · output-reuse<br>**Organization** · symbols<br>**Execution** · kernel |
+| [Focused Forcing](https://arxiv.org/abs/2605.18346)<br>[Project only](https://github.com/caipeiliang2004/Focused-Forcing) | — |
+| [FPSAttention](https://arxiv.org/abs/2506.04648) | **Execution** · mixed-precision, tiling |
+| [FVAttn](https://arxiv.org/abs/2607.16190) | **Execution** · migration, cost-dispatch |
+| [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922)<br>[Code](https://github.com/SHI-Labs/NATTEN) | **Organization** · implicit<br>**Execution** · query-grouping, tiling |
+| [GRAT](https://arxiv.org/abs/2505.14687) | **Execution** · query-grouping |
+| [Hallo-Live](https://arxiv.org/abs/2604.23632) | — |
+| [HeadCast](https://arxiv.org/abs/2607.20125)<br>[Code](https://github.com/sjlgaga/HeadCast) | **Reuse or correction** · fallback |
+| [HEART](https://arxiv.org/abs/2605.14513) | **Reuse or correction** · mask-reuse |
+| [Helix4D](https://arxiv.org/abs/2605.26109) | — |
+| [High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288) | — |
+| [HilbertA](https://proceedings.mlr.press/v306/zheng26m.html) | **Organization** · permutation |
+| [HyperVAttention](https://arxiv.org/abs/2607.03012) | **Reuse or correction** · intermediate-reuse<br>**Organization** · permutation<br>**Execution** · kernel, query-grouping |
+| [Image Transformer](https://arxiv.org/abs/1802.05751)<br>[Code](https://github.com/tensorflow/tensor2tensor) | — |
+| [Input-Aware Sparse Attention](https://arxiv.org/abs/2510.02617) | — |
+| [Jenga](https://arxiv.org/abs/2505.16864)<br>[Code](https://github.com/JIA-Lab-research/Jenga) | **Execution** · kernel |
+| [JoyAI-Echo-1.5](https://arxiv.org/abs/2608.23383) | — |
 
 </details>
 
 <details>
 <summary>L–Q · 22 methods</summary>
 
-| Method | Reuse or correction | System implementation |
-| --- | --- | --- |
-| [Light Forcing](https://arxiv.org/abs/2602.04789)<br>[Light Forcing](https://github.com/chengtao-lv/LightForcing) | — | — |
-| [Light Interaction](https://arxiv.org/abs/2605.31158) | — | **Organization** · permutation<br>**Execution** · kernel |
-| [LiteAttention](https://arxiv.org/abs/2511.11062)<br>[LiteAttention](https://github.com/moonmath-ai/LiteAttention) | mask-reuse | **Execution** · kernel |
-| [LiteVAR](https://arxiv.org/abs/2411.17178) | output-reuse | — |
-| [LIVEditor-14B](https://arxiv.org/abs/2605.04569)<br>[LIVEditor-14B](https://github.com/xie-lab-ml/Lightning-Unified-Video-Editor-via-In-Context-Sparse-Attention) | taylor, fallback | **Organization** · packing, permutation<br>**Execution** · query-grouping |
-| [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615)<br>[LLSA](https://github.com/SingleZombie/LLSA) | — | **Organization** · list<br>**Execution** · kernel<br>**Dataflow** · cooperative-gather |
-| [LongCat-Video](https://arxiv.org/abs/2510.22200)<br>[LongCat-Video](https://github.com/meituan-longcat/LongCat-Video) | — | — |
-| [LVSA](https://arxiv.org/abs/2605.31057)<br>[LongVideoSparseAttention](https://github.com/JiusiServe/LongVideoSparseAttention) | — | — |
-| [MM-Diffusion](https://arxiv.org/abs/2212.09478)<br>[MM-Diffusion](https://github.com/researchmm/MM-Diffusion) | — | — |
-| [MOD-DiT](https://arxiv.org/abs/2601.11641) | intermediate-reuse | — |
-| [MoGA](https://arxiv.org/abs/2510.18692) | — | **Organization** · packing, permutation<br>**Execution** · kernel |
-| [MotionCraft](https://arxiv.org/abs/2608.08553) | — | — |
-| [MSC](https://arxiv.org/abs/2412.09828) | — | — |
-| [NUWA-Infinity](https://arxiv.org/abs/2207.09814)<br>[Project only](https://github.com/microsoft/NUWA) | — | — |
-| [NÜWA](https://arxiv.org/abs/2111.12417)<br>[Project only](https://github.com/microsoft/NUWA) | — | — |
-| [Open-Sora](https://arxiv.org/abs/2412.20404)<br>[Open-Sora](https://github.com/hpcaitech/Open-Sora) | — | — |
-| [Open-Sora Plan](https://arxiv.org/abs/2412.00131)<br>[Open-Sora-Plan](https://github.com/PKU-YuanGroup/Open-Sora-Plan) | — | — |
-| [PAROAttention](https://arxiv.org/abs/2506.16054)<br>[Hardware kernels](https://github.com/jamescsq47/PAROAtten) | mask-reuse | **Organization** · bitmap, permutation<br>**Execution** · mixed-precision, tiling<br>**Dataflow** · prefetch, double-buffering |
-| [PASA](https://arxiv.org/abs/2604.12219) | taylor | **Execution** · kernel<br>**Dataflow** · prefetch, warp-specialization |
-| [PISA](https://arxiv.org/abs/2602.01077)<br>[PISA](https://github.com/xie-lab-ml/piecewise-sparse-attention) | taylor | **Organization** · packing<br>**Execution** · kernel<br>**Dataflow** · coalesced |
-| [PSA](https://arxiv.org/abs/2512.04025)<br>[Pyramid-Sparse-Attention](https://github.com/ziplab/Pyramid-Sparse-Attention) | pooled | **Execution** · tiling |
-| [QuantSparse](https://arxiv.org/abs/2509.23681)<br>[Project only](https://github.com/wlfeng0509/QuantSparse) | residual | **Execution** · mixed-precision |
+| Method | Reuse, correction and systems |
+| --- | --- |
+| [Light Forcing](https://arxiv.org/abs/2602.04789)<br>[Code](https://github.com/chengtao-lv/LightForcing) | — |
+| [Light Interaction](https://arxiv.org/abs/2605.31158) | **Organization** · permutation<br>**Execution** · kernel |
+| [LiteAttention](https://arxiv.org/abs/2511.11062)<br>[Code](https://github.com/moonmath-ai/LiteAttention) | **Reuse or correction** · mask-reuse<br>**Execution** · kernel |
+| [LiteVAR](https://arxiv.org/abs/2411.17178) | **Reuse or correction** · output-reuse |
+| [LIVEditor-14B](https://arxiv.org/abs/2605.04569)<br>[Code](https://github.com/xie-lab-ml/Lightning-Unified-Video-Editor-via-In-Context-Sparse-Attention) | **Reuse or correction** · taylor, fallback<br>**Organization** · packing, permutation<br>**Execution** · query-grouping |
+| [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615)<br>[Code](https://github.com/SingleZombie/LLSA) | **Organization** · list<br>**Execution** · kernel<br>**Dataflow** · cooperative-gather |
+| [LongCat-Video](https://arxiv.org/abs/2510.22200)<br>[Code](https://github.com/meituan-longcat/LongCat-Video) | — |
+| [LVSA](https://arxiv.org/abs/2605.31057)<br>[Code](https://github.com/JiusiServe/LongVideoSparseAttention) | — |
+| [MM-Diffusion](https://arxiv.org/abs/2212.09478)<br>[Code](https://github.com/researchmm/MM-Diffusion) | — |
+| [MOD-DiT](https://arxiv.org/abs/2601.11641) | **Reuse or correction** · intermediate-reuse |
+| [MoGA](https://arxiv.org/abs/2510.18692) | **Organization** · packing, permutation<br>**Execution** · kernel |
+| [MotionCraft](https://arxiv.org/abs/2608.08553) | — |
+| [MSC](https://arxiv.org/abs/2412.09828) | — |
+| [NUWA-Infinity](https://arxiv.org/abs/2207.09814)<br>[Project only](https://github.com/microsoft/NUWA) | — |
+| [NÜWA](https://arxiv.org/abs/2111.12417)<br>[Project only](https://github.com/microsoft/NUWA) | — |
+| [Open-Sora](https://arxiv.org/abs/2412.20404)<br>[Code](https://github.com/hpcaitech/Open-Sora) | — |
+| [Open-Sora Plan](https://arxiv.org/abs/2412.00131)<br>[Code](https://github.com/PKU-YuanGroup/Open-Sora-Plan) | — |
+| [PAROAttention](https://arxiv.org/abs/2506.16054)<br>[Code](https://github.com/jamescsq47/PAROAtten) | **Reuse or correction** · mask-reuse<br>**Organization** · bitmap, permutation<br>**Execution** · mixed-precision, tiling<br>**Dataflow** · prefetch, double-buffering |
+| [PASA](https://arxiv.org/abs/2604.12219) | **Reuse or correction** · taylor<br>**Execution** · kernel<br>**Dataflow** · prefetch, warp-specialization |
+| [PISA](https://arxiv.org/abs/2602.01077)<br>[Code](https://github.com/xie-lab-ml/piecewise-sparse-attention) | **Reuse or correction** · taylor<br>**Organization** · packing<br>**Execution** · kernel<br>**Dataflow** · coalesced |
+| [PSA](https://arxiv.org/abs/2512.04025)<br>[Code](https://github.com/ziplab/Pyramid-Sparse-Attention) | **Reuse or correction** · pooled<br>**Execution** · tiling |
+| [QuantSparse](https://arxiv.org/abs/2509.23681)<br>[Project only](https://github.com/wlfeng0509/QuantSparse) | **Reuse or correction** · residual<br>**Execution** · mixed-precision |
 
 </details>
 
 <details>
 <summary>R–S · 29 methods</summary>
 
-| Method | Reuse or correction | System implementation |
-| --- | --- | --- |
-| [Radial Attention](https://arxiv.org/abs/2506.19852)<br>[radial-attention](https://github.com/mit-han-lab/radial-attention) | — | — |
-| [RainFusion](https://arxiv.org/abs/2505.21036) | — | — |
-| [RainFusion2.0](https://arxiv.org/abs/2512.24086) | — | **Organization** · permutation |
-| [RAPID](https://openaccess.thecvf.com/content/CVPR2026/papers/Lin_RAPID_Reusing_Attention_Sparsity_with_Inter-step_Adaptation_for_Efficient_Video_CVPR_2026_paper.pdf) | intermediate-reuse | — |
-| [Re-ttention](https://arxiv.org/abs/2505.22918)<br>[Re-ttention](https://github.com/cccrrrccc/Re-ttention) | rescale, residual | — |
-| [Rectified SpaAttn](https://arxiv.org/abs/2511.19835)<br>[Rectified-SpaAttn](https://github.com/BienLuky/Rectified-SpaAttn) | rescale | — |
-| [Reformer](https://arxiv.org/abs/2001.04451)<br>[Trax](https://github.com/google/trax) | — | — |
-| [ReWorld](https://arxiv.org/abs/2608.23565) | — | **Dataflow** · prefetch |
-| [Routing Transformer](https://arxiv.org/abs/2003.05997) | — | — |
-| [ScalingAttention](https://arxiv.org/abs/2606.23019) | — | **Organization** · bitmap<br>**Execution** · kernel |
-| [SCOPE](https://arxiv.org/abs/2608.12780) | — | — |
-| [Sculpt4D](https://arxiv.org/abs/2604.21592) | — | — |
-| [SLA](https://arxiv.org/abs/2509.24006)<br>[SLA](https://github.com/thu-ml/SLA) | linear | — |
-| [SLA2](https://arxiv.org/abs/2602.12675) | linear | **Execution** · mixed-precision |
-| [Sol-Attn](https://arxiv.org/abs/2607.24027) | taylor | **Execution** · kernel |
-| [SPADE](https://arxiv.org/abs/2608.03335)<br>[DAC-SPADE](https://github.com/6somehow/DAC-SPADE) | — | **Execution** · batching, kernel |
-| [SpargeAttention](https://arxiv.org/abs/2502.18137)<br>[SpargeAttn](https://github.com/thu-ml/SpargeAttn) | — | **Execution** · kernel |
-| [SpargeAttention2](https://arxiv.org/abs/2602.13515) | — | — |
-| [Sparse Forcing](https://arxiv.org/abs/2604.21221) | — | **Execution** · kernel |
-| [Sparse Sinkhorn](https://arxiv.org/abs/2002.11296) | — | — |
-| [Sparse Transformer](https://arxiv.org/abs/1904.10509)<br>[sparse_attention](https://github.com/openai/sparse_attention) | — | **Organization** · permutation<br>**Execution** · kernel |
-| [Sparse-vDiT](https://arxiv.org/abs/2506.03065)<br>[Project only](https://github.com/Peyton-Chen/Sparse-vDiT) | fallback | **Execution** · kernel, batching |
-| [SparsePR](https://arxiv.org/abs/2608.18484)<br>[Project only](https://github.com/PardisTaghavi/SparsePR) | low-rank | — |
-| [SparVAR](https://arxiv.org/abs/2602.04361)<br>[SparVAR](https://github.com/CAS-CLab/SparVAR) | residual | **Execution** · kernel, tiling |
-| [STA](https://arxiv.org/abs/2502.04507)<br>[FastVideo](https://github.com/hao-ai-lab/FastVideo) | — | **Organization** · implicit, permutation<br>**Execution** · tiling, kernel<br>**Dataflow** · asynchronous, warp-specialization |
-| [SVG](https://arxiv.org/abs/2502.01776)<br>[Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) | — | **Organization** · permutation<br>**Execution** · kernel |
-| [SVG-EAR](https://arxiv.org/abs/2603.08982)<br>[Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) | pooled | **Execution** · kernel |
-| [SVG2](https://arxiv.org/abs/2505.18875)<br>[Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen) | intermediate-reuse | **Organization** · permutation<br>**Execution** · kernel |
-| [SVOO](https://arxiv.org/abs/2603.18636)<br>[SVOO](https://github.com/Mutual-Luo/SVOO) | intermediate-reuse | — |
+| Method | Reuse, correction and systems |
+| --- | --- |
+| [Radial Attention](https://arxiv.org/abs/2506.19852)<br>[Code](https://github.com/mit-han-lab/radial-attention) | — |
+| [RainFusion](https://arxiv.org/abs/2505.21036) | — |
+| [RainFusion2.0](https://arxiv.org/abs/2512.24086) | **Organization** · permutation |
+| [RAPID](https://openaccess.thecvf.com/content/CVPR2026/papers/Lin_RAPID_Reusing_Attention_Sparsity_with_Inter-step_Adaptation_for_Efficient_Video_CVPR_2026_paper.pdf) | **Reuse or correction** · intermediate-reuse |
+| [Re-ttention](https://arxiv.org/abs/2505.22918)<br>[Code](https://github.com/cccrrrccc/Re-ttention) | **Reuse or correction** · rescale, residual |
+| [Rectified SpaAttn](https://arxiv.org/abs/2511.19835)<br>[Code](https://github.com/BienLuky/Rectified-SpaAttn) | **Reuse or correction** · rescale |
+| [Reformer](https://arxiv.org/abs/2001.04451)<br>[Code](https://github.com/google/trax) | — |
+| [ReWorld](https://arxiv.org/abs/2608.23565) | **Dataflow** · prefetch |
+| [Routing Transformer](https://arxiv.org/abs/2003.05997) | — |
+| [ScalingAttention](https://arxiv.org/abs/2606.23019) | **Organization** · bitmap<br>**Execution** · kernel |
+| [SCOPE](https://arxiv.org/abs/2608.12780) | — |
+| [Sculpt4D](https://arxiv.org/abs/2604.21592) | — |
+| [SLA](https://arxiv.org/abs/2509.24006)<br>[Code](https://github.com/thu-ml/SLA) | **Reuse or correction** · linear |
+| [SLA2](https://arxiv.org/abs/2602.12675) | **Reuse or correction** · linear<br>**Execution** · mixed-precision |
+| [Sol-Attn](https://arxiv.org/abs/2607.24027) | **Reuse or correction** · taylor<br>**Execution** · kernel |
+| [SPADE](https://arxiv.org/abs/2608.03335)<br>[Code](https://github.com/6somehow/DAC-SPADE) | **Execution** · batching, kernel |
+| [SpargeAttention](https://arxiv.org/abs/2502.18137)<br>[Code](https://github.com/thu-ml/SpargeAttn) | **Execution** · kernel |
+| [SpargeAttention2](https://arxiv.org/abs/2602.13515) | — |
+| [Sparse Forcing](https://arxiv.org/abs/2604.21221) | **Execution** · kernel |
+| [Sparse Sinkhorn](https://arxiv.org/abs/2002.11296) | — |
+| [Sparse Transformer](https://arxiv.org/abs/1904.10509)<br>[Code](https://github.com/openai/sparse_attention) | **Organization** · permutation<br>**Execution** · kernel |
+| [Sparse-vDiT](https://arxiv.org/abs/2506.03065)<br>[Project only](https://github.com/Peyton-Chen/Sparse-vDiT) | **Reuse or correction** · fallback<br>**Execution** · kernel, batching |
+| [SparsePR](https://arxiv.org/abs/2608.18484)<br>[Project only](https://github.com/PardisTaghavi/SparsePR) | **Reuse or correction** · low-rank |
+| [SparVAR](https://arxiv.org/abs/2602.04361)<br>[Code](https://github.com/CAS-CLab/SparVAR) | **Reuse or correction** · residual<br>**Execution** · kernel, tiling |
+| [STA](https://arxiv.org/abs/2502.04507)<br>[Code](https://github.com/hao-ai-lab/FastVideo) | **Organization** · implicit, permutation<br>**Execution** · tiling, kernel<br>**Dataflow** · asynchronous, warp-specialization |
+| [SVG](https://arxiv.org/abs/2502.01776)<br>[Code](https://github.com/svg-project/Sparse-VideoGen) | **Organization** · permutation<br>**Execution** · kernel |
+| [SVG-EAR](https://arxiv.org/abs/2603.08982)<br>[Code](https://github.com/svg-project/Sparse-VideoGen) | **Reuse or correction** · pooled<br>**Execution** · kernel |
+| [SVG2](https://arxiv.org/abs/2505.18875)<br>[Code](https://github.com/svg-project/Sparse-VideoGen) | **Reuse or correction** · intermediate-reuse<br>**Organization** · permutation<br>**Execution** · kernel |
+| [SVOO](https://arxiv.org/abs/2603.18636)<br>[Code](https://github.com/Mutual-Luo/SVOO) | **Reuse or correction** · intermediate-reuse |
 
 </details>
 
 <details>
 <summary>T–Z · 13 methods</summary>
 
-| Method | Reuse or correction | System implementation |
-| --- | --- | --- |
-| [TalkingMachines](https://arxiv.org/abs/2506.03099) | — | — |
-| [Token Radius Attention](https://arxiv.org/abs/2608.02504)<br>[Token-Radius-Attention](https://github.com/IF-LAB-PKU/Token-Radius-Attention) | mask-reuse | **Execution** · tiling |
-| [USV](https://arxiv.org/abs/2512.05754) | — | — |
-| [VecAttention](https://arxiv.org/abs/2603.29494)<br>[VecAttention](https://github.com/anminliu/VecAttention) | — | **Execution** · kernel |
-| [Veda](https://arxiv.org/abs/2605.30325) | — | **Execution** · tiling, kernel<br>**Dataflow** · asynchronous |
-| [VideoGPT](https://arxiv.org/abs/2104.10157)<br>[VideoGPT](https://github.com/wilson1yan/VideoGPT) | — | — |
-| [ViewRoPE](https://arxiv.org/abs/2602.07854) | — | — |
-| [VSA](https://arxiv.org/abs/2505.13389)<br>[FastVideo](https://github.com/hao-ai-lab/FastVideo) | pooled | **Execution** · tiling |
-| [W.A.L.T.](https://arxiv.org/abs/2312.06662) | — | — |
-| [Wonder](https://arxiv.org/abs/2607.26037) | — | — |
-| [WorldKV](https://arxiv.org/abs/2605.22718)<br>[WorldKV](https://github.com/cvlab-kaist/WorldKV) | — | — |
-| [XAttention](https://arxiv.org/abs/2503.16428)<br>[x-attention](https://github.com/mit-han-lab/x-attention) | — | — |
-| [Your Local GAN](https://arxiv.org/abs/1911.12287) | — | — |
+| Method | Reuse, correction and systems |
+| --- | --- |
+| [TalkingMachines](https://arxiv.org/abs/2506.03099) | — |
+| [Token Radius Attention](https://arxiv.org/abs/2608.02504)<br>[Code](https://github.com/IF-LAB-PKU/Token-Radius-Attention) | **Reuse or correction** · mask-reuse<br>**Execution** · tiling |
+| [USV](https://arxiv.org/abs/2512.05754) | — |
+| [VecAttention](https://arxiv.org/abs/2603.29494)<br>[Code](https://github.com/anminliu/VecAttention) | **Execution** · kernel |
+| [Veda](https://arxiv.org/abs/2605.30325) | **Execution** · tiling, kernel<br>**Dataflow** · asynchronous |
+| [VideoGPT](https://arxiv.org/abs/2104.10157)<br>[Code](https://github.com/wilson1yan/VideoGPT) | — |
+| [ViewRoPE](https://arxiv.org/abs/2602.07854) | — |
+| [VSA](https://arxiv.org/abs/2505.13389)<br>[Code](https://github.com/hao-ai-lab/FastVideo) | **Reuse or correction** · pooled<br>**Execution** · tiling |
+| [W.A.L.T.](https://arxiv.org/abs/2312.06662) | — |
+| [Wonder](https://arxiv.org/abs/2607.26037) | — |
+| [WorldKV](https://arxiv.org/abs/2605.22718)<br>[Code](https://github.com/cvlab-kaist/WorldKV) | — |
+| [XAttention](https://arxiv.org/abs/2503.16428)<br>[Code](https://github.com/mit-han-lab/x-attention) | — |
+| [Your Local GAN](https://arxiv.org/abs/1911.12287) | — |
 
 </details>
 

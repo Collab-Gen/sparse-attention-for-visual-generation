@@ -155,11 +155,15 @@ class ReadmeTests(unittest.TestCase):
                 self.assertIn(p["code"]["url"], line)
         methods = sorted((p for p in ordered if "framework" in p), key=lambda p: p["method"].casefold())
         profiles = self.docs[renderer.DOCS / "framework.md"]
-        for section in profiles.split("## Auxiliary mechanisms and systems"):
+        for index, section in enumerate(profiles.split("## Auxiliary mechanisms and systems")):
             entries = rows(section)
             self.assertEqual(len(entries), len(methods))
             for p, line in zip(methods, entries):
                 self.assertIn(renderer.link(p["method"], renderer.paper_url(p)), line)
+                dimensions = renderer.DIMENSIONS[4:] if index else renderer.DIMENSIONS[:4]
+                for dimension in dimensions:
+                    for tag in p["framework"][dimension]:
+                        self.assertIn(tag, line)
 
     def test_strict_profiles(self):
         sample = next(p for p in self.papers if "framework" in p)
