@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Update the generated bibliography blocks in README.md."""
+"""Update the paper tables and reported results in README.md."""
 
 import argparse
+import csv
 from datetime import date
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -13,6 +15,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "data" / "papers.json"
+RESULTS = ROOT / "data" / "hunyuanvideo.csv"
+SPECIAL_BLOCKS = {"featured", "references", "hunyuanvideo"}
 README = ROOT / "README.md"
 BLOCK = re.compile(
     r"^<!-- BEGIN PAPERS: (?P<name>[a-z0-9-]+) -->\n"
@@ -118,6 +122,45 @@ def link(label, url):
     return f"[{label}](<{url}>)" if "(" in url or ")" in url else f"[{label}]({url})"
 
 
+def render_results(papers):
+    lines = [
+        "| Method | Setting | Sparsity | Model FLOPs reduction | End-to-end speedup | ΔVBench (pp) | Source |",
+        "| --- | --- | ---: | ---: | ---: | ---: | --- |",
+    ]
+    seen = set()
+    with RESULTS.open(encoding="utf-8", newline="") as stream:
+        for row in csv.DictReader(stream, strict=True):
+            if None in row or None in row.values():
+                raise ValueError("Inconsistent column count in hunyuanvideo.csv")
+            method, setting, source = row["method"], row["setting"], row["source_id"]
+            require_text(method, "method")
+            require_text(setting, "setting")
+            key = (method, setting, source)
+            if key in seen:
+                raise ValueError(f"Duplicate result: {key}")
+            seen.add(key)
+            if source not in papers:
+                raise ValueError(f"{method}: unknown measurement source {source}")
+            sparsity = float(row["sparsity_pct"])
+            flops = float(row["model_flops_reduction"])
+            speedup = float(row["end_to_end_speedup"])
+            delta = float(row["delta_vbench_pp"])
+            if not (
+                0 <= sparsity <= 100 and 0 < flops < math.inf
+                and 0 < speedup < math.inf and -100 <= delta <= 100
+            ):
+                raise ValueError(f"{method}: invalid result for {setting}")
+            paper = papers[source]
+            label = paper.get("featured", {}).get("name", source)
+            lines.append(
+                f"| {cell(method)} | {cell(setting)} | {sparsity:.2f}% | {flops:.2f}× | "
+                f"{speedup:.2f}× | {delta:+.1f} | {link(label, paper_url(paper))} |"
+            )
+    if not seen:
+        raise ValueError("No HunyuanVideo results")
+    return lines
+
+
 def render_readme(source):
     matches = list(BLOCK.finditer(source))
     names = {match["name"] for match in matches}
@@ -125,10 +168,10 @@ def render_readme(source):
         len(names) != len(matches)
         or source.count("<!-- BEGIN PAPERS: ") != len(matches)
         or source.count("<!-- END PAPERS: ") != len(matches)
-        or not {"featured", "references"} <= names
+        or not SPECIAL_BLOCKS <= names
     ):
         raise ValueError("README paper blocks must have unique, matching markers")
-    sections = names - {"featured", "references"}
+    sections = names - SPECIAL_BLOCKS
     if invalid := sorted(name for name in sections if not SECTION.fullmatch(name)):
         raise ValueError(f"Invalid README paper blocks: {', '.join(invalid)}")
 
@@ -151,6 +194,8 @@ def render_readme(source):
         name = match["name"]
         if name == "references":
             lines = [f"[paper:{key}]: <{paper_url(papers[key])}>" for key in sorted(referenced)]
+        elif name == "hunyuanvideo":
+            lines = render_results(papers)
         elif name == "featured":
             lines = ["| Method | What to look for | Paper | Official code |", "| --- | --- | --- | --- |"]
             for paper in newest_first:
@@ -184,8 +229,8 @@ def main():
                 print("README.md is out of date. Run python3 scripts/render_readme.py.", file=sys.stderr)
                 return 1
             README.write_text(expected, encoding="utf-8")
-    except (OSError, ValueError, KeyError, TypeError) as error:
-        print(f"Cannot render bibliography: {error}", file=sys.stderr)
+    except (OSError, ValueError, KeyError, TypeError, csv.Error) as error:
+        print(f"Cannot render README: {error}", file=sys.stderr)
         return 1
     return 0
 

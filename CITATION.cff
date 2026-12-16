@@ -1,10 +1,10 @@
 cff-version: 1.2.0
-message: If you use this collection in your research, please cite the survey below.
+message: If you use this collection in your research, please cite the public arXiv preprint below.
 title: Sparse Attention for Visual Generation
 type: dataset
 authors:
   - name: Collab-Gen
-repository-code: https://github.com/Collab-Gen/Awesome-sparse-attention-for-visual-generation
+repository-code: https://github.com/Collab-Gen/sparse-attention-for-visual-generation
 preferred-citation:
   type: article
   title: "Sparse Attention for Visual Generation: Toward Algorithm-System Co-Design"
@@ -29,4 +29,4 @@ preferred-citation:
       given-names: Zhou
   journal: arXiv
   year: 2026
-  url: https://arxiv.org/abs/2611.21029
+  url: https://arxiv.org/abs/2611.21029v1

@@ -47,7 +47,7 @@
   {
     "id": "arxiv:1911.12287",
     "title": "Your Local GAN: Designing Two Dimensional Local Attention Mechanisms for Generative Models",
-    "year": 2019,
+    "year": 2020,
     "first_public": "2019-11-27",
     "sections": [
       "mechanism-structural",
@@ -85,7 +85,7 @@
   {
     "id": "arxiv:2003.05997",
     "title": "Efficient Content-Based Sparse Attention with Routing Transformers",
-    "year": 2020,
+    "year": 2021,
     "first_public": "2020-03-12",
     "sections": [
       "mechanism-clustering",
@@ -137,6 +137,13 @@
       "mechanism-structural",
       "application-image"
     ]
+  },
+  {
+    "id": "arxiv:2103.14030",
+    "title": "Swin Transformer: Hierarchical Vision Transformer Using Shifted Windows",
+    "year": 2021,
+    "first_public": "2021-03-25",
+    "sections": []
   },
   {
     "id": "arxiv:2104.10157",
@@ -198,7 +205,7 @@
   {
     "id": "arxiv:2111.12417",
     "title": "NÜWA: Visual Synthesis Pre-training for Neural visUal World creAtion",
-    "year": 2021,
+    "year": 2022,
     "first_public": "2021-11-24",
     "sections": [
       "mechanism-structural",
@@ -327,10 +334,11 @@
   },
   {
     "id": "arxiv:2307.06350",
-    "title": "T2I-CompBench++: An Enhanced and Comprehensive Benchmark for Compositional Text-to-image Generation",
+    "title": "T2I-CompBench: A Comprehensive Benchmark for Open-world Compositional Text-to-image Generation",
     "year": 2023,
     "first_public": "2023-07-12",
-    "sections": []
+    "sections": [],
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2023/hash/f8ad010cdd9143dbb0e9308c093aff24-Abstract.html"
   },
   {
     "id": "arxiv:2310.11440",
@@ -349,14 +357,14 @@
   {
     "id": "arxiv:2311.17982",
     "title": "VBench: Comprehensive Benchmark Suite for Video Generative Models",
-    "year": 2023,
+    "year": 2024,
     "first_public": "2023-11-29",
     "sections": []
   },
   {
     "id": "arxiv:2312.06662",
     "title": "Photorealistic Video Generation with Diffusion Models",
-    "year": 2023,
+    "year": 2024,
     "first_public": "2023-12-11",
     "sections": [
       "mechanism-structural",
@@ -410,9 +418,16 @@
     ]
   },
   {
+    "id": "arxiv:2407.08608",
+    "title": "FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-Precision",
+    "year": 2024,
+    "first_public": "2024-07-11",
+    "sections": []
+  },
+  {
     "id": "arxiv:2407.14505",
     "title": "T2V-CompBench: A Comprehensive Benchmark for Compositional Text-to-video Generation",
-    "year": 2024,
+    "year": 2025,
     "first_public": "2024-07-19",
     "sections": []
   },
@@ -456,7 +471,7 @@
   {
     "id": "arxiv:2411.13503",
     "title": "VBench++: Comprehensive and Versatile Benchmark Suite for Video Generative Models",
-    "year": 2024,
+    "year": 2026,
     "first_public": "2024-11-20",
     "sections": []
   },
@@ -479,6 +494,20 @@
       "mechanism-structural",
       "application-long-video"
     ]
+  },
+  {
+    "id": "arxiv:2412.03603",
+    "title": "HunyuanVideo: A Systematic Framework for Large Video Generative Models",
+    "year": 2024,
+    "first_public": "2024-12-03",
+    "sections": []
+  },
+  {
+    "id": "arxiv:2412.05496",
+    "title": "Flex Attention: A Programming Model for Generating Optimized Attention Kernels",
+    "year": 2024,
+    "first_public": "2024-12-07",
+    "sections": []
   },
   {
     "id": "arxiv:2412.09828",
@@ -647,6 +676,14 @@
     "sections": [
       "application-image"
     ]
+  },
+  {
+    "id": "arxiv:2503.13684",
+    "title": "FiVE-Bench: A Fine-grained Video Editing Benchmark for Evaluating Emerging Diffusion and Rectified Flow Models",
+    "year": 2025,
+    "first_public": "2025-03-17",
+    "sections": [],
+    "url": "https://doi.org/10.1109/ICCV51701.2025.01548"
   },
   {
     "id": "arxiv:2503.16428",
@@ -938,7 +975,7 @@
   {
     "id": "arxiv:2508.10774",
     "title": "BLADE: Block-Sparse Attention Meets Step Distillation for Efficient Video Generation",
-    "year": 2025,
+    "year": 2026,
     "first_public": "2025-08-14",
     "sections": [
       "mechanism-sampling",
@@ -993,6 +1030,14 @@
     ]
   },
   {
+    "id": "arxiv:2509.20360",
+    "title": "EditVerse: Unifying Image and Video Editing and Generation with In-Context Learning",
+    "year": 2026,
+    "first_public": "2025-09-24",
+    "sections": [],
+    "url": "https://openreview.net/forum?id=blJXE07r7I"
+  },
+  {
     "id": "arxiv:2509.23681",
     "title": "QuantSparse: Comprehensively Compressing Video Diffusion Transformer with Model Quantization and Attention Sparsification",
     "year": 2026,
@@ -1004,7 +1049,7 @@
   {
     "id": "arxiv:2509.24006",
     "title": "SLA: Beyond Sparsity in Diffusion Transformers via Fine-Tunable Sparse-Linear Attention",
-    "year": 2025,
+    "year": 2026,
     "first_public": "2025-09-28",
     "sections": [
       "application-video"
@@ -1039,12 +1084,14 @@
   },
   {
     "id": "arxiv:2509.26538",
-    "title": "HilbertA: Hilbert Attention for Image Generation with Diffusion Models",
-    "year": 2025,
+    "title": "HilbertA: Hilbert-Curve-Aligned Sparse Attention for 2D Structured Data",
+    "year": 2026,
     "first_public": "2025-09-30",
     "sections": [
+      "mechanism-structural",
       "application-image"
-    ]
+    ],
+    "url": "https://proceedings.mlr.press/v306/zheng26m.html"
   },
   {
     "id": "arxiv:2510.02617",
@@ -1078,7 +1125,7 @@
   {
     "id": "arxiv:2510.18692",
     "title": "MoGA: Mixture-of-Groups Attention for End-to-End Long Video Generation",
-    "year": 2025,
+    "year": 2026,
     "first_public": "2025-10-21",
     "sections": [
       "mechanism-learned",
@@ -1227,7 +1274,7 @@
   {
     "id": "arxiv:2512.16615",
     "title": "Trainable Log-linear Sparse Attention for Efficient Diffusion Transformers",
-    "year": 2025,
+    "year": 2026,
     "first_public": "2025-12-18",
     "sections": [
       "application-image"

@@ -3,21 +3,26 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2611.21029"><img alt="arXiv 2611.21029" src="https://img.shields.io/badge/arXiv-2611.21029-B31B1B?style=plastic&amp;logo=arxiv&amp;logoColor=white"></a>
   <a href="https://arxiv.org/pdf/2611.21029"><img alt="Download the survey PDF" src="https://img.shields.io/badge/Paper-PDF-2563A6?style=plastic"></a>
-  <a href="https://github.com/Collab-Gen/Awesome-sparse-attention-for-visual-generation"><img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-181717?style=plastic&amp;logo=github&amp;logoColor=white"></a>
+  <a href="https://github.com/Collab-Gen/sparse-attention-for-visual-generation"><img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-181717?style=plastic&amp;logo=github&amp;logoColor=white"></a>
 </p>
 
-Companion repository for **Sparse Attention for Visual Generation: Toward Algorithm–System Co-Design**. The reading list follows the survey’s **4+1+3** framework, from selecting query–key pairs to executing sparse workloads on hardware.
+Companion to **Sparse Attention for Visual Generation: Toward Algorithm–System Co-Design**. How can two attention masks skip almost the same number of connections while one slows generation down and the other speeds it up? Start with the [HunyuanVideo measurements](#hunyuanvideo-results), then explore the [4+1+3 framework](#the-413-framework).
+
+The guide follows the revised manuscript by **Majun Zhang, Yuan Guo, Decheng Wu, Jiayang Xu, Changhao Pan, Fan Zhuo, and Zhou Zhao**. The review covers work through September 2026. The [section index](#survey-reading-index) follows that selection. The catalog also includes related work and later papers. See [citation details](#cite-the-survey) for the public preprint.
 
 ## Contents
 
 - [Development timeline](#development-timeline)
 - [Start here](#start-here)
+- [Survey reading index](#survey-reading-index)
 - [The 4+1+3 framework](#the-413-framework)
+- [Support patterns](#support-patterns)
 - [Static sparse attention](#static-sparse-attention)
 - [Dynamic sparse attention](#dynamic-sparse-attention)
 - [Auxiliary mechanisms](#auxiliary-mechanisms)
 - [Algorithm–system co-design](#algorithmsystem-co-design)
 - [Evaluation benchmarks and metrics](#evaluation-benchmarks-and-metrics)
+- [HunyuanVideo results](#hunyuanvideo-results)
 - [Open research questions](#open-research-questions)
 - [Applications](#applications)
 - [Additional references](#additional-references)
@@ -27,7 +32,7 @@ Companion repository for **Sparse Attention for Visual Generation: Toward Algori
 
 ![Timeline of nine representative sparse-attention methods from 2019 to 2026, from locality-based algorithms to joint design of sparse support and hardware execution.](assets/sparse-attention-timeline.png)
 
-Representative methods trace the shift from reducing attention interactions to designing sparse support and its execution together. [Survey Figure 1](https://arxiv.org/html/2611.21029v1#S1.F1)
+The timeline follows nine methods from [Your Local GAN][paper:arxiv:1911.12287] to [HyperVAttention][paper:arxiv:2607.03012]. The orange labels show where execution constraints enter the design, from tile alignment to the cost of merging clusters.
 
 ## Start here
 
@@ -51,29 +56,92 @@ These papers illustrate the main design choices in the [framework](#the-413-fram
 
 <!-- END PAPERS: featured -->
 
-For a task-specific reading list, see [Applications](#applications). For how to compare methods, see [Evaluation benchmarks and metrics](#evaluation-benchmarks-and-metrics).
+## Survey reading index
+
+Find a method by its role in §V or browse the broader [application index](#applications). A paper can appear in several subsections. For instance, SVG2 clusters tokens to estimate relevance, reuses cluster centers across steps, and permutes tokens for block execution.
+
+<details>
+<summary>105 papers discussed in the text of §V, grouped by subsection</summary>
+
+| Section | Topic | Papers |
+| --- | --- | --- |
+| V-A1 | Architectural and Structural Patterns | [Avatar V][paper:arxiv:2606.13872], [CogView][paper:arxiv:2105.13290], [DALL·E][paper:arxiv:2102.12092], [Hallo-Live][paper:arxiv:2604.23632], [Helix4D][paper:arxiv:2605.26109], [Image Transformer][paper:arxiv:1802.05751], [JoyAI-Echo-1.5][paper:arxiv:2608.23383], [LVSA][paper:arxiv:2605.31057], [MM-Diffusion][paper:arxiv:2212.09478], [MSC][paper:arxiv:2412.09828], [NUWA-Infinity][paper:arxiv:2207.09814], [NÜWA][paper:arxiv:2111.12417], [Open-Sora][paper:arxiv:2412.20404], [Open-Sora Plan][paper:arxiv:2412.00131], [Radial Attention][paper:arxiv:2506.19852], [Sculpt4D][paper:arxiv:2604.21592], [Sparse Transformer][paper:arxiv:1904.10509], [TalkingMachines][paper:arxiv:2506.03099], [VideoGPT][paper:arxiv:2104.10157], [W.A.L.T.][paper:arxiv:2312.06662], [Your Local GAN][paper:arxiv:1911.12287] |
+| V-A2 | Calibrated Templates | [CalibAtt][paper:arxiv:2603.05503], [Compact Attention][paper:arxiv:2508.12969], [DiTFastAttn][paper:arxiv:2406.08552], [DiTFastAttnV2][paper:arxiv:2503.22796], [Efficient-vDiT][paper:arxiv:2502.06155], [LiteVAR][paper:arxiv:2411.17178], [PAROAttention][paper:arxiv:2506.16054], [ScalingAttention][paper:arxiv:2606.23019], [Sparse-vDiT][paper:arxiv:2506.03065], [STA][paper:arxiv:2502.04507] |
+| V-B1 | Source | [ADSA][paper:arxiv:2506.18226], [DraftAttention][paper:arxiv:2505.14708], [DSV][paper:arxiv:2502.07590], [DynSparse][paper:arxiv:2606.16317], [Focused Forcing][paper:arxiv:2605.18346], [Input-Aware Sparse Attention][paper:arxiv:2510.02617], [SpargeAttention][paper:arxiv:2502.18137], [SVG2][paper:arxiv:2505.18875], [WorldKV][paper:arxiv:2605.22718] |
+| V-B2 | Evidence Construction | [AdaCluster][paper:arxiv:2604.18348], [BLADE][paper:arxiv:2508.10774], [ClusterAttention][paper:arxiv:2608.26965], [Direct3D-S2][paper:arxiv:2505.17412], [DraftAttention][paper:arxiv:2505.14708], [DSA][paper:venue:iclr-2026-dsa], [DSV][paper:arxiv:2502.07590], [DynSparse][paper:arxiv:2606.16317], [ElasticDiT][paper:arxiv:2605.15684], [FAST-AR][paper:arxiv:2602.01801], [FG-Attn][paper:arxiv:2509.16518], [LongCat-Video][paper:arxiv:2510.22200], [MoGA][paper:arxiv:2510.18692], [MotionCraft][paper:arxiv:2608.08553], [PSA][paper:arxiv:2512.04025], [RainFusion][paper:arxiv:2505.21036], [Reformer][paper:arxiv:2001.04451], [Routing Transformer][paper:arxiv:2003.05997], [SCOPE][paper:arxiv:2608.12780], [SLA2][paper:arxiv:2602.12675], [SpargeAttention][paper:arxiv:2502.18137], [Sparse Sinkhorn][paper:arxiv:2002.11296], [SparsePR][paper:arxiv:2608.18484], [SVG][paper:arxiv:2502.01776], [SVG2][paper:arxiv:2505.18875], [SVOO][paper:arxiv:2603.18636], [Token Radius Attention][paper:arxiv:2608.02504], [VecAttention][paper:arxiv:2603.29494], [Veda][paper:arxiv:2605.30325], [VSA][paper:arxiv:2505.13389], [XAttention][paper:arxiv:2503.16428] |
+| V-B3 | Support Specification | [ADSA][paper:arxiv:2506.18226], [BSA][paper:arxiv:2509.01085], [DraftAttention][paper:arxiv:2505.14708], [DSV][paper:arxiv:2502.07590], [DynSparse][paper:arxiv:2606.16317], [FAST-AR][paper:arxiv:2602.01801], [FG-Attn][paper:arxiv:2509.16518], [HeadCast][paper:arxiv:2607.20125], [High-Resolution Sparse Attention][paper:arxiv:2012.07288], [Jenga][paper:arxiv:2505.16864], [Light Forcing][paper:arxiv:2602.04789], [Light Interaction][paper:arxiv:2605.31158], [Log-linear Sparse Attention][paper:arxiv:2512.16615], [MoGA][paper:arxiv:2510.18692], [PASA][paper:arxiv:2604.12219], [RainFusion][paper:arxiv:2505.21036], [RainFusion2.0][paper:arxiv:2512.24086], [Reformer][paper:arxiv:2001.04451], [ReWorld][paper:arxiv:2608.23565], [Routing Transformer][paper:arxiv:2003.05997], [SCOPE][paper:arxiv:2608.12780], [Sol-Attn][paper:arxiv:2607.24027], [SpargeAttention][paper:arxiv:2502.18137], [SpargeAttention2][paper:arxiv:2602.13515], [SVG][paper:arxiv:2502.01776], [SVG2][paper:arxiv:2505.18875], [Token Radius Attention][paper:arxiv:2608.02504], [USV][paper:arxiv:2512.05754], [VecAttention][paper:arxiv:2603.29494], [ViewRoPE][paper:arxiv:2602.07854], [WorldKV][paper:arxiv:2605.22718], [XAttention][paper:arxiv:2503.16428] |
+| V-C1 | Reuse | [AdaCluster][paper:arxiv:2604.18348], [AdaSpa][paper:arxiv:2502.21079], [Chorus II][paper:arxiv:2606.25040], [DFSAttn][paper:arxiv:2605.23445], [HEART][paper:arxiv:2605.14513], [LiteAttention][paper:arxiv:2511.11062], [MOD-DiT][paper:arxiv:2601.11641], [RAPID][paper:venue:cvpr-2026-rapid], [SVG2][paper:arxiv:2505.18875], [SVOO][paper:arxiv:2603.18636], [Token Radius Attention][paper:arxiv:2608.02504] |
+| V-C2 | Correction | [ClusterAttention][paper:arxiv:2608.26965], [DiTFastAttn][paper:arxiv:2406.08552], [HeadCast][paper:arxiv:2607.20125], [LIVEditor-14B][paper:arxiv:2605.04569], [PASA][paper:arxiv:2604.12219], [PISA][paper:arxiv:2602.01077], [QuantSparse][paper:arxiv:2509.23681], [Re-ttention][paper:arxiv:2505.22918], [Rectified SpaAttn][paper:arxiv:2511.19835], [SLA][paper:arxiv:2509.24006], [Sparse-vDiT][paper:arxiv:2506.03065], [SparsePR][paper:arxiv:2608.18484], [SparVAR][paper:arxiv:2602.04361], [SVG-EAR][paper:arxiv:2603.08982] |
+| V-D1 | Static Support | [CalibAtt][paper:arxiv:2603.05503], [HilbertA][paper:arxiv:2509.26538], [ScalingAttention][paper:arxiv:2606.23019], [Sparse Transformer][paper:arxiv:1904.10509], [Sparse-vDiT][paper:arxiv:2506.03065] |
+| V-D2 | Dynamic Support | [DSV][paper:arxiv:2502.07590], [FAST-AR][paper:arxiv:2602.01801], [FVAttn][paper:arxiv:2607.16190], [HyperVAttention][paper:arxiv:2607.03012], [Light Interaction][paper:arxiv:2605.31158], [LIVEditor-14B][paper:arxiv:2605.04569], [MoGA][paper:arxiv:2510.18692], [Sol-Attn][paper:arxiv:2607.24027], [SVG-EAR][paper:arxiv:2603.08982], [SVG2][paper:arxiv:2505.18875] |
+| V-D3 | General Sparse Execution | [BSA][paper:arxiv:2509.01085], [CogView][paper:arxiv:2105.13290], [DiSC][paper:arxiv:2605.25798], [DSA][paper:venue:iclr-2026-dsa], [FG-Attn][paper:arxiv:2509.16518], [FlashOmni][paper:arxiv:2509.25401], [FPSAttention][paper:arxiv:2506.04648], [Generalized Neighborhood Attention][paper:arxiv:2504.16922], [GRAT][paper:arxiv:2505.14687], [Jenga][paper:arxiv:2505.16864], [Log-linear Sparse Attention][paper:arxiv:2512.16615], [PAROAttention][paper:arxiv:2506.16054], [PASA][paper:arxiv:2604.12219], [PISA][paper:arxiv:2602.01077], [PSA][paper:arxiv:2512.04025], [ReWorld][paper:arxiv:2608.23565], [SPADE][paper:arxiv:2608.03335], [STA][paper:arxiv:2502.04507], [Veda][paper:arxiv:2605.30325] |
+| V-D4 | System Feedback on Algorithm Design | [ClusterAttention][paper:arxiv:2608.26965], [DFSAttn][paper:arxiv:2605.23445], [DSA][paper:venue:iclr-2026-dsa], [DSV][paper:arxiv:2502.07590], [DynSparse][paper:arxiv:2606.16317], [FVAttn][paper:arxiv:2607.16190], [Generalized Neighborhood Attention][paper:arxiv:2504.16922], [GRAT][paper:arxiv:2505.14687], [HEART][paper:arxiv:2605.14513], [HyperVAttention][paper:arxiv:2607.03012], [JoyAI-Echo-1.5][paper:arxiv:2608.23383], [LongCat-Video][paper:arxiv:2510.22200], [PAROAttention][paper:arxiv:2506.16054], [PASA][paper:arxiv:2604.12219], [PISA][paper:arxiv:2602.01077], [ReWorld][paper:arxiv:2608.23565], [Routing Transformer][paper:arxiv:2003.05997], [Sol-Attn][paper:arxiv:2607.24027], [Sparse Forcing][paper:arxiv:2604.21221], [SparVAR][paper:arxiv:2602.04361], [STA][paper:arxiv:2502.04507], [Token Radius Attention][paper:arxiv:2608.02504], [VecAttention][paper:arxiv:2603.29494], [Veda][paper:arxiv:2605.30325], [VSA][paper:arxiv:2505.13389] |
+| V-D5 | Co-Design Across Generation Paradigms | [Focused Forcing][paper:arxiv:2605.18346], [ReWorld][paper:arxiv:2608.23565], [Sol-Attn][paper:arxiv:2607.24027], [Sparse Forcing][paper:arxiv:2604.21221], [STA][paper:arxiv:2502.04507], [SVG][paper:arxiv:2502.01776], [SVG2][paper:arxiv:2505.18875], [VSA][paper:arxiv:2505.13389] |
+
+</details>
+
+<details>
+<summary>How sparse attention fits alongside other acceleration methods (§II)</summary>
+
+![Distillation, cache reuse, quantization, pruning, and sparse attention](assets/acceleration-techniques.png)
+
+Distillation can shorten the sampling trajectory. Caching reuses intermediate results across steps. Quantization lowers numerical precision, and pruning removes model components. Sparse attention changes which query–key interactions the model evaluates directly. When combining techniques, check how each changes the scores used for selection and how much time remains in attention.
+
+</details>
 
 ## The 4+1+3 framework
 
-**Sparse support** is the set of query–key pairs selected for direct evaluation. Constructing it has a cost, and its shape determines how much work can be skipped on hardware. [Survey §III–IV](https://arxiv.org/html/2611.21029v1#S3)
+**Sparse support** is the set of query–key pairs selected for direct evaluation. Constructing it has a cost, and its shape determines how much work can be skipped on hardware.
 
 ![The 4+1+3 framework connects support construction, reuse and correction, and system implementation. The illustrated tile-aligned and scattered patterns both select 16 cells, but require computing 16 and 56 cells respectively.](assets/framework-4plus1plus3.png)
 
-The tile example shows how two masks with the same number of retained connections can require different amounts of computation. [Survey Figure 3](https://arxiv.org/html/2611.21029v1#S4.F3)
+**Count pairs and tiles separately.** Logical sparsity is one minus the number of retained pairs divided by the number of admissible pairs. For causal attention, future keys are already excluded from the denominator. In the figure, both supports retain 16 pairs. With 2 × 2 tiles, the scattered mask touches 14 tiles (56 positions) and the aligned mask touches four (16 positions).
 
 | Part | Dimensions | Questions to ask |
 | --- | --- | --- |
 | **4 · Support construction** | Source, evidence construction, granularity, support specification | What information is available? How is it turned into decision evidence? Are connections selected per token, block, cluster, frame, or chunk? Which rule produces the final support? |
 | **1 · Auxiliary mechanisms** | Reuse and correction | What can be carried into a later evaluation? How are omitted contributions or changes to normalization approximated? |
-| **3 · System implementation** | Data organization, execution, dataflow | How are connections and tensors represented? How is work partitioned and scheduled? How are operands and metadata moved or kept resident? |
+| **3 · System implementation** | Data organization, execution, dataflow | How are connections and tensors represented? How is work partitioned and scheduled? How are operands accessed and transfers overlapped with computation? |
 
 The algorithm sections are organized by whether support depends on runtime content. Training requirements are a separate property. For example, [Image Transformer][paper:arxiv:1802.05751] trains with prescribed windows, while [LVSA][paper:arxiv:2605.31057] applies a prescribed temporal pattern without retraining. [DraftAttention][paper:arxiv:2505.14708] builds a mask from the current sample at inference, while [VSA][paper:arxiv:2505.13389] trains with content-dependent sparse support.
 
-A paper can appear in multiple sections when it illustrates different mechanisms. Paper tables are generated from the [paper catalog](data/papers.json) and sorted by first public date. The year column shows the bibliographic year, which may differ from the preprint year.
+<details>
+<summary>Compare support construction and auxiliary mechanisms (Table III)</summary>
+
+| Method | Source | Evidence | Unit | Selection | Reuse or correction |
+| --- | --- | --- | --- | --- | --- |
+| [Sparse Transformer][paper:arxiv:1904.10509] | Structural prior | — | Block | Local and strided | — |
+| [VideoGPT][paper:arxiv:2104.10157] | Spacetime prior | — | Block | Local and strided | — |
+| [DiTFastAttn][paper:arxiv:2406.08552] | Layer, head, calibration | Output error | Region | Window search | Reused output and residual |
+| [Sparse-vDiT][paper:arxiv:2506.03065] | Layer, head, calibration | Head error | Block | Diagonal or stripe search | Dense fallback |
+| [CalibAtt][paper:arxiv:2603.05503] | Calibration traces | Pooled mass and frequency | Block | Top-p then frequency cutoff | — |
+| [FAST-AR][paper:arxiv:2602.01801] | Query, history, text | Projection and hashing | Pair or bucket | Top-k and bucket membership | — |
+| [DSV][paper:arxiv:2502.07590] | Hidden states | Low-rank projection | Region | Top-k | — |
+| [SVG2][paper:arxiv:2505.18875] | Q/K and history | k-means and similarity | Cluster | Top-p | Reused centroids |
+| [Sol-Attn][paper:arxiv:2607.24027] | Q/K/V | Mean pooling and similarity | Block | Adaptive threshold | Taylor correction |
+| [HyperVAttention][paper:arxiv:2607.03012] | Locality, Q/K, history | k-means and similarity | Cluster | Top-p | Reused clustering state |
+
+</details>
+
+## Support patterns
+
+![Fourteen support patterns including sliding windows, axial attention, radial bands, cluster routing and hashing](assets/support-patterns.png)
+
+Rows are queries and columns are keys. Pale cells are skipped. Blue shows primary support, dark gray marks structural connections, and orange shows auxiliary or long-range links. A pattern shows which pairs survive. To understand the execution cost, also check how the rows and columns are laid out.
+
+<details>
+<summary>Sources in figure order (Figure 5)</summary>
+
+- **Top row** — [Longformer][paper:arxiv:2004.05150] (sliding window), [Sparse Transformer][paper:arxiv:1904.10509] (causal local), [Swin][paper:arxiv:2103.14030] (block diagonal), [Longformer][paper:arxiv:2004.05150] (strided and global + local), [Big Bird][paper:arxiv:2007.14062] (random links), [Open-Sora][paper:arxiv:2412.20404] (axial).
+- **Bottom row** — [Radial Attention][paper:arxiv:2506.19852], [ClusterAttention][paper:arxiv:2608.26965], [HilbertA][paper:arxiv:2509.26538], [MInference][paper:arxiv:2407.02490], [VSA][paper:arxiv:2505.13389], [Sol-Attn][paper:arxiv:2607.24027], [Reformer][paper:arxiv:2001.04451].
+
+</details>
+
+The following paper lists draw from [the catalog](data/papers.json). They sort by first public date, newest first, and display the bibliographic year. The two years can differ.
 
 ## Static sparse attention
 
-Static support is independent of runtime content. Its geometry can vary by layer, head, or step according to a fixed configuration. [Survey §V-A](https://arxiv.org/html/2611.21029v1#S5.SS1)
+Static support is independent of runtime content. Its geometry can vary by layer, head, or step according to a fixed configuration.
 
 ### Architectural and structural patterns
 
@@ -97,6 +165,7 @@ Spatial and temporal priors give rise to windows, strides, axial patterns, and m
 | 2026 | [Hallo-Live: Real-Time Streaming Joint Audio-Video Avatar Generation with Asynchronous Dual-Stream and Human-Centric Preference Distillation](https://arxiv.org/abs/2604.23632) |
 | 2026 | [Sculpt4D: Generating 4D Shapes via Sparse-Attention Diffusion Transformers](https://arxiv.org/abs/2604.21592) |
 | 2026 | [FlashVSR: Towards Real-Time Diffusion-Based Streaming Video Super-Resolution](https://openaccess.thecvf.com/content/CVPR2026/html/Zhuang_FlashVSR_Towards_Real-time_Diffusion-Based_Streaming_Video_Super_Resolution_CVPR_2026_paper.html) |
+| 2026 | [HilbertA: Hilbert-Curve-Aligned Sparse Attention for 2D Structured Data](https://proceedings.mlr.press/v306/zheng26m.html) |
 | 2025 | [Radial Attention: O(n log n) Sparse Attention with Energy Decay for Long Video Generation](https://arxiv.org/abs/2506.19852) |
 | 2025 | [HMAR: Efficient Hierarchical Masked Auto-Regressive Image Generation](https://arxiv.org/abs/2506.04421) |
 | 2025 | [TalkingMachines: Real-Time Audio-Driven FaceTime-Style Video via Autoregressive Diffusion Models](https://arxiv.org/abs/2506.03099) |
@@ -104,16 +173,16 @@ Spatial and temporal priors give rise to windows, strides, axial patterns, and m
 | 2024 | [MSC: Multi-Scale Spatio-Temporal Causal Attention for Autoregressive Video Diffusion](https://arxiv.org/abs/2412.09828) |
 | 2024 | [Open-Sora Plan: Open-Source Large Video Generation Model](https://arxiv.org/abs/2412.00131) |
 | 2024 | [Qihoo-T2X: An Efficient Proxy-Tokenized Diffusion Transformer for Text-to-Any-Task](https://arxiv.org/abs/2409.04005) |
-| 2023 | [Photorealistic Video Generation with Diffusion Models](https://arxiv.org/abs/2312.06662) |
+| 2024 | [Photorealistic Video Generation with Diffusion Models](https://arxiv.org/abs/2312.06662) |
 | 2022 | [Tune-A-Video: One-Shot Tuning of Image Diffusion Models for Text-to-Video Generation](https://arxiv.org/abs/2212.11565) |
 | 2023 | [MM-Diffusion: Learning Multi-Modal Diffusion Models for Joint Audio and Video Generation](https://arxiv.org/abs/2212.09478) |
 | 2022 | [NUWA-Infinity: Autoregressive over Autoregressive Generation for Infinite Visual Synthesis](https://arxiv.org/abs/2207.09814) |
-| 2021 | [NÜWA: Visual Synthesis Pre-training for Neural visUal World creAtion](https://arxiv.org/abs/2111.12417) |
+| 2022 | [NÜWA: Visual Synthesis Pre-training for Neural visUal World creAtion](https://arxiv.org/abs/2111.12417) |
 | 2021 | [CogView: Mastering Text-to-Image Generation via Transformers](https://arxiv.org/abs/2105.13290) |
 | 2021 | [GODIVA: Generating Open-DomaIn Videos from nAtural Descriptions](https://arxiv.org/abs/2104.14806) |
 | 2021 | [VideoGPT: Video Generation using VQ-VAE and Transformers](https://arxiv.org/abs/2104.10157) |
 | 2021 | [Zero-Shot Text-to-Image Generation](https://arxiv.org/abs/2102.12092) |
-| 2019 | [Your Local GAN: Designing Two Dimensional Local Attention Mechanisms for Generative Models](https://arxiv.org/abs/1911.12287) |
+| 2020 | [Your Local GAN: Designing Two Dimensional Local Attention Mechanisms for Generative Models](https://arxiv.org/abs/1911.12287) |
 | 2019 | [Generating Long Sequences with Sparse Transformers](https://arxiv.org/abs/1904.10509) |
 | 2018 | [Image Transformer](https://arxiv.org/abs/1802.05751) |
 
@@ -121,7 +190,7 @@ Spatial and temporal priors give rise to windows, strides, axial patterns, and m
 
 ### Calibrated templates
 
-Offline traces guide the choice of templates or mask parameters using evidence such as attention mass, approximation error, or measured latency. [Sliding Tile Attention][paper:arxiv:2502.04507] searches over 3D window shapes using head-output error. [CalibAtt][paper:arxiv:2603.05503] aggregates block selection frequencies across prompts. [ScalingAttention][paper:arxiv:2606.23019] profiles the fidelity of masks constructed at different densities. A method can also calibrate budgets or thresholds offline and still choose its connections dynamically at runtime.
+Offline traces guide the choice of templates or mask parameters using evidence such as attention mass, approximation error, or measured latency. [Sliding Tile Attention][paper:arxiv:2502.04507] searches over 3D window shapes using head-output error. [ScalingAttention][paper:arxiv:2606.23019] profiles the fidelity of masks constructed at different densities. [CalibAtt][paper:arxiv:2603.05503] fixes the final support by thresholding how frequently each block survives top-p selection across prompts.
 
 <!-- BEGIN PAPERS: mechanism-calibrated -->
 
@@ -144,11 +213,11 @@ Offline traces guide the choice of templates or mask parameters using evidence s
 
 <!-- END PAPERS: mechanism-calibrated -->
 
-The survey illustrates text-to-image quality on [FLUX](https://github.com/black-forest-labs/flux) using [CLEAR][paper:arxiv:2412.16112], [SpargeAttention][paper:arxiv:2502.18137], [PLADIS][paper:arxiv:2503.07677], [Chipmunk][paper:arxiv:2506.03275], [PISA][paper:arxiv:2602.01077], and [AccelAes][paper:arxiv:2603.12575]. [Text-to-image comparison](https://arxiv.org/html/2611.21029v1#S5.F6)
+An offline budget can still drive a dynamic selector. For example, [SVOO][paper:arxiv:2603.18636] profiles sparsity offline and groups queries and keys online.
 
 ## Dynamic sparse attention
 
-Dynamic support depends on runtime content. A selector can draw on the current query and key features, online softmax statistics, generation history, or external conditioning. [Focused Forcing][paper:arxiv:2605.18346] scores historical frames using current queries. [WorldKV][paper:arxiv:2605.22718] uses camera and action correspondence to retrieve relevant history. [Input-Aware Sparse Attention][paper:arxiv:2510.02617] uses pose cues for co-speech video. [Survey §V-B](https://arxiv.org/html/2611.21029v1#S5.SS2)
+Dynamic support depends on runtime content. A selector can draw on the current query and key features, online softmax statistics, generation history, or external conditioning. [Focused Forcing][paper:arxiv:2605.18346] scores historical frames using current queries. [WorldKV][paper:arxiv:2605.22718] uses camera and action correspondence to retrieve relevant history. [Input-Aware Sparse Attention][paper:arxiv:2510.02617] uses pose cues for co-speech video.
 
 ### Evidence construction
 
@@ -195,7 +264,7 @@ Pooling summarizes groups, sampling measures a subset of interactions, and stati
 | 2026 | [Training-free sparse attention based on cumulative energy filtering](https://arxiv.org/abs/2606.16317) |
 | 2026 | [DSA: Efficient Inference For Video Generation Models via Distributed Sparse Attention](https://proceedings.iclr.cc/paper_files/paper/2026/file/c3728248f3c627d1f16ca5726cdf83f5-Paper-Conference.pdf) |
 | 2025 | [PSA: Pyramid Sparse Attention for Efficient Video Understanding and Generation](https://arxiv.org/abs/2512.04025) |
-| 2025 | [BLADE: Block-Sparse Attention Meets Step Distillation for Efficient Video Generation](https://arxiv.org/abs/2508.10774) |
+| 2026 | [BLADE: Block-Sparse Attention Meets Step Distillation for Efficient Video Generation](https://arxiv.org/abs/2508.10774) |
 | 2025 | [RainFusion: Adaptive Video Generation Acceleration via Multi-Dimensional Visual Redundancy](https://arxiv.org/abs/2505.21036) |
 | 2025 | [XAttention: Block Sparse Attention with Antidiagonal Scoring](https://arxiv.org/abs/2503.16428) |
 | 2025 | [Sparse VideoGen: Accelerating Video Diffusion Transformers with Spatial-Temporal Sparsity](https://arxiv.org/abs/2502.01776) |
@@ -225,7 +294,7 @@ Pooling summarizes groups, sampling measures a subset of interactions, and stati
 | 2026 | [Fast Autoregressive Video Diffusion and World Models with Temporal Cache Compression and Sparse Attention](https://arxiv.org/abs/2602.01801) |
 | 2025 | [Sparse VideoGen2: Accelerate Video Generation with Sparse Attention via Semantic-Aware Permutation](https://arxiv.org/abs/2505.18875) |
 | 2025 | [DSV: Exploiting Dynamic Sparsity to Accelerate Large-Scale Video DiT Training](https://arxiv.org/abs/2502.07590) |
-| 2020 | [Efficient Content-Based Sparse Attention with Routing Transformers](https://arxiv.org/abs/2003.05997) |
+| 2021 | [Efficient Content-Based Sparse Attention with Routing Transformers](https://arxiv.org/abs/2003.05997) |
 | 2020 | [Reformer: The Efficient Transformer](https://arxiv.org/abs/2001.04451) |
 
 <!-- END PAPERS: mechanism-clustering -->
@@ -242,7 +311,7 @@ Pooling summarizes groups, sampling measures a subset of interactions, and stati
 | 2026 | [Learning-to-Memorize: Dynamic Context Management for Long-Horizon Autoregressive Video Generation](https://arxiv.org/abs/2611.01858) |
 | 2026 | [MosaiChunk: Compositing Spatio-Temporal Memory for Autoregressive Video Generation](https://arxiv.org/abs/2610.02153) |
 | 2026 | [Veda: Scalable Video Diffusion via Distilled Sparse Attention](https://arxiv.org/abs/2605.30325) |
-| 2025 | [MoGA: Mixture-of-Groups Attention for End-to-End Long Video Generation](https://arxiv.org/abs/2510.18692) |
+| 2026 | [MoGA: Mixture-of-Groups Attention for End-to-End Long Video Generation](https://arxiv.org/abs/2510.18692) |
 | 2025 | [Direct3D-S2: Gigascale 3D Generation Made Easy with Spatial Sparse Attention](https://arxiv.org/abs/2505.17412) |
 | 2020 | [Sparse Sinkhorn Attention](https://arxiv.org/abs/2002.11296) |
 
@@ -264,13 +333,13 @@ Ranked selection retains a fixed count (top-k) or enough estimated attention mas
 | Template search and adaptive geometry | [Sparse VideoGen][paper:arxiv:2502.01776], [RainFusion][paper:arxiv:2505.21036], [HeadCast][paper:arxiv:2607.20125], [Token Radius Attention][paper:arxiv:2608.02504], [DynamicRad][paper:arxiv:2604.20470] |
 | Required or retrieved context | [Velox][paper:arxiv:2610.22311], [WorldAttention][paper:arxiv:2609.34606], [Light Interaction][paper:arxiv:2605.31158], [RainFusion2.0][paper:arxiv:2512.24086], [ViewRoPE][paper:arxiv:2602.07854], [Wonder][paper:arxiv:2607.26037], [WorldKV][paper:arxiv:2605.22718], [ReWorld][paper:arxiv:2608.23565], [Sparse Forcing][paper:arxiv:2604.21221], [SparSTAR][paper:arxiv:2608.10519] |
 
-The survey's text-to-video comparison uses [Wan][paper:arxiv:2503.20314] as the backbone. [Text-to-video comparison](https://arxiv.org/html/2611.21029v1#S5.F7)
+Two masks with the same budget can cover different context. [Jenga][paper:arxiv:2505.16864] first reserves a fraction of the highest-scoring blocks and then adds blocks until it covers enough estimated mass. [Light Forcing][paper:arxiv:2602.04789] narrows the candidate set by retrieving frames before selecting individual blocks.
 
 ## Auxiliary mechanisms
 
 ### Reuse
 
-Reuse carries forward masks, block scores, normalization statistics, group assignments, or attention outputs. Mask reuse can skip construction between periodic or state-dependent refreshes. Construction intermediates can also seed a later round of selection. [Survey §V-C.1](https://arxiv.org/html/2611.21029v1#S5.SS3.SSS1)
+Reuse carries forward masks, block scores, normalization statistics, group assignments, or attention outputs. Mask reuse can skip construction between periodic or state-dependent refreshes. Construction intermediates can also seed a later round of selection.
 
 | What is reused | Examples |
 | --- | --- |
@@ -280,18 +349,18 @@ Reuse carries forward masks, block scores, normalization statistics, group assig
 
 ### Correction
 
-Restricting support omits value contributions and changes the normalization of retained weights. Correction estimates these effects or falls back to a more complete computation when approximation error is high. [Survey §V-C.2](https://arxiv.org/html/2611.21029v1#S5.SS3.SSS2)
+Restricting support omits value contributions and changes the normalization of retained weights. Correction estimates these effects or falls back to a more complete computation when approximation error is high.
 
 | Mechanism | Examples |
 | --- | --- |
-| Estimate a dense–sparse output residual | [RECAP][paper:arxiv:2610.26244], [DiTFastAttn][paper:arxiv:2406.08552], [SparVAR][paper:arxiv:2602.04361], [QuantSparse][paper:arxiv:2509.23681], [SparsePR][paper:arxiv:2608.18484] |
+| Estimate a dense–sparse output residual | [Re-ttention][paper:arxiv:2505.22918], [RECAP][paper:arxiv:2610.26244], [DiTFastAttn][paper:arxiv:2406.08552], [SparVAR][paper:arxiv:2602.04361], [QuantSparse][paper:arxiv:2509.23681], [SparsePR][paper:arxiv:2608.18484] |
 | Rescale retained attention weights | [Re-ttention][paper:arxiv:2505.22918], [Rectified SpaAttn][paper:arxiv:2511.19835] |
 | Recover omitted contributions with pooled, linear, or Taylor approximations | [PoCoAttn][paper:arxiv:2611.20307], [ESTRA][paper:arxiv:2611.10448], [DecoupAttn][paper:arxiv:2611.05917], [Sink-Sparse Hybrid Attention][paper:arxiv:2610.22975], [SLA][paper:arxiv:2509.24006], [SVG-EAR][paper:arxiv:2603.08982], [ClusterAttention][paper:arxiv:2608.26965], [PISA][paper:arxiv:2602.01077], [PASA][paper:arxiv:2604.12219] |
 | Fall back to a fuller attention computation | [LIVEditor-14B][paper:arxiv:2605.04569], [Sparse-vDiT][paper:arxiv:2506.03065], [HeadCast][paper:arxiv:2607.20125] |
 
 ## Algorithm–system co-design
 
-Irregular support can leave tiles partly filled and increase indexing, layout, and memory costs. A smaller support accelerates generation when enough of that work can be skipped or organized efficiently. [Survey §V-D](https://arxiv.org/html/2611.21029v1#S5.SS4)
+Irregular support can leave tiles partly filled and increase indexing, layout, and memory costs. A smaller support accelerates generation when enough of that work can be skipped or organized efficiently.
 
 ### Static support execution
 
@@ -307,44 +376,105 @@ The runtime must construct support and organize the resulting work. [DSV][paper:
 | --- | --- | --- |
 | Data organization | Sparse index lists, implicit indexing, stride remapping, and bank mapping | [BSA][paper:arxiv:2509.01085], [Log-linear Sparse Attention][paper:arxiv:2512.16615], [Sliding Tile Attention][paper:arxiv:2502.04507], [Generalized Neighborhood Attention][paper:arxiv:2504.16922], [CogView][paper:arxiv:2105.13290], [DiSC][paper:arxiv:2605.25798] |
 | Execution | Specialized and fused operators, tiled work, sparse mixed precision, batching, and persistent scheduling | [Jenga][paper:arxiv:2505.16864], [FlashOmni][paper:arxiv:2509.25401], [PISA][paper:arxiv:2602.01077], [FPSAttention][paper:arxiv:2506.04648], [PAROAttention][paper:arxiv:2506.16054], [PSA][paper:arxiv:2512.04025], [GRAT][paper:arxiv:2505.14687], [SPADE][paper:arxiv:2608.03335], [FG-Attn][paper:arxiv:2509.16518] |
-| Dataflow | Cooperative gathers, selective communication, prefetching, asynchronous transfer, buffering, and residency management | [DSA][paper:venue:iclr-2026-dsa], [FG-Attn][paper:arxiv:2509.16518], [ReWorld][paper:arxiv:2608.23565], [Veda][paper:arxiv:2605.30325], [PAROAttention][paper:arxiv:2506.16054], [Sliding Tile Attention][paper:arxiv:2502.04507], [PASA][paper:arxiv:2604.12219] |
+| Dataflow | Cooperative gathers, selective communication, prefetching, asynchronous transfer, double buffering, and warp specialization | [DSA][paper:venue:iclr-2026-dsa], [FG-Attn][paper:arxiv:2509.16518], [ReWorld][paper:arxiv:2608.23565], [Veda][paper:arxiv:2605.30325], [PAROAttention][paper:arxiv:2506.16054], [Sliding Tile Attention][paper:arxiv:2502.04507], [PASA][paper:arxiv:2604.12219] |
 
-System constraints can also change the algorithm's support. [Sliding Tile Attention][paper:arxiv:2502.04507] aligns the window to hardware tiles, [VecAttention][paper:arxiv:2603.29494] avoids sorting with a score threshold, and [ReWorld][paper:arxiv:2608.23565] bounds active GPU context with a retrievable host-memory landmark bank.
+<details>
+<summary>Compare system implementations (Table IV)</summary>
+
+| Support | Method | Data organization | Execution | Dataflow |
+| --- | --- | --- | --- | --- |
+| Static | [Sparse Transformer][paper:arxiv:1904.10509] | Permutation | Specialized kernel | — |
+| Static | [STA][paper:arxiv:2502.04507] | Implicit indexing and permutation | Tiled kernel | Asynchronous transfers and warp specialization |
+| Static | [PAROAttention][paper:arxiv:2506.16054] | Bitmap and permutation | Mixed-precision tiles | Prefetching and double buffering |
+| Static | [Sparse-vDiT][paper:arxiv:2506.03065] | — | Batched specialized kernels | — |
+| Static | [CalibAtt][paper:arxiv:2603.05503] | Interval encoding | Tiled kernel | — |
+| Dynamic | [DraftAttention][paper:arxiv:2505.14708] | Permutation | Tiling | — |
+| Dynamic | [DSV][paper:arxiv:2502.07590] | — | Query grouping, fused kernel and cost-based dispatch | Selective communication |
+| Dynamic | [FG-Attn][paper:arxiv:2509.16518] | — | Query grouping, cost-based dispatch and persistent scheduling | Cooperative gathers and asynchronous transfers |
+| Dynamic | [SVG2][paper:arxiv:2505.18875] | Permutation | Variable block sizes | — |
+| Dynamic | [HyperVAttention][paper:arxiv:2607.03012] | Permutation | Query grouping and kernel optimization | — |
+
+A dash in either comparison table means the survey highlights no separate mechanism for that cell.
+
+</details>
+
+### How system costs shape the algorithm
+
+| Constraint | Design response |
+| --- | --- |
+| Available history | [ReWorld][paper:arxiv:2608.23565] bounds the GPU working set and retrieves older landmarks from host memory. |
+| Tile size | [STA][paper:arxiv:2502.04507] moves windows in whole tiles. [HyperVAttention][paper:arxiv:2607.03012] merges small query clusters and shares their selected keys. |
+| Sorting and memory traffic | [VecAttention][paper:arxiv:2603.29494] tests each score against the running maximum. [Sol-Attn][paper:arxiv:2607.24027] predicts a threshold from pooled key statistics. |
+| Refresh and correction cost | [HEART][paper:arxiv:2605.14513] detects drift on pooled features. [PISA][paper:arxiv:2602.01077] shares a first-order statistic across blocks to reduce memory reads. |
+
+**Bidirectional diffusion** repeatedly evaluates the full sequence of queries. Measure how much tile work the mask eliminates and how often the selector runs. **Autoregressive decoding** may issue very few queries against a long KV history. Check how much history fits on the device and how much data each retrieval moves.
 
 ## Evaluation benchmarks and metrics
 
-Report generation quality and acceleration under matched settings. Pair operator latency with end-to-end latency so that selection, indexing, layout transformations, and the rest of the generator are included in the comparison. [Survey §VI](https://arxiv.org/html/2611.21029v1#S6)
+Compare generation quality and speed under matched conditions. Fix the backbone, input shape, sampling schedule, precision, hardware and dense backend. Report how much work remains dense, including any warm-up steps.
 
 ### Generation quality
 
-| Task | Benchmarks and datasets discussed in the survey | What to measure |
+| Task | Benchmarks in Table V | What to measure |
 | --- | --- | --- |
-| Text-to-image | [MS-COCO][paper:arxiv:1405.0312], [GenEval][paper:arxiv:2310.11513], [T2I-CompBench][paper:arxiv:2307.06350] | Image quality and diversity, text alignment, and compositional fidelity |
-| Video generation | [VBench][paper:arxiv:2311.17982], [VBench++][paper:arxiv:2411.13503], [EvalCrafter][paper:arxiv:2310.11440], [T2V-CompBench][paper:arxiv:2407.14505] | Visual quality, motion, temporal consistency, and prompt alignment |
-| Long and autoregressive video | [VBench-Long (Light Forcing)][paper:arxiv:2602.04789] | Identity and motion consistency over long rollouts |
-| World models | [ViewBench (ViewRoPE)][paper:arxiv:2602.07854] | Revisit fidelity, loop closure, and geometric drift |
-| Video editing | [EditVerse-Bench and FiVE-Bench (LIVEditor-14B evaluation)][paper:arxiv:2605.04569] | Edit accuracy and preservation of source content |
-| 3D and 4D | [Google Scanned Objects (LSRM evaluation)][paper:arxiv:2604.05182] | Novel-view quality and geometric fidelity |
-| Audio-driven video | [TalkShow (co-speech evaluation)][paper:arxiv:2510.02617] | Portrait quality, speech–lip synchronization, and body motion |
+| Text-to-image | [GenEval][paper:arxiv:2310.11513], [T2I-CompBench][paper:arxiv:2307.06350] | Objects, counts, attributes, spatial relations and composition |
+| Text- and image-to-video | [VBench][paper:arxiv:2311.17982], [VBench++][paper:arxiv:2411.13503], [T2V-CompBench][paper:arxiv:2407.14505] | Visual quality, motion, temporal consistency and prompt alignment |
+| Long and autoregressive video | [VBench-Long][paper:arxiv:2411.13503] | Subject and motion consistency over long rollouts |
+| World models | [ViewBench (ViewRoPE)][paper:arxiv:2602.07854] | Revisit fidelity, loop closure and geometric drift |
+| Video editing | [EditVerseBench][paper:arxiv:2509.20360], [FiVE-Bench][paper:arxiv:2503.13684] | Edit accuracy, source preservation and temporal quality |
 
-Common metrics include PSNR, SSIM, and LPIPS for comparison with a paired target or dense baseline. FID, IS, and FVD for distribution-level or sample-set evaluation. Other metrics include CLIPScore, Chamfer distance, Sync-C, and Sync-D for task-specific checks. [Survey Table V](https://arxiv.org/html/2611.21029v1#S6.T5)
+Use PSNR, SSIM or LPIPS with paired references or dense outputs. FID and FVD compare feature distributions, while IS measures classifier confidence and sample diversity. CLIPScore measures text alignment, and Chamfer distance compares point sets for 3D and 4D tasks.
+
+The broader collection includes [MS-COCO][paper:arxiv:1405.0312], [EvalCrafter][paper:arxiv:2310.11440], [3D reconstruction with Google Scanned Objects][paper:arxiv:2604.05182] and [co-speech evaluation on TalkShow][paper:arxiv:2510.02617]. For video backbones such as [Wan][paper:arxiv:2503.20314], specify the model variant and frame count.
 
 ### Acceleration efficiency
 
 | Measurement | What to report |
 | --- | --- |
-| Logical sparsity and arithmetic | Fraction of edges or blocks skipped and attention or model FLOPs |
-| Attention latency and overhead | Operator latency, support construction, index preparation, and layout transformation |
-| End-to-end performance | Generation latency, speedup over a matched dense baseline, and throughput |
-| Streaming | First-frame latency and steady-state per-frame latency |
-| Deployment | Peak device memory, communication volume, and scaling efficiency |
+| Sparsity and FLOPs | Fraction of admissible edges or blocks skipped, plus attention and full-model FLOPs |
+| Attention | Dense and sparse operator latency at the same shape, their ratio, and which preparation costs are included |
+| End-to-end | Complete generation latency including selection, indexing, layout changes and the rest of the model |
+| Throughput and streaming | Samples or frames per second, time to first frame and steady-state frame latency |
+| Deployment | Peak device memory, feasible context length and inter-device communication volume |
+
+Let **α** be the fraction of dense generation time spent in the replaced kernels, **r** their aggregate speedup, and **ω** the extra time outside them divided by dense generation time. If the remaining work is unchanged, end-to-end speedup is **1 / (1 − α + α/r + ω)**. Acceleration requires **α(1 − 1/r) > ω**. Count fused selection costs inside the kernel timing only once.
+
+### HunyuanVideo results
+
+Table VII compares five methods on [HunyuanVideo][paper:arxiv:2412.03603] at **720p on one H100**. The configurations use sparse attention at every denoising step without FP8. The [CSV](data/hunyuanvideo.csv) contains measurements reported by [STA][paper:arxiv:2502.04507] and [SVG2][paper:arxiv:2505.18875]. Compare each row with the dense baseline **in its own source**. FLOPs reduction and speedup are dense-to-sparse ratios. ΔVBench is sparse minus dense in percentage points.
+
+<!-- BEGIN PAPERS: hunyuanvideo -->
+
+| Method | Setting | Sparsity | Model FLOPs reduction | End-to-end speedup | ΔVBench (pp) | Source |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| CLEAR | Radius of 32 tokens | 56.23% | 2.04× | 0.37× | -0.3 | [Sliding Tile Attention](https://arxiv.org/abs/2502.04507) |
+| Swin | Larger window | 55.81% | 2.03× | 1.24× | -3.7 | [Sliding Tile Attention](https://arxiv.org/abs/2502.04507) |
+| Swin | Smaller window | 76.49% | 3.28× | 1.90× | -5.2 | [Sliding Tile Attention](https://arxiv.org/abs/2502.04507) |
+| STA | Larger window | 58.33% | 2.13× | 1.79× | -0.3 | [Sliding Tile Attention](https://arxiv.org/abs/2502.04507) |
+| STA | Smaller window | 91.00% | 5.77× | 3.53× | -2.1 | [Sliding Tile Attention](https://arxiv.org/abs/2502.04507) |
+| SVG | Frame-major layout | 70.14% | 2.55× | 2.48× | -1.2 | [Sparse VideoGen2](https://arxiv.org/abs/2505.18875) |
+| SVG2 | Cluster permutation | 71.06% | 2.60× | 2.69× | -0.4 | [Sparse VideoGen2](https://arxiv.org/abs/2505.18875) |
+
+<!-- END PAPERS: hunyuanvideo -->
+
+- **Same backend, different masks.** [CLEAR][paper:arxiv:2412.16112] and [Swin][paper:arxiv:2103.14030] both run on [FlexAttention][paper:arxiv:2412.05496]. At about 56% sparsity, CLEAR runs at 0.37× and large-window Swin at 1.24×. CLEAR's circular windows leave partially occupied tiles. The VBench losses are 0.3 and 3.7 points respectively.
+- **Same mask, different kernels.** At 91% sparsity, [STA][paper:arxiv:2502.04507] reports **10.45× attention speedup** with its kernel built on [FlashAttention-3][paper:arxiv:2407.08608] and **7.30×** with FlexAttention. The dedicated kernel yields **3.53× end-to-end**. Shrinking the window raises the VBench loss from 0.3 to 2.1 points.
+- **Different layouts.** [SVG][paper:arxiv:2502.01776] makes temporal keys contiguous in frame order. [SVG2][paper:arxiv:2505.18875] packs clusters into variable-size blocks. In the SVG2 study, the two achieve 2.48× and 2.69× end-to-end speedup at similar sparsity.
+
+<details>
+<summary>View the sparsity, FLOPs and speedup plot (Figure 6)</summary>
+
+![Seven HunyuanVideo configurations projected onto pairs of axes for attention sparsity, model FLOPs reduction and end-to-end speedup](assets/sparsity-flops-speedup.png)
+
+The sparsity axis uses the reciprocal of the retained fraction. The axes use logarithmic spacing, compressed below 1× on the speedup axis. Solid gray diagonals indicate equal factors and dashed lines fit the projected measurements.
+
+</details>
 
 ## Open research questions
 
-- **Reliable support under changing generation states.** Detect when a proxy or reused mask becomes stale, then allocate more support, refresh, or fall back to dense attention.
-- **Trajectory stability.** Track how local attention errors propagate across denoising steps or autoregressive chunks.
-- **Executable and portable sparsity.** Represent support so kernels, runtimes, and distributed partitions can use it efficiently across hardware and workloads.
-- **Composition with other acceleration methods.** Isolate the effects of sparse attention, quantization, caching, distillation, and pruning with matched ablations. [Survey §VII](https://arxiv.org/html/2611.21029v1#S7)
+- **Reliable support as content changes.** Which confidence signals should trigger a larger budget, a mask refresh or a dense fallback?
+- **Portable dynamic sparsity.** How can a selector, compiler and runtime choose a layout and switch kernels as the sequence shape, hardware and load change?
+- **Compositional acceleration.** How should a model share its error, latency and memory budgets across support selection, precision, cache refresh and correction?
 
 ## Applications
 
@@ -367,9 +497,9 @@ Use this index to find papers by generation task. It includes the repository's b
 | 2026 | [ElasticDiT: Efficient Diffusion Transformers via Elastic Architecture and Sparse Attention for High-Resolution Image Generation on Mobile Devices](https://arxiv.org/abs/2605.15684) |
 | 2026 | [AccelAes: Accelerating Diffusion Transformers for Training-Free Aesthetic-Enhanced Image Generation](https://arxiv.org/abs/2603.12575) |
 | 2026 | [SparVAR: Exploring Sparsity in Visual AutoRegressive Modeling for Training-Free Acceleration](https://arxiv.org/abs/2602.04361) |
-| 2025 | [Trainable Log-linear Sparse Attention for Efficient Diffusion Transformers](https://arxiv.org/abs/2512.16615) |
+| 2026 | [Trainable Log-linear Sparse Attention for Efficient Diffusion Transformers](https://arxiv.org/abs/2512.16615) |
 | 2025 | [Hilbert-Guided Sparse Local Attention](https://arxiv.org/abs/2511.05832) |
-| 2025 | [HilbertA: Hilbert Attention for Image Generation with Diffusion Models](https://arxiv.org/abs/2509.26538) |
+| 2026 | [HilbertA: Hilbert-Curve-Aligned Sparse Attention for 2D Structured Data](https://proceedings.mlr.press/v306/zheng26m.html) |
 | 2025 | [Make It Efficient: Dynamic Sparse Attention for Autoregressive Image Generation](https://arxiv.org/abs/2506.18226) |
 | 2025 | [HMAR: Efficient Hierarchical Masked Auto-Regressive Image Generation](https://arxiv.org/abs/2506.04421) |
 | 2025 | [Chipmunk: Training-Free Acceleration of Diffusion Transformers with Dynamic Column-Sparse Deltas](https://arxiv.org/abs/2506.03275) |
@@ -380,9 +510,9 @@ Use this index to find papers by generation task. It includes the repository's b
 | 2021 | [CogView: Mastering Text-to-Image Generation via Transformers](https://arxiv.org/abs/2105.13290) |
 | 2021 | [Zero-Shot Text-to-Image Generation](https://arxiv.org/abs/2102.12092) |
 | 2020 | [Semantic Layout Manipulation with High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288) |
-| 2020 | [Efficient Content-Based Sparse Attention with Routing Transformers](https://arxiv.org/abs/2003.05997) |
+| 2021 | [Efficient Content-Based Sparse Attention with Routing Transformers](https://arxiv.org/abs/2003.05997) |
 | 2020 | [Sparse Sinkhorn Attention](https://arxiv.org/abs/2002.11296) |
-| 2019 | [Your Local GAN: Designing Two Dimensional Local Attention Mechanisms for Generative Models](https://arxiv.org/abs/1911.12287) |
+| 2020 | [Your Local GAN: Designing Two Dimensional Local Attention Mechanisms for Generative Models](https://arxiv.org/abs/1911.12287) |
 | 2019 | [Generating Long Sequences with Sparse Transformers](https://arxiv.org/abs/1904.10509) |
 | 2018 | [Image Transformer](https://arxiv.org/abs/1802.05751) |
 
@@ -441,11 +571,11 @@ Use this index to find papers by generation task. It includes the repository's b
 | 2025 | [USV: Unified Sparsification for Accelerating Video Diffusion Models](https://arxiv.org/abs/2512.05754) |
 | 2025 | [Rectified SpaAttn: Revisiting Attention Sparsity for Efficient Video Generation](https://arxiv.org/abs/2511.19835) |
 | 2025 | [LiteAttention: A Temporal Sparse Attention for Diffusion Transformers](https://arxiv.org/abs/2511.11062) |
-| 2025 | [SLA: Beyond Sparsity in Diffusion Transformers via Fine-Tunable Sparse-Linear Attention](https://arxiv.org/abs/2509.24006) |
+| 2026 | [SLA: Beyond Sparsity in Diffusion Transformers via Fine-Tunable Sparse-Linear Attention](https://arxiv.org/abs/2509.24006) |
 | 2026 | [QuantSparse: Comprehensively Compressing Video Diffusion Transformer with Model Quantization and Attention Sparsification](https://arxiv.org/abs/2509.23681) |
 | 2025 | [FG-Attn: Leveraging Fine-Grained Sparse Attention in Video Diffusion Models](https://arxiv.org/abs/2509.16518) |
 | 2025 | [Bidirectional Sparse Attention for Faster Video Diffusion Training](https://arxiv.org/abs/2509.01085) |
-| 2025 | [BLADE: Block-Sparse Attention Meets Step Distillation for Efficient Video Generation](https://arxiv.org/abs/2508.10774) |
+| 2026 | [BLADE: Block-Sparse Attention Meets Step Distillation for Efficient Video Generation](https://arxiv.org/abs/2508.10774) |
 | 2025 | [FPSAttention: Training-Aware FP8 and Sparsity Co-Design for Fast Video Diffusion](https://arxiv.org/abs/2506.04648) |
 | 2025 | [Sparse-vDiT: Unleashing the Power of Sparse Attention to Accelerate Video Diffusion Transformers](https://arxiv.org/abs/2506.03065) |
 | 2025 | [RainFusion: Adaptive Video Generation Acceleration via Multi-Dimensional Visual Redundancy](https://arxiv.org/abs/2505.21036) |
@@ -461,7 +591,7 @@ Use this index to find papers by generation task. It includes the repository's b
 | 2024 | [Open-Sora: Democratizing Efficient Video Production for All](https://arxiv.org/abs/2412.20404) |
 | 2024 | [Qihoo-T2X: An Efficient Proxy-Tokenized Diffusion Transformer for Text-to-Any-Task](https://arxiv.org/abs/2409.04005) |
 | 2024 | [DiTFastAttn: Attention Compression for Diffusion Transformer Models](https://arxiv.org/abs/2406.08552) |
-| 2023 | [Photorealistic Video Generation with Diffusion Models](https://arxiv.org/abs/2312.06662) |
+| 2024 | [Photorealistic Video Generation with Diffusion Models](https://arxiv.org/abs/2312.06662) |
 | 2022 | [Tune-A-Video: One-Shot Tuning of Image Diffusion Models for Text-to-Video Generation](https://arxiv.org/abs/2212.11565) |
 
 <!-- END PAPERS: application-video -->
@@ -492,7 +622,7 @@ Use this index to find papers by generation task. It includes the repository's b
 | 2026 | [DynamicRad: Content-Adaptive Sparse Attention for Long Video Diffusion](https://arxiv.org/abs/2604.20470) |
 | 2025 | [LongCat-Video Technical Report](https://arxiv.org/abs/2510.22200) |
 | 2025 | [HoloCine: Holistic Generation of Cinematic Multi-Shot Long Video Narratives](https://arxiv.org/abs/2510.20822) |
-| 2025 | [MoGA: Mixture-of-Groups Attention for End-to-End Long Video Generation](https://arxiv.org/abs/2510.18692) |
+| 2026 | [MoGA: Mixture-of-Groups Attention for End-to-End Long Video Generation](https://arxiv.org/abs/2510.18692) |
 | 2025 | [Mixture of Contexts for Long Video Generation](https://arxiv.org/abs/2508.21058) |
 | 2025 | [Compact Attention: Exploiting Structured Spatio-Temporal Sparsity for Fast Video Generation](https://arxiv.org/abs/2508.12969) |
 | 2025 | [VMoBA: Mixture-of-Block Attention for Video Diffusion Models](https://arxiv.org/abs/2506.23858) |
@@ -556,7 +686,7 @@ Use this index to find papers by generation task. It includes the repository's b
 | 2025 | [FlashOmni: A Unified Sparse Attention Engine for Diffusion Transformers](https://arxiv.org/abs/2509.25401) |
 | 2025 | [DiTVR: Zero-Shot Diffusion Transformer for Video Restoration](https://arxiv.org/abs/2508.07811) |
 | 2025 | [DSV: Exploiting Dynamic Sparsity to Accelerate Large-Scale Video DiT Training](https://arxiv.org/abs/2502.07590) |
-| 2021 | [NÜWA: Visual Synthesis Pre-training for Neural visUal World creAtion](https://arxiv.org/abs/2111.12417) |
+| 2022 | [NÜWA: Visual Synthesis Pre-training for Neural visUal World creAtion](https://arxiv.org/abs/2111.12417) |
 
 <!-- END PAPERS: application-video-editing -->
 
@@ -767,16 +897,18 @@ These papers extend the reading list with further visual methods and work on spa
 
 ## Cite the survey
 
+The following BibTeX and [CITATION.cff](CITATION.cff) cite the [public arXiv v1](https://arxiv.org/abs/2611.21029v1). Its author list differs from the revised manuscript described above.
+
 ```bibtex
 @misc{zhang2026sparseattention,
   title         = {Sparse Attention for Visual Generation: Toward Algorithm-System Co-Design},
   author        = {Zhang, Majun and Guo, Yuan and Wu, Decheng and Xu, Jiayang and
                    Pan, Changhao and Zhuo, Fan and Yang, Xiaoda and Wen, Chenyuhao and Zhao, Zhou},
   year          = {2026},
-  eprint        = {2611.21029},
+  eprint        = {2611.21029v1},
   archivePrefix = {arXiv},
   primaryClass  = {cs.CV},
-  url           = {https://arxiv.org/abs/2611.21029}
+  url           = {https://arxiv.org/abs/2611.21029v1}
 }
 ```
 
@@ -785,52 +917,78 @@ These papers extend the reading list with further visual methods and work on spa
 [paper:arxiv:1405.0312]: <https://arxiv.org/abs/1405.0312>
 [paper:arxiv:1802.05751]: <https://arxiv.org/abs/1802.05751>
 [paper:arxiv:1904.10509]: <https://arxiv.org/abs/1904.10509>
+[paper:arxiv:1911.12287]: <https://arxiv.org/abs/1911.12287>
 [paper:arxiv:2001.04451]: <https://arxiv.org/abs/2001.04451>
+[paper:arxiv:2002.11296]: <https://arxiv.org/abs/2002.11296>
 [paper:arxiv:2003.05997]: <https://arxiv.org/abs/2003.05997>
+[paper:arxiv:2004.05150]: <https://arxiv.org/abs/2004.05150>
+[paper:arxiv:2007.14062]: <https://arxiv.org/abs/2007.14062>
 [paper:arxiv:2012.07288]: <https://arxiv.org/abs/2012.07288>
+[paper:arxiv:2102.12092]: <https://arxiv.org/abs/2102.12092>
+[paper:arxiv:2103.14030]: <https://arxiv.org/abs/2103.14030>
+[paper:arxiv:2104.10157]: <https://arxiv.org/abs/2104.10157>
 [paper:arxiv:2105.13290]: <https://arxiv.org/abs/2105.13290>
+[paper:arxiv:2111.12417]: <https://arxiv.org/abs/2111.12417>
 [paper:arxiv:2207.06124]: <https://arxiv.org/abs/2207.06124>
-[paper:arxiv:2307.06350]: <https://arxiv.org/abs/2307.06350>
+[paper:arxiv:2207.09814]: <https://arxiv.org/abs/2207.09814>
+[paper:arxiv:2212.09478]: <https://arxiv.org/abs/2212.09478>
+[paper:arxiv:2307.06350]: <https://proceedings.neurips.cc/paper_files/paper/2023/hash/f8ad010cdd9143dbb0e9308c093aff24-Abstract.html>
 [paper:arxiv:2310.11440]: <https://arxiv.org/abs/2310.11440>
 [paper:arxiv:2310.11513]: <https://arxiv.org/abs/2310.11513>
 [paper:arxiv:2311.17982]: <https://arxiv.org/abs/2311.17982>
+[paper:arxiv:2312.06662]: <https://arxiv.org/abs/2312.06662>
 [paper:arxiv:2406.08552]: <https://arxiv.org/abs/2406.08552>
+[paper:arxiv:2407.02490]: <https://arxiv.org/abs/2407.02490>
+[paper:arxiv:2407.08608]: <https://arxiv.org/abs/2407.08608>
 [paper:arxiv:2407.14505]: <https://arxiv.org/abs/2407.14505>
 [paper:arxiv:2409.04005]: <https://arxiv.org/abs/2409.04005>
 [paper:arxiv:2411.13503]: <https://arxiv.org/abs/2411.13503>
 [paper:arxiv:2411.17178]: <https://arxiv.org/abs/2411.17178>
+[paper:arxiv:2412.00131]: <https://arxiv.org/abs/2412.00131>
+[paper:arxiv:2412.03603]: <https://arxiv.org/abs/2412.03603>
+[paper:arxiv:2412.05496]: <https://arxiv.org/abs/2412.05496>
 [paper:arxiv:2412.09828]: <https://arxiv.org/abs/2412.09828>
 [paper:arxiv:2412.16112]: <https://arxiv.org/abs/2412.16112>
+[paper:arxiv:2412.20404]: <https://arxiv.org/abs/2412.20404>
 [paper:arxiv:2502.01776]: <https://arxiv.org/abs/2502.01776>
 [paper:arxiv:2502.04507]: <https://arxiv.org/abs/2502.04507>
+[paper:arxiv:2502.06155]: <https://arxiv.org/abs/2502.06155>
 [paper:arxiv:2502.07590]: <https://arxiv.org/abs/2502.07590>
 [paper:arxiv:2502.18137]: <https://arxiv.org/abs/2502.18137>
 [paper:arxiv:2502.21079]: <https://arxiv.org/abs/2502.21079>
-[paper:arxiv:2503.07677]: <https://arxiv.org/abs/2503.07677>
+[paper:arxiv:2503.13684]: <https://doi.org/10.1109/ICCV51701.2025.01548>
+[paper:arxiv:2503.16428]: <https://arxiv.org/abs/2503.16428>
 [paper:arxiv:2503.20314]: <https://arxiv.org/abs/2503.20314>
+[paper:arxiv:2503.22796]: <https://arxiv.org/abs/2503.22796>
 [paper:arxiv:2504.16922]: <https://arxiv.org/abs/2504.16922>
 [paper:arxiv:2505.13389]: <https://arxiv.org/abs/2505.13389>
 [paper:arxiv:2505.14687]: <https://arxiv.org/abs/2505.14687>
 [paper:arxiv:2505.14708]: <https://arxiv.org/abs/2505.14708>
 [paper:arxiv:2505.16864]: <https://arxiv.org/abs/2505.16864>
+[paper:arxiv:2505.17412]: <https://arxiv.org/abs/2505.17412>
 [paper:arxiv:2505.18875]: <https://arxiv.org/abs/2505.18875>
 [paper:arxiv:2505.21036]: <https://arxiv.org/abs/2505.21036>
 [paper:arxiv:2505.22918]: <https://arxiv.org/abs/2505.22918>
 [paper:arxiv:2506.03065]: <https://arxiv.org/abs/2506.03065>
-[paper:arxiv:2506.03275]: <https://arxiv.org/abs/2506.03275>
+[paper:arxiv:2506.03099]: <https://arxiv.org/abs/2506.03099>
 [paper:arxiv:2506.04648]: <https://arxiv.org/abs/2506.04648>
 [paper:arxiv:2506.16054]: <https://arxiv.org/abs/2506.16054>
 [paper:arxiv:2506.18226]: <https://arxiv.org/abs/2506.18226>
+[paper:arxiv:2506.19852]: <https://arxiv.org/abs/2506.19852>
 [paper:arxiv:2506.23858]: <https://arxiv.org/abs/2506.23858>
+[paper:arxiv:2508.10774]: <https://arxiv.org/abs/2508.10774>
+[paper:arxiv:2508.12969]: <https://arxiv.org/abs/2508.12969>
 [paper:arxiv:2508.21058]: <https://arxiv.org/abs/2508.21058>
 [paper:arxiv:2509.01085]: <https://arxiv.org/abs/2509.01085>
 [paper:arxiv:2509.16518]: <https://arxiv.org/abs/2509.16518>
+[paper:arxiv:2509.20360]: <https://openreview.net/forum?id=blJXE07r7I>
 [paper:arxiv:2509.23681]: <https://arxiv.org/abs/2509.23681>
 [paper:arxiv:2509.24006]: <https://arxiv.org/abs/2509.24006>
 [paper:arxiv:2509.25401]: <https://arxiv.org/abs/2509.25401>
-[paper:arxiv:2509.26538]: <https://arxiv.org/abs/2509.26538>
+[paper:arxiv:2509.26538]: <https://proceedings.mlr.press/v306/zheng26m.html>
 [paper:arxiv:2510.02617]: <https://arxiv.org/abs/2510.02617>
 [paper:arxiv:2510.18692]: <https://arxiv.org/abs/2510.18692>
+[paper:arxiv:2510.22200]: <https://arxiv.org/abs/2510.22200>
 [paper:arxiv:2511.11062]: <https://arxiv.org/abs/2511.11062>
 [paper:arxiv:2511.19835]: <https://arxiv.org/abs/2511.19835>
 [paper:arxiv:2512.04025]: <https://arxiv.org/abs/2512.04025>
@@ -843,10 +1001,10 @@ These papers extend the reading list with further visual methods and work on spa
 [paper:arxiv:2602.04361]: <https://arxiv.org/abs/2602.04361>
 [paper:arxiv:2602.04789]: <https://arxiv.org/abs/2602.04789>
 [paper:arxiv:2602.07854]: <https://arxiv.org/abs/2602.07854>
+[paper:arxiv:2602.12675]: <https://arxiv.org/abs/2602.12675>
 [paper:arxiv:2602.13515]: <https://arxiv.org/abs/2602.13515>
 [paper:arxiv:2603.05503]: <https://arxiv.org/abs/2603.05503>
 [paper:arxiv:2603.08982]: <https://arxiv.org/abs/2603.08982>
-[paper:arxiv:2603.12575]: <https://arxiv.org/abs/2603.12575>
 [paper:arxiv:2603.18636]: <https://arxiv.org/abs/2603.18636>
 [paper:arxiv:2603.29494]: <https://arxiv.org/abs/2603.29494>
 [paper:arxiv:2604.05182]: <https://arxiv.org/abs/2604.05182>
@@ -854,15 +1012,20 @@ These papers extend the reading list with further visual methods and work on spa
 [paper:arxiv:2604.18348]: <https://arxiv.org/abs/2604.18348>
 [paper:arxiv:2604.20470]: <https://arxiv.org/abs/2604.20470>
 [paper:arxiv:2604.21221]: <https://arxiv.org/abs/2604.21221>
+[paper:arxiv:2604.21592]: <https://arxiv.org/abs/2604.21592>
+[paper:arxiv:2604.23632]: <https://arxiv.org/abs/2604.23632>
 [paper:arxiv:2605.04569]: <https://arxiv.org/abs/2605.04569>
 [paper:arxiv:2605.14513]: <https://arxiv.org/abs/2605.14513>
+[paper:arxiv:2605.15684]: <https://arxiv.org/abs/2605.15684>
 [paper:arxiv:2605.18346]: <https://arxiv.org/abs/2605.18346>
 [paper:arxiv:2605.22718]: <https://arxiv.org/abs/2605.22718>
 [paper:arxiv:2605.23445]: <https://arxiv.org/abs/2605.23445>
 [paper:arxiv:2605.25798]: <https://arxiv.org/abs/2605.25798>
+[paper:arxiv:2605.26109]: <https://arxiv.org/abs/2605.26109>
 [paper:arxiv:2605.30325]: <https://arxiv.org/abs/2605.30325>
 [paper:arxiv:2605.31057]: <https://arxiv.org/abs/2605.31057>
 [paper:arxiv:2605.31158]: <https://arxiv.org/abs/2605.31158>
+[paper:arxiv:2606.13872]: <https://arxiv.org/abs/2606.13872>
 [paper:arxiv:2606.16317]: <https://arxiv.org/abs/2606.16317>
 [paper:arxiv:2606.23019]: <https://arxiv.org/abs/2606.23019>
 [paper:arxiv:2606.25040]: <https://arxiv.org/abs/2606.25040>
@@ -873,10 +1036,12 @@ These papers extend the reading list with further visual methods and work on spa
 [paper:arxiv:2607.26037]: <https://arxiv.org/abs/2607.26037>
 [paper:arxiv:2608.02504]: <https://arxiv.org/abs/2608.02504>
 [paper:arxiv:2608.03335]: <https://arxiv.org/abs/2608.03335>
+[paper:arxiv:2608.08553]: <https://arxiv.org/abs/2608.08553>
 [paper:arxiv:2608.10519]: <https://arxiv.org/abs/2608.10519>
 [paper:arxiv:2608.12032]: <https://arxiv.org/abs/2608.12032>
 [paper:arxiv:2608.12780]: <https://arxiv.org/abs/2608.12780>
 [paper:arxiv:2608.18484]: <https://arxiv.org/abs/2608.18484>
+[paper:arxiv:2608.23383]: <https://arxiv.org/abs/2608.23383>
 [paper:arxiv:2608.23565]: <https://arxiv.org/abs/2608.23565>
 [paper:arxiv:2608.26965]: <https://arxiv.org/abs/2608.26965>
 [paper:arxiv:2609.23169]: <https://arxiv.org/abs/2609.23169>

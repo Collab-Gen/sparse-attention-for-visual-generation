@@ -1,6 +1,6 @@
 # Contributing
 
-Suggestions for new papers, corrections, and official implementation links are welcome. [Open an issue](https://github.com/Collab-Gen/Awesome-sparse-attention-for-visual-generation/issues/new/choose) or submit a pull request against `main`.
+Suggestions for new papers, corrections, and official implementation links are welcome. [Open an issue](https://github.com/Collab-Gen/sparse-attention-for-visual-generation/issues/new/choose) or submit a pull request against `main`.
 
 ## Adding a paper
 
@@ -13,9 +13,10 @@ Suggestions for new papers, corrections, and official implementation links are w
 ```bash
 python3 scripts/render_readme.py
 python3 scripts/render_readme.py --check
+python3 -B -m unittest discover -s tests
 ```
 
-The generator uses Python 3.8 or newer and its standard library. Edit the catalog for changes to a generated table. For a paper mentioned in README prose or in an example, use `[Display label][paper:arxiv:2605.22718]` with the record's ID. The generator updates the link definition.
+The generator uses Python 3.8 or newer and its standard library. Edit the catalog for changes to a generated paper table. For a paper mentioned in README prose or in an example, use `[Display label][paper:arxiv:2605.22718]` with the record's ID. The generator updates the link definition.
 
 ### Section tags
 
@@ -27,6 +28,12 @@ The generator uses Python 3.8 or newer and its standard library. Edit the catalo
 | Additional references | `related-training-free`, `related-trainable`, `related-systems` |
 
 The optional `featured` object controls the **Start here** table. It contains the method's short `name` and a brief `note` on what to look for. A paper cited only in prose or in an example can use an empty `sections` array.
+
+## Keeping the survey and the collection distinct
+
+The [survey index](README.md#survey-reading-index) tracks citations in the body of §V of the revised manuscript. Update its subsection rows only when the manuscript changes. Keep figure and table examples with their respective comparisons. Add later papers to the relevant catalog sections.
+
+The [HunyuanVideo table](README.md#hunyuanvideo-results) is generated from [data/hunyuanvideo.csv](data/hunyuanvideo.csv) in manuscript Table VII order. Each `source_id` identifies the paper that **measured** that configuration, which can differ from the paper that introduced the method. Sparsity is a percentage. FLOPs reduction and speedup are dense-to-sparse ratios. The VBench delta is sparse minus dense in percentage points. Preserve each source's dense baseline. Regenerate the README and run the checks above after edits.
 
 ## Correcting an entry
 
