@@ -58,7 +58,7 @@ The [interactive explorer](https://collab-gen.github.io/sparse-attention-for-vis
 python3 -B -m scripts.build_site
 ```
 
-Open `_site/index.html` in a browser. The file bundles the data, styles and JavaScript and can be read offline. External links need a network connection. Saved papers use browser storage. The colored tile icons identify entries visually and do not represent measured attention masks.
+Open `_site/index.html` in a browser. The file bundles the data, styles and JavaScript and can be read offline. External links need a network connection. Saved papers use browser storage.
 
 The [Pages workflow](.github/workflows/pages.yml) checks the catalog and builds a fresh artifact on changes to the site, data, generator or guide. It publishes only the generated page. Changes to the preview branch `site/paper-explorer` publish to the same URL as `main`. Retire the preview trigger when moving maintenance to `main`.
 

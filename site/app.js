@@ -114,23 +114,6 @@ function drawWave() {
 }
 new ResizeObserver(drawWave).observe($("wave"));
 
-// A reproducible pixel motif identifies each method in both views.
-function tile(p) {
-  const canvas=el("canvas","tile");
-  canvas.width=canvas.height=96;
-  canvas.setAttribute("aria-hidden","true");
-  const c=canvas.getContext("2d");
-  let seed=0;
-  for (const ch of p.id) seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
-  c.fillStyle=["#e74d1a","#177f78","#7654bd","#345eb6","#be7123","#be4368"][seed%6];
-  for(let y=0;y<7;y++) for(let x=0;x<7;x++){
-    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
-    c.globalAlpha = x===y || seed%7<2 ? 1 : seed%4===0 ? .42 : .12;
-    c.fillRect(3+x*13,3+y*13,10,10);
-  }
-  return canvas;
-}
-
 // Hash routing also lets a downloaded copy filter papers without a server.
 const offline = location.protocol === "file:";
 const params = () => new URLSearchParams(offline ? location.hash.slice(1) : location.search);
@@ -265,7 +248,7 @@ function card(p){
   const h=el("h2");
   h.append(action(p.method,"open",()=>showPaper(p)));
   identity.append(h,meta(p));
-  head.append(tile(p),identity,saveButton(p));
+  head.append(identity,saveButton(p));
   const foot=el("div","card-foot"),links=el("div","links");
   links.append(external(p.url,"Read "+p.method,"file"));
   if(p.code) links.append(external(p.code.url,p.method+" · "+p.code.label,"github"));
@@ -355,7 +338,7 @@ function detailView(p){
   const dialog=$("detail"), content=$("content");
   const head=el("div","detail-head"), identity=el("div","identity");
   identity.append(el("h2","",p.method),meta(p));
-  head.append(tile(p),identity,saveButton(p),action("Close","close",closeDetail,"close"));
+  head.append(identity,saveButton(p),action("Close","close",closeDetail,"close"));
   const title=el("h2","",p.title);
   title.id="paperTitle";
   const actions=el("div","actions");

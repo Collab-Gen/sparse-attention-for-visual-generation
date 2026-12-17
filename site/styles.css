@@ -80,7 +80,6 @@ kbd { font: 13px/21px ui-monospace, monospace; width: 23px; text-align: center; 
 #results { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 17px; }
 .card { display: flex; flex-direction: column; padding: 22px 22px 17px; position: relative; border-radius: 14px; background: white; border: 1px solid var(--border); min-width: 0; transition: border-color .16s, box-shadow .16s; }
 .card-head { gap: 13px; }
-.tile { width: 46px; height: 46px; flex: none; display: block; }
 .identity { min-width: 0; }
 h2 { font-size: 20px; letter-spacing: -.65px; font-weight: 600; line-height: 1.22; overflow-wrap: anywhere; }
 .open { text-align: left; letter-spacing: inherit; }
@@ -188,7 +187,7 @@ dd { margin: 0; }
   .quick input { width: 14px; height: 14px; }
   #results:not(.list) { grid-template-columns: 1fr; gap: 13px; }
   .list .card { display: block; padding: 14px 16px; }
-  .list .tile, .list .card-head .meta { display: none; }
+  .list .card-head .meta { display: none; }
   .list .title { margin: 9px 0; font-size: 14px; }
   .card-head .bookmark { margin-top: 0; }
   .card-foot { padding-top: 10px; }
