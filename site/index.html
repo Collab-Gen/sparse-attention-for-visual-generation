@@ -78,7 +78,15 @@
   </section>
   <noscript>Enable JavaScript to filter the catalog, or <a href="https://github.com/Collab-Gen/sparse-attention-for-visual-generation/blob/main/docs/papers.md">read the full paper list</a>.</noscript>
   <div id="results"></div>
-  <div class="bottom"><button class="field" id="more"></button><span id="progress"></span></div>
+  <div class="bottom">
+    <div id="pagination" role="navigation" aria-label="Paper pages" hidden>
+      <button id="previousPage" aria-label="Previous page"><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></button>
+      <div id="pageNumbers"></div>
+      <label class="page-picker"><select id="pageSelect" aria-label="Go to page"></select><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></label>
+      <button id="nextPage" aria-label="Next page"><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></button>
+    </div>
+    <span id="progress" role="status"></span>
+  </div>
 </main>
 <footer class="wrap"><span>Collab-Gen · Sparse Attention for Visual Generation</span>
   <a href="https://github.com/Collab-Gen/sparse-attention-for-visual-generation/blob/main/docs/guide.md" target="_blank" rel="noopener">Reading guide ↗</a>

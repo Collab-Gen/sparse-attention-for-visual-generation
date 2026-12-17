@@ -109,7 +109,18 @@ h2 { font-size: 20px; letter-spacing: -.65px; font-weight: 600; line-height: 1.2
 .empty { text-align: center; grid-column: 1/-1; padding: 65px 0; }
 .empty p { margin: 10px 0 15px; color: var(--muted); }
 .bottom { margin: 36px auto 50px; text-align: center; }
-#more { margin: auto; padding: 0 36px; height: 44px; }
+#tools { scroll-margin-top: 16px; }
+#pagination, #pageNumbers { display: flex; align-items: center; justify-content: center; gap: 6px; }
+#pageNumbers { flex-wrap: wrap; }
+#pagination button, #pageSelect { background: white; border: 1px solid var(--border); border-radius: 9px; font-size: 14px; font-weight: 500; height: 42px; }
+#pagination button { display: grid; place-items: center; width: 42px; flex: none; }
+#pagination button:disabled { cursor: default; color: #b5b8b1; }
+#pagination button[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: white; }
+#previousPage svg { transform: rotate(90deg); }
+#nextPage svg { transform: rotate(-90deg); }
+.page-picker { display: none; position: relative; }
+#pageSelect { appearance: none; padding: 0 36px 0 14px; }
+.page-picker svg { position: absolute; right: 10px; top: 12px; pointer-events: none; }
 #progress { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; }
 footer { border-top: 1px solid var(--border); padding: 28px 0 38px; font-size: 13px; color: var(--muted); gap: 20px; flex-wrap: wrap; }
 footer span { margin-right: auto; }
@@ -132,6 +143,7 @@ dd { margin: 0; }
 #content section button { display: block; text-align: left; font-size: 14px; margin-top: 8px; color: #b13812; }
 #toast { position: fixed; z-index: 4; bottom: 25px; left: 50%; transform: translateX(-50%); min-width: 200px; max-width: 92%; background: var(--ink); color: white; padding: 10px 18px; font-size: 14px; text-align: center; border-radius: 10px; }
 @media (hover:hover) {
+  #pagination button:enabled:hover, #pageSelect:hover { background: #efefeb; border-color: #bcbdb5; }
   .card:hover { border-color: #bcbdb5; box-shadow: 0 5px 20px #25251c09; }
   .bookmark:hover,.close:hover,.links a:hover, .views button:hover, .field:not(.search):hover, #topics [aria-pressed=false]:hover { background: #efefeb; }
   nav > a:hover, nav button:hover, footer a:hover, footer button:hover, .links a:hover, .open:hover { color: #c34218; }
@@ -158,6 +170,8 @@ dd { margin: 0; }
   .card { padding: 17px; }
 }
 @media(max-width:700px) {
+  #pageNumbers { display: none; }
+  .page-picker { display: block; }
   .wrap { width: 90%; }
   .brand { font-size: 17px; gap: 6px; }
   .brand svg { width: 24px; }

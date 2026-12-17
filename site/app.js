@@ -124,15 +124,13 @@ function route(values) {
   return url;
 }
 let state = params();
-let limit = pageSize;
-let matches = [];
 const pressed = (node, active) => node.setAttribute("aria-pressed",String(active));
 function update(patch, reset=true) {
   for (const [key,value] of Object.entries(patch)) {
     if(value) state.set(key,value);
     else state.delete(key);
   }
-  if(reset) limit=pageSize;
+  if(reset) state.delete("page");
   history.replaceState(null,"",route(state));
   render();
 }
@@ -180,12 +178,15 @@ $("explore").onclick=()=>update({saved:""});
 $("saved").onclick=()=>update({saved:"1"});
 $("home").onclick=e=>{e.preventDefault();state=new URLSearchParams();update({});setPanel(false)};
 $("toTop").onclick=()=>window.scrollTo(0,0);
-$("more").onclick=()=>{
-  const start=limit;
-  limit+=pageSize;
+function goToPage(page) {
+  if(page===1) state.delete("page");
+  else state.set("page",page);
+  history.pushState(null,"",route(state));
   render();
-  $("results").children[start]?.querySelector(".open").focus({preventScroll:true});
-};
+  $("tools").scrollIntoView({block:"start"});
+  $("results").querySelector(".open")?.focus({preventScroll:true});
+}
+$("pageSelect").onchange=e=>goToPage(Number(e.target.value));
 document.addEventListener("keydown",e=>{
   if(e.key==="/"&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$("detail").open&&!e.target.matches("input,select,textarea")){
     e.preventDefault();
@@ -283,6 +284,47 @@ function filtered() {
     return featured||(sort==="old"?date:-date);
   });
 }
+function renderPagination(total) {
+  const pages=Math.max(1,Math.ceil(total/pageSize));
+  const requested=Number(state.get("page"));
+  const page=Number.isSafeInteger(requested) ? Math.min(pages,Math.max(1,requested)) : 1;
+  const value=page===1 ? null : String(page);
+  if(state.get("page")!==value){
+    // Keep any open paper in the URL when the last saved page disappears.
+    const urlParams=params();
+    for(const values of [state,urlParams]){
+      if(value) values.set("page",value);
+      else values.delete("page");
+    }
+    history.replaceState(history.state,"",route(urlParams));
+  }
+  const start=(page-1)*pageSize;
+  const end=Math.min(start+pageSize,total);
+  $("progress").textContent=total ? "Showing "+(start+1)+(start+1<end?"–"+end:"")+" of "+total : "";
+  $("pagination").hidden=pages===1;
+  if(pages===1) return start;
+
+  $("previousPage").disabled=page===1;
+  $("nextPage").disabled=page===pages;
+  $("previousPage").onclick=()=>goToPage(page-1);
+  $("nextPage").onclick=()=>goToPage(page+1);
+  const numbers=$("pageNumbers"), select=$("pageSelect");
+  numbers.replaceChildren();
+  select.replaceChildren();
+  for(let i=1;i<=pages;i++){
+    const button=action(String(i),"",()=>goToPage(i));
+    button.setAttribute("aria-label","Page "+i);
+    if(i===page){
+      button.setAttribute("aria-current","page");
+      button.disabled=true;
+    }
+    numbers.append(button);
+    select.add(new Option("Page "+i+" of "+pages,i));
+  }
+  select.value=String(page);
+  return start;
+}
+
 function render() {
   const onlySaved=state.has("saved"),list=state.get("view")==="list";
   $("savedCount").textContent=saved.size;
@@ -300,14 +342,15 @@ function render() {
   const count=[...Object.keys(facets),"core"].filter(k=>state.has(k)).length;
   $("filterCount").hidden=!count;
   $("filterCount").textContent=count;
+  const matches=filtered();
+  const start=renderPagination(matches.length);
   $("results").dataset.state=state.toString();
-  matches=filtered();
   const active=count||query||state.has("category")||state.has("code");
   $("status").textContent=matches.length+(onlySaved?" saved":"")+(matches.length===1?" paper":" papers");
   $("status").parentElement.hidden=!active&&!onlySaved;
   $("clear").hidden=!active;
   $("results").classList.toggle("list",list);
-  $("results").replaceChildren(...matches.slice(0,limit).map(card));
+  $("results").replaceChildren(...matches.slice(start,start+pageSize).map(card));
   if(!matches.length){
     const empty=el("div","empty");
     const firstSave=onlySaved&&!saved.size;
@@ -316,9 +359,6 @@ function render() {
       action(firstSave?"Explore papers":"Reset filters","reset", firstSave?()=>update({saved:""}):clearFilters));
     $("results").append(empty);
   }
-  $("more").hidden=limit>=matches.length;
-  $("more").textContent="Show more papers";
-  $("progress").textContent=matches.length ? "Showing "+Math.min(limit,matches.length)+" of "+matches.length : "";
 }
 
 function showPaper(p) {
