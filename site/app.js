@@ -177,7 +177,17 @@ $("rows").onclick=()=>update({view:"list"},false);
 $("explore").onclick=()=>update({saved:""});
 $("saved").onclick=()=>update({saved:"1"});
 $("home").onclick=e=>{e.preventDefault();state=new URLSearchParams();update({});setPanel(false)};
-$("toTop").onclick=()=>window.scrollTo(0,0);
+const toTop=$("toTop");
+function updateToTop(){
+  const hidden=window.scrollY<240;
+  if(toTop.hidden!==hidden) toTop.hidden=hidden;
+}
+window.addEventListener("scroll",updateToTop,{passive:true});
+window.addEventListener("pageshow",updateToTop);
+toTop.onclick=()=>{
+  window.scrollTo(0,0);
+  $("home").focus({preventScroll:true});
+};
 function goToPage(page) {
   if(page===1) state.delete("page");
   else state.set("page",page);
