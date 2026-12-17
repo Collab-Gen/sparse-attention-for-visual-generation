@@ -17,8 +17,9 @@ const labels = {
 const topics = {
   "All papers": [], "Video": ["application-video","application-long-video","application-streaming","application-video-editing"],
   "Image": ["application-image"], "3D & 4D": ["application-3d-4d"], "World models": ["application-world-models"],
-  "Audio-visual": ["application-audio-visual"], "Systems": ["related-systems"]
+  "Audio-visual": ["application-audio-visual"], "Systems": ["related-systems"], "General & refs": null
 };
+const mainTopicKeys = new Set(Object.values(topics).filter(Boolean).flat());
 const dimensions = {
   source:"Source", evidence:"Evidence", granularity:"Unit", selection:"Selection",
   auxiliary:"Reuse or correction", organization:"Organization", execution:"Execution", dataflow:"Dataflow"
@@ -32,7 +33,10 @@ const fallbackTag = p => p.code?.scope==="benchmark" ? "Benchmark" : "Reference"
 const facets = {
   year: ["First public year", pairs(unique(papers.map(p => p.first_public.slice(0,4))).reverse())],
   venue: ["Venue", unique(papers.map(p => p.venue), venueOrder.compare).map(v => [v,v])],
-  topic: ["Reading guide topic", unique(papers.flatMap(p => p.sections)).map(k => [k,labels[k] || k])],
+  topic: ["Reading guide topic", [
+    ...unique(papers.flatMap(p => p.sections)).map(k => [k,labels[k] || k]),
+    ...(papers.some(p => !p.sections.length) ? [["_reference", "Benchmarks & references"]] : [])
+  ]],
   section: ["Survey section", Object.keys(sections).map(k => [k,sectionLabel(k)])],
   support: ["Support", pairs(unique(papers.map(p => p.support)))],
   training: ["Training", pairs(unique(papers.map(p => p.training)))],
@@ -40,7 +44,7 @@ const facets = {
 };
 const lookup = new Map(papers.map(p => [p.id, [
   p.method, p.title, p.id, p.summary, p.venue, p.year, p.first_public, p.publication_note,
-  p.support, p.training, p.featured?.name, p.code?.label,
+  p.support, p.training, p.featured?.name, p.featured?.note, p.featured ? "featured" : "", p.code?.label,
   ...p.sections.map(k=>labels[k]||k), ...(p.survey_sections||[]).map(sectionLabel),
   ...Object.values(p.framework || {}).flat(),
   !p.sections.length && (!p.support || p.support==="unspecified") ? fallbackTag(p) : ""
@@ -182,15 +186,24 @@ function setPanel(open) {
   $("filters").setAttribute("aria-expanded",String(open));
 }
 
-for (const [key,[name,options]] of Object.entries(facets)) {
+const coreTotal = papers.filter(p => p.framework).length;
+function addFacet(container, key) {
+  const [name,options]=facets[key];
   const label=el("label","",name), select=el("select");
   select.id="f-"+key;
   select.add(new Option("All",""));
   for(const [value,text] of options) select.add(new Option(text,value));
   select.onchange=()=>update({[key]:select.value});
   label.append(select,icon("chevron"));
-  $("panel").append(label);
+  container.append(label);
 }
+const catalogGroup=el("div","panel-group panel-catalog");
+for (const key of ["year","venue","topic"]) addFacet(catalogGroup,key);
+const profileHeading=el("div","panel-heading","Core profile filters");
+profileHeading.append(el("span","","Applies to "+coreTotal+" profiled papers"));
+const profileGroup=el("div","panel-group panel-profile");
+for (const key of ["section","support","training","evidence"]) addFacet(profileGroup,key);
+$("panel").append(catalogGroup,profileHeading,profileGroup);
 for (const topic of Object.keys(topics)) {
   const key=topic==="All papers" ? "" : topic;
   const btn=action(topic,"",()=>update({category:key}));
@@ -198,7 +211,7 @@ for (const topic of Object.keys(topics)) {
   $("topics").append(btn);
 }
 $("paperTotal").textContent=papers.length;
-$("coreTotal").textContent=papers.filter(p=>p.framework).length;
+$("coreTotal").textContent=coreTotal;
 $("codeTotal").textContent=papers.filter(p=>p.code).length;
 $("searchbox").oninput=e=>update({q:e.target.value});
 $("codeOnly").onchange=e=>update({code:e.target.checked?"1":""});
@@ -206,6 +219,36 @@ $("coreOnly").onchange=e=>update({core:e.target.checked?"1":""});
 $("filters").onclick=()=>setPanel($("panel").hidden);
 $("sort").onchange=e=>update({sort:e.target.value});
 $("clear").onclick=clearFilters;
+$("copySaved").onclick=()=>{
+  const list=filtered();
+  if(!list.length) return;
+  copyText(list.map(formatMarkdown).join("\n"),
+    "Copied "+list.length+(list.length===1?" saved paper":" saved papers"));
+};
+$("exportSaved").onclick=()=>{
+  const list=filtered();
+  if(!list.length) return;
+  const body="# Saved Papers — Sparse Attention for Visual Generation\n\n"+list.map(formatMarkdown).join("\n")+"\n";
+  const blob=new Blob([body],{type:"text/markdown;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=el("a");
+  a.href=url;
+  a.download="sparse-attention-saved.md";
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  notify("Exported "+list.length+(list.length===1?" saved paper":" saved papers"));
+};
+$("clearSaved").onclick=()=>{
+  if(!saved.size) return;
+  if(!window.confirm("Remove all "+saved.size+" saved "+(saved.size===1?"paper":"papers")+" from this browser?")) return;
+  saved.clear();
+  try { localStorage.removeItem(storageKey); }
+  catch { notify("Browser storage unavailable. Changes last for this visit."); }
+  render();
+  notify("Saved papers cleared");
+};
 $("cards").onclick=()=>update({view:""},false);
 $("rows").onclick=()=>update({view:"list"},false);
 $("explore").onclick=()=>update({saved:""});
@@ -249,6 +292,18 @@ function notify(message){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>box.hidden=true,2200);
 }
+async function copyText(text, message) {
+  try {
+    await navigator.clipboard.writeText(text);
+    notify(message);
+  } catch { window.prompt("Copy this text", text); }
+}
+function formatMarkdown(p) {
+  const parts=["- **"+p.method+"** ("+p.venue+", "+p.year+") — ["+p.title+"]("+p.url+")"];
+  if(p.code) parts.push("[Code]("+p.code.url+")");
+  else if(p.project) parts.push("[Project]("+p.project+")");
+  return parts.join(" · ");
+}
 function saveButton(p){
   const btn=action("","bookmark",()=>{
     if(saved.has(p.id)) saved.delete(p.id); else saved.add(p.id);
@@ -273,6 +328,7 @@ function saveButton(p){
 function meta(p) {
   const line=el("div","meta");
   line.append(p.venue,el("span","dot"),String(p.year));
+  if(p.featured) line.append(el("span","dot"),el("span","featured-badge","Featured"));
   return line;
 }
 function tags(p,all=false) {
@@ -307,14 +363,19 @@ function card(p){
 
 function filtered() {
   const query=(state.get("q")||"").trim().toLowerCase().split(/\s+/).map(searchToken);
-  const keys=topics[state.get("category")]||[];
+  const category=state.get("category");
+  const keys=topics[category];
   const sort=state.get("sort");
   const records=papers.filter(p=>{
     if(state.has("saved")&&!saved.has(p.id)) return false;
     if(state.has("code")&&!p.code || state.has("core")&&!p.framework) return false;
-    if(keys.length&&!p.sections.some(k=>keys.includes(k))) return false;
+    if(keys===null && p.sections.some(k=>mainTopicKeys.has(k))) return false;
+    if(keys?.length && !p.sections.some(k=>keys.includes(k))) return false;
     if(state.has("year")&&!p.first_public.startsWith(state.get("year"))) return false;
-    if(state.has("topic")&&!p.sections.includes(state.get("topic"))) return false;
+    if(state.has("topic")){
+      const t=state.get("topic");
+      if(t==="_reference" ? p.sections.length : !p.sections.includes(t)) return false;
+    }
     if(state.has("section")&&!p.survey_sections?.includes(state.get("section"))) return false;
     if(state.has("evidence")&&!p.framework?.evidence.includes(state.get("evidence"))) return false;
     for(const key of ["venue","support","training"]) if(state.has(key)&&p[key]!==state.get(key)) return false;
@@ -394,6 +455,9 @@ function render() {
   const active=count||query||state.has("category")||state.has("code")||state.has("core");
   $("status").textContent=matches.length+(onlySaved?" saved":"")+(matches.length===1?" paper":" papers");
   $("status").parentElement.hidden=!active&&!onlySaved;
+  $("copySaved").hidden=!onlySaved||!matches.length;
+  $("exportSaved").hidden=!onlySaved||!matches.length;
+  $("clearSaved").hidden=!onlySaved||!saved.size;
   $("clear").hidden=!active;
   $("results").classList.toggle("list",list);
   $("results").replaceChildren(...matches.slice(start,start+pageSize).map(card));
@@ -433,16 +497,28 @@ function detailView(p){
   actions.append(paper);
   if(p.code) actions.append(external(p.code.url,"Official code","github",true));
   else if(p.project) actions.append(external(p.project,"Project page","arrow",true));
-  const copy=action("Copy link","",async()=>{
+  const copy=action("Copy link","",()=>{
     const share = offline ? p.url : route(new URLSearchParams({paper:p.id})).href;
-    try {
-      await navigator.clipboard.writeText(share);
-      notify("Paper link copied");
-    } catch { window.prompt("Copy this link",share); }
+    copyText(share,"Paper link copied");
   });
   copy.prepend(icon("link"));
   actions.append(copy);
-  content.replaceChildren(head,title,el("p","",p.summary),tags(p,true),actions);
+  const copyMd=action("Copy Markdown","",()=>copyText(formatMarkdown(p),"Markdown reference copied"));
+  copyMd.prepend(icon("copy"));
+  actions.append(copyMd);
+  if(p.id.startsWith("arxiv:")){
+    const bib=external("https://arxiv.org/bibtex/"+p.id.slice(6),"BibTeX","book",true);
+    bib.title="Official arXiv BibTeX";
+    actions.append(bib);
+  }
+  const nodes=[head,title];
+  if(p.featured?.note){
+    const note=el("p","featured-note");
+    note.append(el("span","featured-label","Featured"),p.featured.note);
+    nodes.push(note);
+  }
+  nodes.push(el("p","",p.summary),tags(p,true),actions);
+  content.replaceChildren(...nodes);
   dialog.setAttribute("aria-labelledby",title.id);
   content.append(el("p","meta","First public "+p.first_public+" · "+p.id));
   if(p.publication_note) content.append(el("p","",p.publication_note));
