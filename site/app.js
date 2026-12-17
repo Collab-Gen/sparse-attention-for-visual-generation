@@ -152,7 +152,7 @@ for (const [key,[name,options]] of Object.entries(facets)) {
   select.add(new Option("All",""));
   for(const [value,text] of options) select.add(new Option(text,value));
   select.onchange=()=>update({[key]:select.value});
-  label.append(select);
+  label.append(select,icon("chevron"));
   $("panel").append(label);
 }
 const coreLabel=el("label","check"), core=el("input");

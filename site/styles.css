@@ -71,9 +71,11 @@ kbd { font: 13px/21px ui-monospace, monospace; width: 23px; text-align: center; 
 #topics [aria-pressed=true] { color: white; background: var(--ink); border-color: var(--ink); }
 .check { gap: 8px; font-size: 14px; flex: none; }
 .check input { margin: 0; accent-color: var(--orange); width: 16px; height: 16px; }
-#panel { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 20px; background: #eeefeb; border-radius: 11px; gap: 15px; margin-top: 14px; align-items: center; }
-#panel label:not(.check) { color: #595d5a; font-size: 13px; font-weight: 500; }
-#panel select { font-size: 14px; display: block; width: 100%; margin-top: 6px; min-height: 40px; padding: 0 9px; color: var(--ink); background: white; border: 1px solid var(--border); border-radius: 6px; }
+#panel { --control-height: 40px; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); padding: 20px; background: #eeefeb; border-radius: 11px; gap: 15px; margin-top: 14px; align-items: end; }
+#panel label:not(.check) { position: relative; color: #595d5a; font-size: 13px; font-weight: 500; }
+#panel select { font-size: 14px; display: block; width: 100%; margin-top: 6px; height: var(--control-height); appearance: none; padding: 0 34px 0 12px; text-overflow: ellipsis; color: var(--ink); background: white; border: 1px solid var(--border); border-radius: 6px; }
+#panel .icon { position: absolute; right: 9px; bottom: calc((var(--control-height) - 18px) / 2); color: var(--ink); pointer-events: none; }
+#panel .check { min-height: var(--control-height); padding-inline-start: 12px; }
 #filters[aria-expanded=true] { border-color: var(--ink); }
 .results-bar { margin: -5px 0 18px; color: var(--muted); font-size: 14px; }
 #clear, .reset { color: #bf3d15; font-weight: 500; }
@@ -208,6 +210,7 @@ dd { margin: 0; }
   .sort,.views { padding: 0; }
   #savedCount { display: none; }
   #panel { padding: 12px; gap: 10px; }
+  #panel .check { padding-inline-start: 5px; gap: 5px; font-size: 13px; }
 }
 
 @media(max-width:369px) {
@@ -217,6 +220,7 @@ dd { margin: 0; }
   .brand svg { width: 20px; }
   .brand { font-size: 14px; }
   #filters { gap: 5px; padding: 0 6px; }
+  #panel .check { font-size: 12px; }
   nav { gap: 7px; font-size: 12px; }
   .search input::placeholder { font-size: 12px; }
   .sort select { padding: 0 20px 0 7px; }
