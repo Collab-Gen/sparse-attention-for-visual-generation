@@ -1,0 +1,417 @@
+"use strict";
+
+const $ = id => document.getElementById(id);
+const {papers, sections} = JSON.parse($("data").textContent);
+const byId = new Map(papers.map(p => [p.id, p]));
+const labels = {
+  "application-image": "Image", "application-video": "Video",
+  "application-long-video": "Long video", "application-streaming": "Streaming",
+  "application-video-editing": "Video editing", "application-world-models": "World models",
+  "application-3d-4d": "3D & 4D", "application-audio-visual": "Audio-visual",
+  "mechanism-structural": "Structural", "mechanism-calibrated": "Calibrated",
+  "mechanism-pooling": "Pooling", "mechanism-clustering": "Clustering & projection",
+  "mechanism-sampling": "Sampling", "mechanism-learned": "Learned scoring",
+  "related-systems": "Systems", "related-training-free": "Training-free",
+  "related-trainable": "Trainable"
+};
+const topics = {
+  "All papers": [], "Video": ["application-video","application-long-video","application-streaming","application-video-editing"],
+  "Image": ["application-image"], "3D & 4D": ["application-3d-4d"], "World models": ["application-world-models"],
+  "Audio-visual": ["application-audio-visual"], "Systems": ["related-systems"]
+};
+const dimensions = {
+  source:"Source", evidence:"Evidence", granularity:"Unit", selection:"Selection",
+  auxiliary:"Reuse or correction", organization:"Organization", execution:"Execution", dataflow:"Dataflow"
+};
+const unique = list => [...new Set(list.filter(Boolean))].sort();
+const titleCase = s => s.charAt(0).toUpperCase() + s.slice(1);
+const pairs = values => values.map(v => [v, titleCase(v)]);
+const facets = {
+  year: ["First public year", pairs(unique(papers.map(p => p.first_public.slice(0,4))).reverse())],
+  venue: ["Venue", pairs(unique(papers.map(p => p.venue)))],
+  topic: ["Reading guide topic", unique(papers.flatMap(p => p.sections)).map(k => [k,labels[k] || k])],
+  section: ["Survey section", Object.entries(sections).map(([k,v]) => [k, "§V-" + k + " · " + v])],
+  support: ["Support", pairs(unique(papers.map(p => p.support)))],
+  training: ["Training", pairs(unique(papers.map(p => p.training)))],
+  evidence: ["Evidence", pairs(unique(papers.flatMap(p => p.framework?.evidence || [])))]
+};
+const lookup = new Map(papers.map(p => [p.id, [
+  p.method, p.title, p.id, p.summary, p.venue, p.year, p.featured?.name, p.code?.label,
+  ...p.sections.map(k=>labels[k]), ...Object.values(p.framework || {}).flat()
+].join(" ").toLowerCase()]));
+const pageSize = 12;
+const storageKey = "collab-gen.sparse-attention.saved";
+let saved = new Set();
+try {
+  saved = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]").filter(id => byId.has(id)));
+} catch { /* Keep the collection available in memory if storage is blocked. */ }
+
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text != null) node.textContent = text;
+  return node;
+}
+function icon(name, small=false) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", small ? "icon small" : "icon");
+  svg.setAttribute("aria-hidden","true");
+  const use = document.createElementNS(svg.namespaceURI, "use");
+  use.setAttribute("href", "#" + name);
+  svg.append(use);
+  return svg;
+}
+function action(label, cls, fn, glyph) {
+  const button = el("button",cls);
+  button.type = "button";
+  button.onclick = fn;
+  if (glyph) {
+    button.append(icon(glyph));
+    button.title = label;
+    button.setAttribute("aria-label",label);
+  } else button.textContent = label;
+  return button;
+}
+function external(url, label, glyph, full=false) {
+  const a = el("a");
+  a.href = url;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.title = label;
+  a.setAttribute("aria-label",label);
+  a.append(icon(glyph));
+  if (full) a.append(label);
+  return a;
+}
+
+// Decorative sparse grid rendered once per viewport size, independent of the paper data.
+function drawWave() {
+  const canvas = $("wave");
+  const w = canvas.clientWidth, h = canvas.clientHeight, scale = Math.min(devicePixelRatio, 2);
+  canvas.width = w * scale;
+  canvas.height = h * scale;
+  const c = canvas.getContext("2d");
+  c.scale(scale*w/640,scale*h/300);
+  let seed = 2026;
+  const noise = () => (seed = Math.imul(1664525,seed) + 1013904223 >>> 0) / 4294967296;
+  for (let i=0;i<79;i++) {
+    const v=i/78;
+    for(let j=0;j<110;j++) {
+      const u=j/109, t=u*1.09-.045;
+      const x=12+584*t+62*(v-.5)+29*Math.sin(2*Math.PI*(t+v*.36));
+      const y=153+105*(v-.5)+68*Math.sin(2*Math.PI*(t-0.19+v*.28))
+             +18*Math.sin(4*Math.PI*(t-v*.15));
+      const edge = Math.min(1,x/145,(635-x)/77,(y-5)/30,(295-y)/28);
+      const density = Math.max(0,edge) * (.38+.62*Math.sin(Math.PI*v));
+      if(noise()>density+.08) continue;
+      const scatter = Math.pow(noise(),9)*60*(1.2-density);
+      const size=1+noise()*2.8+v*1.2;
+      c.fillStyle = noise() < .14 ? "#8e8980" : (noise()<.34 ? "#f48444":"#eb4b15");
+      c.globalAlpha = Math.max(0,Math.min(1,edge*(.24+v*.58+noise()*.32)));
+      c.fillRect(x+(noise()-.5)*scatter,y+(noise()-.5)*scatter,size,size);
+    }
+  }
+}
+new ResizeObserver(drawWave).observe($("wave"));
+
+// A reproducible pixel motif identifies each method in both views.
+function tile(p) {
+  const canvas=el("canvas","tile");
+  canvas.width=canvas.height=96;
+  canvas.setAttribute("aria-hidden","true");
+  const c=canvas.getContext("2d");
+  let seed=0;
+  for (const ch of p.id) seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
+  c.fillStyle=["#e74d1a","#177f78","#7654bd","#345eb6","#be7123","#be4368"][seed%6];
+  for(let y=0;y<7;y++) for(let x=0;x<7;x++){
+    seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+    c.globalAlpha = x===y || seed%7<2 ? 1 : seed%4===0 ? .42 : .12;
+    c.fillRect(3+x*13,3+y*13,10,10);
+  }
+  return canvas;
+}
+
+// Hash routing also lets a downloaded copy filter papers without a server.
+const offline = location.protocol === "file:";
+const params = () => new URLSearchParams(offline ? location.hash.slice(1) : location.search);
+function route(values) {
+  const url = new URL(location.href);
+  url.hash = offline ? values.toString() : "";
+  if (!offline) url.search = values.toString();
+  return url;
+}
+let state = params();
+let limit = pageSize;
+let matches = [];
+const pressed = (node, active) => node.setAttribute("aria-pressed",String(active));
+function update(patch, reset=true) {
+  for (const [key,value] of Object.entries(patch)) {
+    if(value) state.set(key,value);
+    else state.delete(key);
+  }
+  if(reset) limit=pageSize;
+  history.replaceState(null,"",route(state));
+  render();
+}
+function clearFilters() {
+  const mode=state.get("saved"), view=state.get("view");
+  state=new URLSearchParams();
+  update({saved:mode,view});
+}
+function setPanel(open) {
+  $("panel").hidden=!open;
+  $("filters").setAttribute("aria-expanded",String(open));
+}
+
+for (const [key,[name,options]] of Object.entries(facets)) {
+  const label=el("label","",name), select=el("select");
+  select.id="f-"+key;
+  select.add(new Option("All",""));
+  for(const [value,text] of options) select.add(new Option(text,value));
+  select.onchange=()=>update({[key]:select.value});
+  label.append(select);
+  $("panel").append(label);
+}
+const coreLabel=el("label","check"), core=el("input");
+core.type="checkbox";
+core.onchange=()=>update({core:core.checked?"1":""});
+coreLabel.append(core,"Core profiles only");
+$("panel").append(coreLabel);
+for (const topic of Object.keys(topics)) {
+  const key=topic==="All papers" ? "" : topic;
+  const btn=action(topic,"",()=>update({category:key}));
+  btn.dataset.topic=key;
+  $("topics").append(btn);
+}
+$("paperTotal").textContent=papers.length;
+$("coreTotal").textContent=papers.filter(p=>p.framework).length;
+$("codeTotal").textContent=papers.filter(p=>p.code).length;
+$("searchbox").oninput=e=>update({q:e.target.value});
+$("codeOnly").onchange=e=>update({code:e.target.checked?"1":""});
+$("filters").onclick=()=>setPanel($("panel").hidden);
+$("sort").onchange=e=>update({sort:e.target.value});
+$("clear").onclick=clearFilters;
+$("cards").onclick=()=>update({view:""},false);
+$("rows").onclick=()=>update({view:"list"},false);
+$("explore").onclick=()=>update({saved:""});
+$("saved").onclick=()=>update({saved:"1"});
+$("home").onclick=e=>{e.preventDefault();state=new URLSearchParams();update({});setPanel(false)};
+$("toTop").onclick=()=>window.scrollTo(0,0);
+$("more").onclick=()=>{
+  const start=limit;
+  limit+=pageSize;
+  render();
+  $("results").children[start]?.querySelector(".open").focus({preventScroll:true});
+};
+document.addEventListener("keydown",e=>{
+  if(e.key==="/"&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$("detail").open&&!e.target.matches("input,select,textarea")){
+    e.preventDefault();
+    $("searchbox").focus();
+  }
+});
+
+let toastTimer;
+function notify(message){
+  const box=$("toast");
+  ($("detail").open ? $("detail") : document.body).append(box);
+  box.textContent=message;
+  box.hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>box.hidden=true,2200);
+}
+function saveButton(p){
+  const btn=action("","bookmark",()=>{
+    if(saved.has(p.id)) saved.delete(p.id); else saved.add(p.id);
+    try { localStorage.setItem(storageKey,JSON.stringify([...saved])); }
+    catch { notify("Browser storage unavailable. Changes last for this visit."); }
+    refresh();
+    $("savedCount").textContent=saved.size;
+    if (state.has("saved")) render();
+    else document.querySelectorAll(".card .bookmark").forEach(b=>{
+      if(b.dataset.id===p.id) refresh(b);
+    });
+  },"bookmark");
+  btn.dataset.id=p.id;
+  function refresh(b=btn) {
+    pressed(b,saved.has(p.id));
+    b.title=(saved.has(p.id)?"Remove from saved · ":"Save · ")+p.method;
+    b.setAttribute("aria-label",b.title);
+  }
+  refresh();
+  return btn;
+}
+function meta(p) {
+  const line=el("div","meta");
+  line.append(p.venue,el("span","dot"),String(p.year));
+  return line;
+}
+function tags(p,all=false) {
+  const group=el("div","tags");
+  const names = p.sections.map(k=>labels[k]||k);
+  if(!all){
+    const primary = p.sections.find(s=>topics[state.get("category")]?.includes(s))
+      || p.sections.find(s=>s.startsWith("application-")) || p.sections[0];
+    names.length=0;
+    if(primary) names.push(labels[primary]||primary);
+  }
+  if(p.support && p.support!=="unspecified") names.push(titleCase(p.support));
+  if(all && p.training) names.push(titleCase(p.training));
+  if(!names.length) names.push(p.code?.scope==="benchmark"?"Benchmark":"Reference");
+  for (const text of names) group.append(el("span","tag",text));
+  return group;
+}
+function card(p){
+  const result=el("article","card"),head=el("div","card-head"),identity=el("div","identity");
+  const h=el("h2");
+  h.append(action(p.method,"open",()=>showPaper(p)));
+  identity.append(h,meta(p));
+  head.append(tile(p),identity,saveButton(p));
+  const foot=el("div","card-foot"),links=el("div","links");
+  links.append(external(p.url,"Read "+p.method,"file"));
+  if(p.code) links.append(external(p.code.url,p.method+" · "+p.code.label,"github"));
+  else if(p.project) links.append(external(p.project,p.method+" project","arrow"));
+  foot.append(tags(p),links);
+  result.append(head,el("p","title",p.title),foot);
+  return result;
+}
+
+function filtered() {
+  const query=(state.get("q")||"").trim().toLowerCase().split(/\s+/);
+  const keys=topics[state.get("category")]||[];
+  const sort=state.get("sort");
+  const records=papers.filter(p=>{
+    if(state.has("saved")&&!saved.has(p.id)) return false;
+    if(state.has("code")&&!p.code || state.has("core")&&!p.framework) return false;
+    if(keys.length&&!p.sections.some(k=>keys.includes(k))) return false;
+    if(state.has("year")&&!p.first_public.startsWith(state.get("year"))) return false;
+    if(state.has("topic")&&!p.sections.includes(state.get("topic"))) return false;
+    if(state.has("section")&&!p.survey_sections?.includes(state.get("section"))) return false;
+    if(state.has("evidence")&&!p.framework?.evidence.includes(state.get("evidence"))) return false;
+    for(const key of ["venue","support","training"]) if(state.has(key)&&p[key]!==state.get(key)) return false;
+    return query.every(q=>lookup.get(p.id).includes(q));
+  });
+  const term=query.join(" ");
+  const exact=p=>p.method.toLowerCase()===term || p.id===term || p.id.split(":")[1]===term;
+  return records.sort((a,b)=>{
+    if(!sort && term && exact(a)!==exact(b)) return exact(a)?-1:1;
+    if(sort==="az") return a.method.localeCompare(b.method,"en");
+    const featured=sort?0:Number(!!b.featured)-Number(!!a.featured);
+    const date=a.first_public.localeCompare(b.first_public)||a.id.localeCompare(b.id);
+    return featured||(sort==="old"?date:-date);
+  });
+}
+function render() {
+  const onlySaved=state.has("saved"),list=state.get("view")==="list";
+  $("savedCount").textContent=saved.size;
+  pressed($("saved"),onlySaved);
+  pressed($("explore"),!onlySaved);
+  pressed($("cards"),!list);
+  pressed($("rows"),list);
+  $("sort").value=state.get("sort")||"";
+  const query=state.get("q")||"";
+  if($("searchbox").value!==query) $("searchbox").value=query;
+  $("codeOnly").checked=state.has("code");
+  core.checked=state.has("core");
+  for(const btn of $("topics").children) pressed(btn,btn.dataset.topic===(state.get("category")||""));
+  for(const key of Object.keys(facets)) $("f-"+key).value=state.get(key)||"";
+  const count=[...Object.keys(facets),"core"].filter(k=>state.has(k)).length;
+  $("filterCount").hidden=!count;
+  $("filterCount").textContent=count;
+  $("results").dataset.state=state.toString();
+  matches=filtered();
+  const active=count||query||state.has("category")||state.has("code");
+  $("status").textContent=matches.length+(onlySaved?" saved":"")+(matches.length===1?" paper":" papers");
+  $("status").parentElement.hidden=!active&&!onlySaved;
+  $("clear").hidden=!active;
+  $("results").classList.toggle("list",list);
+  $("results").replaceChildren(...matches.slice(0,limit).map(card));
+  if(!matches.length){
+    const empty=el("div","empty");
+    const firstSave=onlySaved&&!saved.size;
+    empty.append(el("h2","",firstSave?"No saved papers yet":"No matching papers"),
+      el("p","",firstSave?"Use the bookmark icon to keep papers in this browser.":"Try a broader search or remove a filter."),
+      action(firstSave?"Explore papers":"Reset filters","reset", firstSave?()=>update({saved:""}):clearFilters));
+    $("results").append(empty);
+  }
+  $("more").hidden=limit>=matches.length;
+  $("more").textContent="Show more papers";
+  $("progress").textContent=matches.length ? "Showing "+Math.min(limit,matches.length)+" of "+matches.length : "";
+}
+
+function showPaper(p) {
+  const next = new URLSearchParams(state);
+  next.set("paper",p.id);
+  history.pushState({fromExplorer:true},"",route(next));
+  detailView(p);
+}
+function closeDetail(){
+  if(history.state?.fromExplorer) history.back();
+  else {
+    history.replaceState(null,"",route(state));
+    $("detail").close();
+  }
+}
+function detailView(p){
+  const dialog=$("detail"), content=$("content");
+  const head=el("div","detail-head"), identity=el("div","identity");
+  identity.append(el("h2","",p.method),meta(p));
+  head.append(tile(p),identity,saveButton(p),action("Close","close",closeDetail,"close"));
+  const title=el("h2","",p.title);
+  title.id="paperTitle";
+  const actions=el("div","actions");
+  const paper=external(p.url,"Read paper","file",true);
+  paper.className="primary";
+  actions.append(paper);
+  if(p.code) actions.append(external(p.code.url,"Official code","github",true));
+  else if(p.project) actions.append(external(p.project,"Project page","arrow",true));
+  const copy=action("Copy link","",async()=>{
+    const share = offline ? p.url : route(new URLSearchParams({paper:p.id})).href;
+    try {
+      await navigator.clipboard.writeText(share);
+      notify("Paper link copied");
+    } catch { window.prompt("Copy this link",share); }
+  });
+  copy.prepend(icon("link"));
+  actions.append(copy);
+  content.replaceChildren(head,title,el("p","",p.summary),tags(p,true),actions);
+  content.append(el("p","meta","First public "+p.first_public+" · "+p.id));
+  if(p.publication_note) content.append(el("p","",p.publication_note));
+  if(p.framework){
+    const profile=el("section"), dl=el("dl");
+    for(const [key,label] of Object.entries(dimensions)) {
+      dl.append(el("dt","",label),el("dd","",p.framework[key].join(", ")||"—"));
+    }
+    profile.append(el("h3","","4+1+3 method profile"),dl,el("h3","","Explore the same survey section"));
+    for(const key of p.survey_sections){
+      profile.append(action("§V-"+key+" · "+sections[key],"",()=>{
+        dialog.close();
+        state=new URLSearchParams();
+        update({section:key});
+        setPanel(true);
+        $("tools").scrollIntoView();
+      }));
+    }
+    content.append(profile);
+  }
+  if(!dialog.open) dialog.showModal();
+  dialog.scrollTop=0;
+}
+$("detail").oncancel=e=>{e.preventDefault();closeDetail()};
+$("detail").onclick=e=>{if(e.target===$("detail"))closeDetail()};
+function restore(){
+  state=params();
+  const id=state.get("paper");
+  for(const [key,[,options]] of Object.entries(facets)){
+    if(!options.some(([value])=>value===state.get(key))) state.delete(key);
+  }
+  if(!Object.keys(topics).includes(state.get("category"))) state.delete("category");
+  if(!["az","old","new"].includes(state.get("sort"))) state.delete("sort");
+  state.delete("paper");
+  if(!byId.has(id)) $("detail").close();
+  if(state.toString()!==$("results").dataset.state) render();
+  if(byId.has(id)) detailView(byId.get(id));
+  if(Object.keys(facets).some(k=>state.has(k))||state.has("core")) setPanel(true);
+}
+document.querySelector(".skip").onclick=e=>{e.preventDefault(); $("searchbox").focus();};
+window.addEventListener("popstate",restore);
+restore();

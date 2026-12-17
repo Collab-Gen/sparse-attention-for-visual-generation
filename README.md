@@ -7,6 +7,7 @@
 </p>
 
 <p align="center">
+  <a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/"><img height="22" alt="Open the interactive paper explorer" src="https://img.shields.io/badge/Explore-papers-E34C20?style=flat"></a>
   <a href="https://arxiv.org/abs/2611.21029v1"><img height="22" alt="arXiv 2611.21029v1" src="https://img.shields.io/badge/arXiv-2611.21029v1-B31B1B?style=flat&amp;logo=arxiv&amp;logoColor=white"></a>
   <a href="https://arxiv.org/pdf/2611.21029v1"><img height="22" alt="Download the public v1 PDF" src="https://img.shields.io/badge/Survey-PDF-245C9E?style=flat"></a>
 </p>
@@ -30,6 +31,8 @@
 On the same H100, two masks that skip about 56% of query–key pairs deliver **0.37×** and **1.24×** end-to-end speedup. [Compare the measurements](#hunyuanvideo-results) or [explore the framework](#the-413-framework) to see how tile layout, memory traffic and scheduling affect speed.
 
 ![From local image attention to tile-aware video attention and cluster-based execution](assets/sparse-attention-timeline.png)
+
+[Explore the collection](https://collab-gen.github.io/sparse-attention-for-visual-generation/) by topic, date, venue or survey section. Open a paper to see its profile and share a direct link. Bookmarks stay in your browser.
 
 ## News
 

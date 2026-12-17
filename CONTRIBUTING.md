@@ -50,4 +50,16 @@ Edit prose in [README.md](README.md) and [docs/guide.md](docs/guide.md) outside 
 
 The [catalog workflow](.github/workflows/catalog.yml) checks generated files, metadata, internal links and tests on pushes and pull requests. Checks run offline after Python setup. External URLs are validated for format. Verify destination content manually.
 
+## Paper explorer
+
+The [interactive explorer](https://collab-gen.github.io/sparse-attention-for-visual-generation/) uses the same catalog and survey taxonomy as the Markdown pages. Edit [the HTML template](site/index.html), [styles](site/styles.css) or [JavaScript](site/app.js) and run the following command from the repository root.
+
+```bash
+python3 -B -m scripts.build_site
+```
+
+Open `_site/index.html` in a browser. The file bundles the data, styles and JavaScript and can be read offline. External links need a network connection. Saved papers use browser storage. The colored tile icons identify entries visually and do not represent measured attention masks.
+
+The [Pages workflow](.github/workflows/pages.yml) checks the catalog and builds a fresh artifact on changes to the site, data, generator or guide. It publishes only the generated page. Changes to the preview branch `site/paper-explorer` publish to the same URL as `main`. Retire the preview trigger when moving maintenance to `main`.
+
 [↑ Back to top](#contributing)
