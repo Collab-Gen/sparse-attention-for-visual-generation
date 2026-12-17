@@ -102,16 +102,13 @@ function external(url, label, glyph, full=false) {
   return a;
 }
 
-// Decorative sparse grid rendered once per viewport size, independent of the paper data.
-function drawWave() {
-  const canvas = $("wave");
-  const w = canvas.clientWidth, h = canvas.clientHeight, scale = Math.min(devicePixelRatio, 2);
-  canvas.width = w * scale;
-  canvas.height = h * scale;
-  const c = canvas.getContext("2d");
-  c.scale(scale*w/640,scale*h/300);
-  let seed = 2026;
+// Decorative sparse grid that stays on the right at rest and disperses full-width & downward on scroll (>700px).
+const waveColors = ["#8e8980", "#f48444", "#eb4b15"];
+const waveBuckets = [[], [], []];
+{
+  let seed = 2026, dSeed = 4096;
   const noise = () => (seed = Math.imul(1664525,seed) + 1013904223 >>> 0) / 4294967296;
+  const drift = () => (dSeed = Math.imul(1664525,dSeed) + 1013904223 >>> 0) / 4294967296;
   for (let i=0;i<79;i++) {
     const v=i/78;
     for(let j=0;j<110;j++) {
@@ -124,13 +121,87 @@ function drawWave() {
       if(noise()>density+.08) continue;
       const scatter = Math.pow(noise(),9)*60*(1.2-density);
       const size=1+noise()*2.8+v*1.2;
-      c.fillStyle = noise() < .14 ? "#8e8980" : (noise()<.34 ? "#f48444":"#eb4b15");
-      c.globalAlpha = Math.max(0,Math.min(1,edge*(.24+v*.58+noise()*.32)));
-      c.fillRect(x+(noise()-.5)*scatter,y+(noise()-.5)*scatter,size,size);
+      const bucket = noise() < .14 ? 0 : (noise()<.34 ? 1 : 2);
+      const alpha = Math.max(0,Math.min(1,edge*(.24+v*.58+noise()*.32)));
+      const px = x+(noise()-.5)*scatter, py = y+(noise()-.5)*scatter;
+      // Fan across the full viewport width without clamping to the edges so particles exit naturally.
+      const targetX = (px/640)*.88 + .06 + (drift()-.5)*.68;
+      const drop = (Math.pow(drift(), 1.15) * .96 - .08) * (.55 + .45*(py/300) + .2*(1-density));
+      waveBuckets[bucket].push(px,py,size,alpha,targetX,drop);
     }
   }
 }
-new ResizeObserver(drawWave).observe($("wave"));
+const opaqueWave = window.matchMedia("(min-width: 701px)");
+const mediumWave = window.matchMedia("(max-width: 850px)");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let waveW = 0, waveH = 0, waveScale = 1, waveLast = -1, waveFrame = 0;
+function waveProgress() {
+  if (!opaqueWave.matches || reducedMotion.matches) return 0;
+  const hero = document.querySelector(".hero");
+  const range = Math.max(320, (hero?.offsetHeight || 260) * 1.65);
+  return Math.max(0, Math.min(1, window.scrollY / range));
+}
+function drawWave(force=false) {
+  waveFrame = 0;
+  const canvas = $("wave");
+  const w = canvas.clientWidth, h = canvas.clientHeight, scale = Math.min(devicePixelRatio || 1, 2);
+  if (!w || !h) return;
+  const resized = w !== waveW || h !== waveH || scale !== waveScale;
+  const progress = waveProgress();
+  if (!force && !resized && Math.abs(progress - waveLast) < .002) return;
+  if (resized) {
+    waveW = w; waveH = h; waveScale = scale;
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+  }
+  waveLast = progress;
+  const hero = canvas.parentElement;
+  const heroW = hero?.clientWidth || w;
+  const heroH = hero?.clientHeight || h;
+  const restW = !opaqueWave.matches ? w
+    : mediumWave.matches ? Math.min(heroW * .46, Math.max(180, heroW - 405))
+    : heroW * .49;
+  const restH = !opaqueWave.matches ? h : heroH * .96;
+  const heroLeft = (w - heroW) / 2;
+  const restX = !opaqueWave.matches ? 0 : (w + heroW * 1.06) / 2 - restW;
+  const extraH = Math.max(0, h - restH);
+  const sx = restW / 640, sy = restH / 300;
+  const c = canvas.getContext("2d");
+  c.setTransform(scale,0,0,scale,0,0);
+  c.clearRect(0,0,w,h);
+  const spread = progress * (1.35 - .35 * progress);
+  const fade = 1 - .66 * progress;
+  const shrink = 1 - .14 * progress;
+  const edgeFadeH = Math.max(40, h * .18);
+  for (let b=0; b<3; b++) {
+    const pts = waveBuckets[b];
+    c.fillStyle = waveColors[b];
+    for (let i=0; i<pts.length; i+=6) {
+      const rx = restX + pts[i] * sx;
+      const ry = pts[i+1] * sy;
+      const curX = spread ? rx + (pts[i+4] * w - rx) * spread : rx;
+      const curY = spread ? ry + pts[i+5] * extraH * spread : ry;
+      if (curX < -8 || curX > w + 8 || curY < -8 || curY > h) continue;
+      const inTitle = spread && curX > heroLeft && curX < restX;
+      const leftSoft = inTitle ? .58 + .42 * ((curX - heroLeft) / Math.max(1, restX - heroLeft)) : 1;
+      const belowSoft = spread && curY > restH ? .72 : 1;
+      const bottomFade = spread && curY > h - edgeFadeH ? Math.max(0, (h - curY) / edgeFadeH) : 1;
+      const a = pts[i+3] * fade * leftSoft * belowSoft * bottomFade;
+      if (a <= .01) continue;
+      c.globalAlpha = a;
+      c.fillRect(curX, curY, pts[i+2] * sx * shrink, pts[i+2] * sy * shrink);
+    }
+  }
+}
+function queueWave() {
+  if (!waveFrame) waveFrame = requestAnimationFrame(() => drawWave());
+}
+new ResizeObserver(() => drawWave(true)).observe($("wave"));
+window.addEventListener("scroll", queueWave, {passive:true});
+window.addEventListener("pageshow", () => drawWave(true));
+opaqueWave.addEventListener?.("change", () => drawWave(true));
+mediumWave.addEventListener?.("change", () => drawWave(true));
+reducedMotion.addEventListener?.("change", () => drawWave(true));
 
 // Hash routing also lets a downloaded copy filter papers without a server.
 const offline = location.protocol === "file:";

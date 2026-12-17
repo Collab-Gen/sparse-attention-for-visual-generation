@@ -12,6 +12,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body, h1, h2, p, dl, dd { margin: 0; }
+html { overflow-x: clip; }
 button, input, select { font: inherit; color: inherit; background: none; border: 0; padding: 0; }
 button, a, select, summary, .check, .check input { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
@@ -29,6 +30,7 @@ select + .icon { display: none; }
   select + .icon { display: block; }
 }
 .wrap { width: min(1180px, 89%); margin: 0 auto; }
+main.wrap { position: relative; isolation: isolate; }
 header { border-bottom: 1px solid var(--border); }
 .top, .brand, nav, nav > *, .stats, .stats span, .toolbar, .field, .quick, #topics, .check, .results-bar,
 .card-head, .card-foot, .links, .links a, .actions, .actions a, .actions button, .views button, footer, .detail-head { display: flex; align-items: center; }
@@ -45,8 +47,8 @@ nav button[aria-pressed=true]::after { content: ""; position: absolute; inset: a
 .divider { width: 1px; height: 20px; background: var(--border); }
 .github { gap: 8px; }
 .github .icon { width: 20px; height: 20px; }
-.hero { position: relative; padding: 50px 0 43px; isolation: isolate; }
-#wave { position: absolute; z-index: -1; right: -3%; top: 2%; width: 49%; height: 96%; pointer-events: none; }
+.hero { position: relative; padding: 50px 0 43px; }
+#wave { position: absolute; z-index: -1; left: 50%; transform: translateX(-50%); top: 2%; width: 100vw; height: min(230%, 620px); pointer-events: none; }
 .eyebrow { font: 600 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; color: #c54015; letter-spacing: 1.8px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
 .eyebrow::before { content:""; width: 25px; height: 2px; background: var(--orange); }
 h1 { font: 400 clamp(43px, 4.9vw, 68px)/1.015 Georgia, "Times New Roman", serif; letter-spacing: -.049em; margin: 17px 0 25px; }
@@ -198,7 +200,6 @@ dd { margin: 0; }
   .hero { padding: 37px 0; }
   /* Keep phone sizing fluid and meet the desktop minimum of 43px at 850px. */
   h1 { font-size: clamp(30px, 8.8vw, calc(34.5px + 1vw)); }
-  #wave { width: min(46%, calc(100% - 405px)); }
   .panel-catalog, .panel-profile { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .panel-catalog label:last-child { grid-column: span 2; }
   .toolbar { flex-wrap: wrap; }
@@ -219,7 +220,7 @@ dd { margin: 0; }
   nav > * { gap: 3px; }
   nav .github .icon { width: 18px; }
   .hero { padding: 32px 0 28px; }
-  #wave { width: 68%; height: 61%; right: -5%; top: 9%; opacity: .38; mask-image: linear-gradient(to right, transparent 29%, black 96%); }
+  #wave { left: auto; transform: none; width: 68%; height: 61%; right: -5%; top: 9%; opacity: .38; mask-image: linear-gradient(to right, transparent 29%, black 96%); }
   h1 { margin: 14px 0 21px; line-height: 1.075; }
   .eyebrow { font-size: 10px; }
   .stats { font-size: 12px; gap: 11px; }
