@@ -325,7 +325,7 @@ function renderPagination(total) {
       button.disabled=true;
     }
     numbers.append(button);
-    select.add(new Option("Page "+i+" of "+pages,i));
+    select.add(new Option(i+" of "+pages,i));
   }
   select.value=String(page);
   return start;
