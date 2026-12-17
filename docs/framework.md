@@ -180,7 +180,7 @@ Each entry lists the auxiliary mechanisms and system details documented for that
 | [ClusterAttention](https://arxiv.org/abs/2608.26965) | **Reuse or correction** · pooled<br>**Execution** · tiling |
 | [CogView](https://arxiv.org/abs/2105.13290) | **Organization** · stride-remapping |
 | [Compact Attention](https://arxiv.org/abs/2508.12969) | — |
-| [DALL·E](https://arxiv.org/abs/2102.12092)<br>[Project only](https://github.com/openai/DALL-E) | — |
+| [DALL·E](https://arxiv.org/abs/2102.12092)<br>[Project](https://github.com/openai/DALL-E) | — |
 | [DFSAttn](https://arxiv.org/abs/2605.23445)<br>[Code](https://github.com/jessica-hujie/DFSAttn) | **Reuse or correction** · mask-reuse<br>**Execution** · tiling |
 | [Direct3D-S2](https://arxiv.org/abs/2505.17412)<br>[Code](https://github.com/DreamTechAI/Direct3D-S2) | — |
 | [DiSC](https://arxiv.org/abs/2605.25798) | **Reuse or correction** · mask-reuse<br>**Organization** · bank-mapping<br>**Execution** · kernel |
@@ -203,7 +203,7 @@ Each entry lists the auxiliary mechanisms and system details documented for that
 | [FAST-AR](https://arxiv.org/abs/2602.01801) | **Execution** · mixed-precision |
 | [FG-Attn](https://arxiv.org/abs/2509.16518) | **Organization** · list<br>**Execution** · query-grouping, cost-dispatch, persistent<br>**Dataflow** · cooperative-gather, asynchronous |
 | [FlashOmni](https://arxiv.org/abs/2509.25401) | **Reuse or correction** · output-reuse<br>**Organization** · symbols<br>**Execution** · kernel |
-| [Focused Forcing](https://arxiv.org/abs/2605.18346)<br>[Project only](https://github.com/caipeiliang2004/Focused-Forcing) | — |
+| [Focused Forcing](https://arxiv.org/abs/2605.18346)<br>[Project](https://github.com/caipeiliang2004/Focused-Forcing) | — |
 | [FPSAttention](https://arxiv.org/abs/2506.04648) | **Execution** · mixed-precision, tiling |
 | [FVAttn](https://arxiv.org/abs/2607.16190) | **Execution** · migration, cost-dispatch |
 | [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922)<br>[Code](https://github.com/SHI-Labs/NATTEN) | **Organization** · implicit<br>**Execution** · query-grouping, tiling |
@@ -240,15 +240,15 @@ Each entry lists the auxiliary mechanisms and system details documented for that
 | [MoGA](https://arxiv.org/abs/2510.18692) | **Organization** · packing, permutation<br>**Execution** · kernel |
 | [MotionCraft](https://arxiv.org/abs/2608.08553) | — |
 | [MSC](https://arxiv.org/abs/2412.09828) | — |
-| [NUWA-Infinity](https://arxiv.org/abs/2207.09814)<br>[Project only](https://github.com/microsoft/NUWA) | — |
-| [NÜWA](https://arxiv.org/abs/2111.12417)<br>[Project only](https://github.com/microsoft/NUWA) | — |
+| [NUWA-Infinity](https://arxiv.org/abs/2207.09814)<br>[Project](https://github.com/microsoft/NUWA) | — |
+| [NÜWA](https://arxiv.org/abs/2111.12417)<br>[Project](https://github.com/microsoft/NUWA) | — |
 | [Open-Sora](https://arxiv.org/abs/2412.20404)<br>[Code](https://github.com/hpcaitech/Open-Sora) | — |
 | [Open-Sora Plan](https://arxiv.org/abs/2412.00131)<br>[Code](https://github.com/PKU-YuanGroup/Open-Sora-Plan) | — |
 | [PAROAttention](https://arxiv.org/abs/2506.16054)<br>[Code](https://github.com/jamescsq47/PAROAtten) | **Reuse or correction** · mask-reuse<br>**Organization** · bitmap, permutation<br>**Execution** · mixed-precision, tiling<br>**Dataflow** · prefetch, double-buffering |
 | [PASA](https://arxiv.org/abs/2604.12219) | **Reuse or correction** · taylor<br>**Execution** · kernel<br>**Dataflow** · prefetch, warp-specialization |
 | [PISA](https://arxiv.org/abs/2602.01077)<br>[Code](https://github.com/xie-lab-ml/piecewise-sparse-attention) | **Reuse or correction** · taylor<br>**Organization** · packing<br>**Execution** · kernel<br>**Dataflow** · coalesced |
 | [PSA](https://arxiv.org/abs/2512.04025)<br>[Code](https://github.com/ziplab/Pyramid-Sparse-Attention) | **Reuse or correction** · pooled<br>**Execution** · tiling |
-| [QuantSparse](https://arxiv.org/abs/2509.23681)<br>[Project only](https://github.com/wlfeng0509/QuantSparse) | **Reuse or correction** · residual<br>**Execution** · mixed-precision |
+| [QuantSparse](https://arxiv.org/abs/2509.23681)<br>[Project](https://github.com/wlfeng0509/QuantSparse) | **Reuse or correction** · residual<br>**Execution** · mixed-precision |
 
 </details>
 
@@ -278,8 +278,8 @@ Each entry lists the auxiliary mechanisms and system details documented for that
 | [Sparse Forcing](https://arxiv.org/abs/2604.21221) | **Execution** · kernel |
 | [Sparse Sinkhorn](https://arxiv.org/abs/2002.11296) | — |
 | [Sparse Transformer](https://arxiv.org/abs/1904.10509)<br>[Code](https://github.com/openai/sparse_attention) | **Organization** · permutation<br>**Execution** · kernel |
-| [Sparse-vDiT](https://arxiv.org/abs/2506.03065)<br>[Project only](https://github.com/Peyton-Chen/Sparse-vDiT) | **Reuse or correction** · fallback<br>**Execution** · kernel, batching |
-| [SparsePR](https://arxiv.org/abs/2608.18484)<br>[Project only](https://github.com/PardisTaghavi/SparsePR) | **Reuse or correction** · low-rank |
+| [Sparse-vDiT](https://arxiv.org/abs/2506.03065)<br>[Project](https://github.com/Peyton-Chen/Sparse-vDiT) | **Reuse or correction** · fallback<br>**Execution** · kernel, batching |
+| [SparsePR](https://arxiv.org/abs/2608.18484)<br>[Project](https://github.com/PardisTaghavi/SparsePR) | **Reuse or correction** · low-rank |
 | [SparVAR](https://arxiv.org/abs/2602.04361)<br>[Code](https://github.com/CAS-CLab/SparVAR) | **Reuse or correction** · residual<br>**Execution** · kernel, tiling |
 | [STA](https://arxiv.org/abs/2502.04507)<br>[Code](https://github.com/hao-ai-lab/FastVideo) | **Organization** · implicit, permutation<br>**Execution** · tiling, kernel<br>**Dataflow** · asynchronous, warp-specialization |
 | [SVG](https://arxiv.org/abs/2502.01776)<br>[Code](https://github.com/svg-project/Sparse-VideoGen) | **Organization** · permutation<br>**Execution** · kernel |

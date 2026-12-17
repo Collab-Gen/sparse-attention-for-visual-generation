@@ -140,11 +140,11 @@ Distillation can shorten the sampling trajectory. Caching reuses intermediate re
 
 **Count pairs and tiles separately.** Logical sparsity is one minus the number of retained pairs divided by the number of admissible pairs. For causal attention, future keys are already excluded from the denominator. In the figure, both supports retain 16 pairs. With 2 × 2 tiles, the scattered mask touches 14 tiles (56 positions) and the aligned mask touches four (16 positions).
 
-| Part | Dimensions | Questions to ask |
-| --- | --- | --- |
-| **4 · Support construction** | Source, evidence construction, granularity, support specification | What information is available? How is it turned into decision evidence? Are connections selected per token, block, cluster, frame, or chunk? Which rule produces the final support? |
-| **1 · Auxiliary mechanisms** | Reuse and correction | What can be carried into a later evaluation? How are omitted contributions or changes to normalization approximated? |
-| **3 · System implementation** | Data organization, execution, dataflow | How are connections and tensors represented? How is work partitioned and scheduled? How are operands accessed and transfers overlapped with computation? |
+| Part | Dimensions and questions |
+| --- | --- |
+| **4 · Support construction** | **Source, evidence construction, granularity, support specification**<br>What information is available? How is it turned into decision evidence? Are connections selected per token, block, cluster, frame, or chunk? Which rule produces the final support? |
+| **1 · Auxiliary mechanisms** | **Reuse and correction**<br>What can be carried into a later evaluation? How are omitted contributions or changes to normalization approximated? |
+| **3 · System implementation** | **Data organization, execution, dataflow**<br>How are connections and tensors represented? How is work partitioned and scheduled? How are operands accessed and transfers overlapped with computation? |
 
 The algorithm sections are organized by whether support depends on runtime content. Training requirements are a separate property. For example, [Image Transformer][paper:arxiv:1802.05751] trains with prescribed windows, while [LVSA][paper:arxiv:2605.31057] applies a prescribed temporal pattern without retraining. [DraftAttention][paper:arxiv:2505.14708] builds a mask from the current sample at inference, while [VSA][paper:arxiv:2505.13389] trains with content-dependent sparse support.
 
@@ -456,11 +456,11 @@ The runtime must construct support and organize the resulting work. [DSV][paper:
 
 ### General sparse execution
 
-| System dimension | Common optimizations | Examples |
-| --- | --- | --- |
-| Data organization | Sparse index lists, implicit indexing, stride remapping, and bank mapping | [BSA][paper:arxiv:2509.01085], [Log-linear Sparse Attention][paper:arxiv:2512.16615], [Sliding Tile Attention][paper:arxiv:2502.04507], [Generalized Neighborhood Attention][paper:arxiv:2504.16922], [CogView][paper:arxiv:2105.13290], [DiSC][paper:arxiv:2605.25798] |
-| Execution | Specialized and fused operators, tiled work, sparse mixed precision, batching, and persistent scheduling | [Jenga][paper:arxiv:2505.16864], [FlashOmni][paper:arxiv:2509.25401], [PISA][paper:arxiv:2602.01077], [FPSAttention][paper:arxiv:2506.04648], [PAROAttention][paper:arxiv:2506.16054], [PSA][paper:arxiv:2512.04025], [GRAT][paper:arxiv:2505.14687], [SPADE][paper:arxiv:2608.03335], [FG-Attn][paper:arxiv:2509.16518] |
-| Dataflow | Cooperative gathers, selective communication, prefetching, asynchronous transfer, double buffering, and warp specialization | [DSA][paper:venue:iclr-2026-dsa], [FG-Attn][paper:arxiv:2509.16518], [ReWorld][paper:arxiv:2608.23565], [Veda][paper:arxiv:2605.30325], [PAROAttention][paper:arxiv:2506.16054], [Sliding Tile Attention][paper:arxiv:2502.04507], [PASA][paper:arxiv:2604.12219] |
+| System dimension | Optimizations and examples |
+| --- | --- |
+| Data organization | Sparse index lists, implicit indexing, stride remapping, and bank mapping<br>[BSA][paper:arxiv:2509.01085], [Log-linear Sparse Attention][paper:arxiv:2512.16615], [Sliding Tile Attention][paper:arxiv:2502.04507], [Generalized Neighborhood Attention][paper:arxiv:2504.16922], [CogView][paper:arxiv:2105.13290], [DiSC][paper:arxiv:2605.25798] |
+| Execution | Specialized and fused operators, tiled work, sparse mixed precision, batching, and persistent scheduling<br>[Jenga][paper:arxiv:2505.16864], [FlashOmni][paper:arxiv:2509.25401], [PISA][paper:arxiv:2602.01077], [FPSAttention][paper:arxiv:2506.04648], [PAROAttention][paper:arxiv:2506.16054], [PSA][paper:arxiv:2512.04025], [GRAT][paper:arxiv:2505.14687], [SPADE][paper:arxiv:2608.03335], [FG-Attn][paper:arxiv:2509.16518] |
+| Dataflow | Cooperative gathers, selective communication, prefetching, asynchronous transfer, double buffering, and warp specialization<br>[DSA][paper:venue:iclr-2026-dsa], [FG-Attn][paper:arxiv:2509.16518], [ReWorld][paper:arxiv:2608.23565], [Veda][paper:arxiv:2605.30325], [PAROAttention][paper:arxiv:2506.16054], [Sliding Tile Attention][paper:arxiv:2502.04507], [PASA][paper:arxiv:2604.12219] |
 
 <details>
 <summary>Compare system implementations (Table IV)</summary>
@@ -501,13 +501,13 @@ Compare generation quality and speed under matched conditions. Fix the backbone,
 
 ### Generation quality
 
-| Task | Benchmarks in Table V | What to measure |
-| --- | --- | --- |
-| Text-to-image | [GenEval][paper:arxiv:2310.11513], [T2I-CompBench][paper:arxiv:2307.06350] | Objects, counts, attributes, spatial relations and composition |
-| Text- and image-to-video | [VBench][paper:arxiv:2311.17982], [VBench++][paper:arxiv:2411.13503], [T2V-CompBench][paper:arxiv:2407.14505] | Visual quality, motion, temporal consistency and prompt alignment |
-| Long and autoregressive video | [VBench-Long][paper:arxiv:2411.13503] | Subject and motion consistency over long rollouts |
-| World models | [ViewBench (ViewRoPE)][paper:arxiv:2602.07854] | Revisit fidelity, loop closure and geometric drift |
-| Video editing | [EditVerseBench][paper:arxiv:2509.20360], [FiVE-Bench][paper:arxiv:2503.13684] | Edit accuracy, source preservation and temporal quality |
+| Task | Benchmarks in Table V and what to measure |
+| --- | --- |
+| Text-to-image | [GenEval][paper:arxiv:2310.11513], [T2I-CompBench][paper:arxiv:2307.06350]<br>Objects, counts, attributes, spatial relations and composition |
+| Text- and image-to-video | [VBench][paper:arxiv:2311.17982], [VBench++][paper:arxiv:2411.13503], [T2V-CompBench][paper:arxiv:2407.14505]<br>Visual quality, motion, temporal consistency and prompt alignment |
+| Long and autoregressive video | [VBench-Long][paper:arxiv:2411.13503]<br>Subject and motion consistency over long rollouts |
+| World models | [ViewBench (ViewRoPE)][paper:arxiv:2602.07854]<br>Revisit fidelity, loop closure and geometric drift |
+| Video editing | [EditVerseBench][paper:arxiv:2509.20360], [FiVE-Bench][paper:arxiv:2503.13684]<br>Edit accuracy, source preservation and temporal quality |
 
 Use PSNR, SSIM or LPIPS with paired references or dense outputs. FID and FVD compare feature distributions, while IS measures classifier confidence and sample diversity. CLIPScore measures text alignment, and Chamfer distance compares point sets for 3D and 4D tasks.
 

@@ -223,13 +223,16 @@ def venue(paper):
     return cell(f"{paper['venue']} {paper['year']}")
 
 
-def resource(paper):
+def resource(paper, compact=False):
     if "code" in paper:
         code = paper["code"]
-        return link(code["label"], code["url"])
+        # A long, unbroken repository name widens the entire table on small screens.
+        if compact or re.search(r"[a-zA-Z0-9_]{19,}", code["label"]):
+            return link("Code" if compact else "View code", code["url"])
+        return "Code · " + link(code["label"], code["url"])
     if "project" in paper:
-        return link("Project only", paper["project"])
-    return "—"
+        return link("Project", paper["project"])
+    return ""
 
 
 def navigation(page):
@@ -270,10 +273,8 @@ def paper_table(records, featured=False):
         if featured:
             label, idea = p["featured"]["name"], p["featured"]["note"]
         description = cell(idea)
-        if "code" in p:
-            description += "<br>Code · " + resource(p)
-        elif "project" in p:
-            description += "<br>" + resource(p)
+        if release := resource(p):
+            description += "<br>" + release
         lines.append(f"| {link(label, paper_url(p))}<br>{venue(p)} | {description} |")
     return lines
 
@@ -284,10 +285,8 @@ def catalog_table(records):
         info = [f"**{cell(p['method'])}**", venue(p)]
         if "publication_note" in p:
             info.append(cell(p["publication_note"]))
-        if "code" in p:
-            info.append(link("Code", p["code"]["url"]))
-        elif "project" in p:
-            info.append(link("Project", p["project"]))
+        if release := resource(p, compact=True):
+            info.append(release)
         lines.append(f"| {'<br>'.join(info)} | {link(p['title'], paper_url(p))}<br>{cell(p['summary'])} |")
     return lines
 
@@ -402,10 +401,8 @@ def profile_table(records, systems):
         tags = {k: ", ".join(v) or "—" for k, v in p["framework"].items()}
         method = link(p["method"], paper_url(p))
         if systems:
-            if "code" in p:
-                method += "<br>" + link("Code", p["code"]["url"])
-            elif "project" in p:
-                method += "<br>" + resource(p)
+            if release := resource(p, compact=True):
+                method += "<br>" + release
             details = "<br>".join(
                 f"**{label}** · {tags[key]}" for key, label in (
                     ("auxiliary", "Reuse or correction"), ("organization", "Organization"),

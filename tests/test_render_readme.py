@@ -137,6 +137,7 @@ class ReadmeTests(unittest.TestCase):
             section = doc.split("## " + title + "\n", 1)[1].split("\n## ", 1)[0]
             for p in group:
                 self.assertIn(renderer.link(p["method"], renderer.paper_url(p)), section)
+                self.assertIn(p["code"]["url"], section)
 
     def test_grouped_tables_preserve_order_and_coverage(self):
         def rows(page):
