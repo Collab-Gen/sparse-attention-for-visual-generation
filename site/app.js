@@ -23,22 +23,36 @@ const dimensions = {
   source:"Source", evidence:"Evidence", granularity:"Unit", selection:"Selection",
   auxiliary:"Reuse or correction", organization:"Organization", execution:"Execution", dataflow:"Dataflow"
 };
-const unique = list => [...new Set(list.filter(Boolean))].sort();
+const unique = (list, compare) => [...new Set(list.filter(Boolean))].sort(compare);
+const venueOrder = new Intl.Collator("en", {sensitivity:"base"});
 const titleCase = s => s.charAt(0).toUpperCase() + s.slice(1);
 const pairs = values => values.map(v => [v, titleCase(v)]);
+const sectionLabel = key => "§V-" + key + " · " + sections[key];
+const fallbackTag = p => p.code?.scope==="benchmark" ? "Benchmark" : "Reference";
 const facets = {
   year: ["First public year", pairs(unique(papers.map(p => p.first_public.slice(0,4))).reverse())],
-  venue: ["Venue", pairs(unique(papers.map(p => p.venue)))],
+  venue: ["Venue", unique(papers.map(p => p.venue), venueOrder.compare).map(v => [v,v])],
   topic: ["Reading guide topic", unique(papers.flatMap(p => p.sections)).map(k => [k,labels[k] || k])],
-  section: ["Survey section", Object.entries(sections).map(([k,v]) => [k, "§V-" + k + " · " + v])],
+  section: ["Survey section", Object.keys(sections).map(k => [k,sectionLabel(k)])],
   support: ["Support", pairs(unique(papers.map(p => p.support)))],
   training: ["Training", pairs(unique(papers.map(p => p.training)))],
   evidence: ["Evidence", pairs(unique(papers.flatMap(p => p.framework?.evidence || [])))]
 };
 const lookup = new Map(papers.map(p => [p.id, [
-  p.method, p.title, p.id, p.summary, p.venue, p.year, p.featured?.name, p.code?.label,
-  ...p.sections.map(k=>labels[k]), ...Object.values(p.framework || {}).flat()
+  p.method, p.title, p.id, p.summary, p.venue, p.year, p.first_public, p.publication_note,
+  p.support, p.training, p.featured?.name, p.code?.label,
+  ...p.sections.map(k=>labels[k]||k), ...(p.survey_sections||[]).map(sectionLabel),
+  ...Object.values(p.framework || {}).flat(),
+  !p.sections.length && (!p.support || p.support==="unspecified") ? fallbackTag(p) : ""
 ].join(" ").toLowerCase()]));
+
+// Normalize for matching only. Keep the original text in the input and shared URL.
+function searchToken(token) {
+  const arxiv=token.match(/^(?:(?:https?:\/\/)?(?:www\.|export\.)?arxiv\.org\/(?:abs|pdf|html)\/|arxiv:)?(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?\/?(?:[?#].*)?$/);
+  if(arxiv) return "arxiv:"+arxiv[1];
+  // Match a whole group (V-A) or a subsection (V-A1) using the displayed label.
+  return token.replace(/^§?v-([a-z]\d*)$/, "§v-$1");
+}
 const pageSize = 30;
 const storageKey = "collab-gen.sparse-attention.saved";
 let saved = new Set();
@@ -124,6 +138,27 @@ function route(values) {
   return url;
 }
 let state = params();
+let searchTimer;
+function cancelSearchSync() {
+  clearTimeout(searchTimer);
+  searchTimer=undefined;
+}
+function writeHistory(method,values,entry=null) {
+  try {
+    history[method](entry,"",route(values));
+    return true;
+  } catch(error) {
+    // WebKit can rate-limit both operations. Keep the in-memory UI usable.
+    if(error.name!=="SecurityError") throw error;
+    return false;
+  }
+}
+function syncListUrl() {
+  cancelSearchSync();
+  if(params().toString()===state.toString()) return true;
+  return writeHistory("replaceState",state);
+}
+
 const pressed = (node, active) => node.setAttribute("aria-pressed",String(active));
 function update(patch, reset=true) {
   for (const [key,value] of Object.entries(patch)) {
@@ -131,7 +166,10 @@ function update(patch, reset=true) {
     else state.delete(key);
   }
   if(reset) state.delete("page");
-  history.replaceState(null,"",route(state));
+  if("q" in patch){
+    cancelSearchSync();
+    searchTimer=setTimeout(syncListUrl,300);
+  } else syncListUrl();
   render();
 }
 function clearFilters() {
@@ -185,9 +223,11 @@ toTop.onclick=()=>{
   $("home").focus({preventScroll:true});
 };
 function goToPage(page) {
+  // Finish a pending search before creating a Back destination.
+  syncListUrl();
   if(page===1) state.delete("page");
   else state.set("page",page);
-  history.pushState(null,"",route(state));
+  writeHistory("pushState",state);
   render();
   $("tools").scrollIntoView({block:"start"});
   $("results").querySelector(".open")?.focus({preventScroll:true});
@@ -246,7 +286,7 @@ function tags(p,all=false) {
   }
   if(p.support && p.support!=="unspecified") names.push(titleCase(p.support));
   if(all && p.training) names.push(titleCase(p.training));
-  if(!names.length) names.push(p.code?.scope==="benchmark"?"Benchmark":"Reference");
+  if(!names.length) names.push(fallbackTag(p));
   for (const text of names) group.append(el("span","tag",text));
   return group;
 }
@@ -266,7 +306,7 @@ function card(p){
 }
 
 function filtered() {
-  const query=(state.get("q")||"").trim().toLowerCase().split(/\s+/);
+  const query=(state.get("q")||"").trim().toLowerCase().split(/\s+/).map(searchToken);
   const keys=topics[state.get("category")]||[];
   const sort=state.get("sort");
   const records=papers.filter(p=>{
@@ -302,7 +342,7 @@ function renderPagination(total) {
       if(value) values.set("page",value);
       else values.delete("page");
     }
-    history.replaceState(history.state,"",route(urlParams));
+    writeHistory("replaceState",urlParams,history.state);
   }
   const start=(page-1)*pageSize;
   const end=Math.min(start+pageSize,total);
@@ -370,20 +410,20 @@ function render() {
 function showPaper(p) {
   const next = new URLSearchParams(state);
   next.set("paper",p.id);
-  history.pushState({fromExplorer:true},"",route(next));
+  if(syncListUrl()) writeHistory("pushState",next,{fromExplorer:true});
   detailView(p);
 }
 function closeDetail(){
-  if(history.state?.fromExplorer) history.back();
+  if(history.state?.fromExplorer && params().has("paper")) history.back();
   else {
-    history.replaceState(null,"",route(state));
+    syncListUrl();
     $("detail").close();
   }
 }
 function detailView(p){
   const dialog=$("detail"), content=$("content");
   const head=el("div","detail-head"), identity=el("div","identity");
-  identity.append(el("h2","",p.method),meta(p));
+  identity.append(el("div","method",p.method),meta(p));
   head.append(identity,saveButton(p),action("Close","close",closeDetail,"close"));
   const title=el("h2","",p.title);
   title.id="paperTitle";
@@ -403,6 +443,7 @@ function detailView(p){
   copy.prepend(icon("link"));
   actions.append(copy);
   content.replaceChildren(head,title,el("p","",p.summary),tags(p,true),actions);
+  dialog.setAttribute("aria-labelledby",title.id);
   content.append(el("p","meta","First public "+p.first_public+" · "+p.id));
   if(p.publication_note) content.append(el("p","",p.publication_note));
   if(p.framework){
@@ -412,7 +453,7 @@ function detailView(p){
     }
     profile.append(el("h3","","4+1+3 method profile"),dl,el("h3","","Explore the same survey section"));
     for(const key of p.survey_sections){
-      profile.append(action("§V-"+key+" · "+sections[key],"",()=>{
+      profile.append(action(sectionLabel(key),"",()=>{
         dialog.close();
         state=new URLSearchParams();
         update({section:key});
@@ -428,6 +469,7 @@ function detailView(p){
 $("detail").oncancel=e=>{e.preventDefault();closeDetail()};
 $("detail").onclick=e=>{if(e.target===$("detail"))closeDetail()};
 function restore(){
+  cancelSearchSync();
   state=params();
   const id=state.get("paper");
   for(const [key,[,options]] of Object.entries(facets)){
@@ -443,4 +485,7 @@ function restore(){
 }
 document.querySelector(".skip").onclick=e=>{e.preventDefault(); $("searchbox").focus();};
 window.addEventListener("popstate",restore);
+window.addEventListener("pagehide",()=>{
+  if(searchTimer!==undefined) syncListUrl();
+});
 restore();
