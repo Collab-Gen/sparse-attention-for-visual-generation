@@ -39,7 +39,7 @@ const lookup = new Map(papers.map(p => [p.id, [
   p.method, p.title, p.id, p.summary, p.venue, p.year, p.featured?.name, p.code?.label,
   ...p.sections.map(k=>labels[k]), ...Object.values(p.framework || {}).flat()
 ].join(" ").toLowerCase()]));
-const pageSize = 12;
+const pageSize = 30;
 const storageKey = "collab-gen.sparse-attention.saved";
 let saved = new Set();
 try {
