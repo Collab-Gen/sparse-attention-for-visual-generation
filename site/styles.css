@@ -123,7 +123,23 @@ h2 { font-size: 20px; letter-spacing: -.65px; font-weight: 600; line-height: 1.2
 .page-picker svg { position: absolute; right: 10px; top: 12px; pointer-events: none; }
 #progress { display: block; font-size: 13px; color: var(--muted); margin-top: 10px; }
 footer { border-top: 1px solid var(--border); padding: 28px 0 38px; font-size: 13px; color: var(--muted); gap: 20px; flex-wrap: wrap; }
-footer span { margin-right: auto; }
+footer > span { margin-right: auto; }
+#toTop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  width: 44px;
+  height: 50px;
+  border: 1px solid #dfe2e5;
+  border-radius: 9px;
+  background: white;
+  color: var(--ink);
+  font-weight: 500;
+  line-height: 1.2;
+}
 body:has(dialog[open]) { overflow: hidden; }
 dialog { width: min(640px,94%); max-height: 90dvh; padding: 0; color: var(--ink); border: 0; border-radius: 18px; box-shadow: 0 28px 95px #171a1933; }
 dialog::backdrop { background: rgb(24 27 26 / 42%); }
@@ -143,10 +159,10 @@ dd { margin: 0; }
 #content section button { display: block; text-align: left; font-size: 14px; margin-top: 8px; color: #b13812; }
 #toast { position: fixed; z-index: 4; bottom: 25px; left: 50%; transform: translateX(-50%); min-width: 200px; max-width: 92%; background: var(--ink); color: white; padding: 10px 18px; font-size: 14px; text-align: center; border-radius: 10px; }
 @media (hover:hover) {
-  #pagination button:enabled:hover, #pageSelect:hover { background: #efefeb; border-color: #bcbdb5; }
+  #pagination button:enabled:hover, #pageSelect:hover, #toTop:hover { background: #efefeb; border-color: #bcbdb5; }
   .card:hover { border-color: #bcbdb5; box-shadow: 0 5px 20px #25251c09; }
   .bookmark:hover,.close:hover,.links a:hover, .views button:hover, .field:not(.search):hover, #topics [aria-pressed=false]:hover { background: #efefeb; }
-  nav > a:hover, nav button:hover, footer a:hover, footer button:hover, .links a:hover, .open:hover { color: #c34218; }
+  nav > a:hover, nav button:hover, footer a:hover, .links a:hover, .open:hover { color: #c34218; }
 }
 @media(max-width:1080px) {
   .wrap { width: 92%; }
@@ -213,7 +229,8 @@ dd { margin: 0; }
   #paperTitle { font-size: 25px; }
   .detail-head { gap: 6px; }
   footer { gap: 14px; }
-  footer span { width: 100%; }
+  footer > span { width: 100%; }
+  #toTop { margin-left: auto; }
 }
 @media(max-width:390px) {
   .brand { font-size: 15px; }
@@ -228,6 +245,7 @@ dd { margin: 0; }
 }
 
 @media(max-width:369px) {
+  footer { column-gap: 8px; }
   #topics button, .quick .check { font-size: 10.5px; }
   .toolbar { gap: 5px; }
   .views button { width: 29px; }
