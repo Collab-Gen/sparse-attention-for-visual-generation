@@ -153,11 +153,6 @@ for (const [key,[name,options]] of Object.entries(facets)) {
   label.append(select,icon("chevron"));
   $("panel").append(label);
 }
-const coreLabel=el("label","check"), core=el("input");
-core.type="checkbox";
-core.onchange=()=>update({core:core.checked?"1":""});
-coreLabel.append(core,"Core profiles only");
-$("panel").append(coreLabel);
 for (const topic of Object.keys(topics)) {
   const key=topic==="All papers" ? "" : topic;
   const btn=action(topic,"",()=>update({category:key}));
@@ -169,6 +164,7 @@ $("coreTotal").textContent=papers.filter(p=>p.framework).length;
 $("codeTotal").textContent=papers.filter(p=>p.code).length;
 $("searchbox").oninput=e=>update({q:e.target.value});
 $("codeOnly").onchange=e=>update({code:e.target.checked?"1":""});
+$("coreOnly").onchange=e=>update({core:e.target.checked?"1":""});
 $("filters").onclick=()=>setPanel($("panel").hidden);
 $("sort").onchange=e=>update({sort:e.target.value});
 $("clear").onclick=clearFilters;
@@ -346,16 +342,16 @@ function render() {
   const query=state.get("q")||"";
   if($("searchbox").value!==query) $("searchbox").value=query;
   $("codeOnly").checked=state.has("code");
-  core.checked=state.has("core");
+  $("coreOnly").checked=state.has("core");
   for(const btn of $("topics").children) pressed(btn,btn.dataset.topic===(state.get("category")||""));
   for(const key of Object.keys(facets)) $("f-"+key).value=state.get(key)||"";
-  const count=[...Object.keys(facets),"core"].filter(k=>state.has(k)).length;
+  const count=Object.keys(facets).filter(k=>state.has(k)).length;
   $("filterCount").hidden=!count;
   $("filterCount").textContent=count;
   const matches=filtered();
   const start=renderPagination(matches.length);
   $("results").dataset.state=state.toString();
-  const active=count||query||state.has("category")||state.has("code");
+  const active=count||query||state.has("category")||state.has("code")||state.has("core");
   $("status").textContent=matches.length+(onlySaved?" saved":"")+(matches.length===1?" paper":" papers");
   $("status").parentElement.hidden=!active&&!onlySaved;
   $("clear").hidden=!active;
@@ -443,7 +439,7 @@ function restore(){
   if(!byId.has(id)) $("detail").close();
   if(state.toString()!==$("results").dataset.state) render();
   if(byId.has(id)) detailView(byId.get(id));
-  if(Object.keys(facets).some(k=>state.has(k))||state.has("core")) setPanel(true);
+  if(Object.keys(facets).some(k=>state.has(k))) setPanel(true);
 }
 document.querySelector(".skip").onclick=e=>{e.preventDefault(); $("searchbox").focus();};
 window.addEventListener("popstate",restore);
