@@ -8,14 +8,14 @@
   <div class="pattern-layout">
     <div id="patternList" role="group" aria-label="Support patterns"></div>
     <div class="compact-picker">
-      <button id="prevPattern" aria-label="Previous pattern">←</button>
+      <button type="button" id="prevPattern" aria-label="Previous pattern">←</button>
       <label class="lab-select"><select id="patternSelect" aria-label="Support pattern"></select><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></label>
-      <button id="nextPattern" aria-label="Next pattern">→</button>
+      <button type="button" id="nextPattern" aria-label="Next pattern">→</button>
     </div>
     <div class="lab-card pattern-card">
       <div class="panel-title">
         <h2 id="maskName"></h2>
-        <button id="resetMask" class="text-action">Reset</button>
+        <button type="button" id="resetMask" class="text-action">Reset</button>
       </div>
       <div class="mask-layout">
         <div class="matrix">
@@ -26,7 +26,7 @@
         </div>
         <div class="mask-options">
           <p id="maskInfo"></p>
-          <button id="patternPaper" class="paper-link"></button>
+          <button type="button" id="patternPaper" class="paper-link"></button>
           <div class="mask-controls">
             <div class="control-pair">
               <label>Tokens<span class="lab-select"><select id="tokens"><option>16</option><option selected>32</option><option>64</option></select><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></span></label>
@@ -63,7 +63,7 @@
   <div class="source-row">
     <div class="source-tabs" role="group" aria-label="Measurement source" id="sources"></div>
     <span>Each source uses its own dense baseline.</span>
-    <button id="csv" class="lab-button">Download CSV ↓</button>
+    <button type="button" id="csv" class="lab-button">Download CSV ↓</button>
   </div>
   <div class="bench-layout">
     <div class="lab-card plot-card">
@@ -80,7 +80,7 @@
       <h2>Compare settings</h2>
       <div id="compareOptions"></div>
       <div id="comparison" aria-live="polite"></div>
-      <button class="paper-link" id="sourcePaper"></button>
+      <button type="button" class="paper-link" id="sourcePaper"></button>
     </div>
   </div>
   <div class="lab-card measurements">

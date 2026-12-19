@@ -8,6 +8,7 @@ function initLabs(){
   for(const id of ["explore","patterns","benchmarks","saved"]){
     $(id).onclick=()=>{
       if($(id).getAttribute("aria-pressed")==="true") return;
+      cancelScrollTop();
       syncListUrl();
       // Remember the library in this history entry, never in the shared lab URL.
       const library=Object.keys(engines).includes(state.get("tab"))
@@ -84,7 +85,14 @@ function paintMask(canvas,mask,n,tile,overlay){
 
 function initPatterns(){
   const canvas=$("mask"),range=$("level"),picker=$("patternSelect");
-  let current,mask,n,tile,cell;
+  const inspectHint="Hover, tap or use the arrow keys to inspect a pair.";
+  let current,mask,n,tile,cell,pinned=false;
+  function clearCell(){
+    cell=null;
+    pinned=false;
+    $("cellMarker").hidden=true;
+    $("cellReadout").textContent=inspectHint;
+  }
   function choose(p){
     if(p===current) return;
     update({pattern:p.id,level:""},false);
@@ -119,20 +127,40 @@ function initPatterns(){
     marker.hidden=false;
     marker.style.cssText="width:"+100/n+"%;height:"+100/n+"%;left:"+100*k/n+"%;top:"+100*q/n+"%";
   }
-  function point(e){
+  function coordsOf(e){
     const rect=canvas.getBoundingClientRect();
-    inspect(Math.floor((e.clientY-rect.top)*n/rect.height),Math.floor((e.clientX-rect.left)*n/rect.width));
+    return [Math.floor((e.clientY-rect.top)*n/rect.height),Math.floor((e.clientX-rect.left)*n/rect.width)];
   }
-  canvas.onpointermove=point;
-  canvas.onpointerdown=point;
+  canvas.onpointermove=e=>{
+    if(pinned || e.pointerType==="touch") return;
+    inspect(...coordsOf(e));
+  };
+  canvas.onpointerleave=()=>{if(!pinned) clearCell()};
+  canvas.onpointerdown=e=>{
+    const [q,k]=coordsOf(e);
+    if(q<0||k<0||q>=n||k>=n) return;
+    if(pinned && cell && cell[0]===q && cell[1]===k){
+      pinned=false;
+      if(e.pointerType==="touch") clearCell();
+    } else {
+      pinned=true;
+      inspect(q,k);
+    }
+  };
   canvas.onkeydown=e=>{
+    if(e.key==="Escape" && (pinned || cell)){
+      e.preventDefault();
+      clearCell();
+      return;
+    }
     const delta={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];
     if(!delta) return;
     e.preventDefault();
+    pinned=true;
     const [q,k]=cell||[0,0];
     inspect(q+delta[0],k+delta[1]);
   };
-  canvas.onfocus=()=>{if(!cell) inspect(0,0)};
+  canvas.onfocus=()=>{if(!cell){pinned=true;inspect(0,0);}};
   function draw(){
     const level=Number(range.value);
     mask=buildMask(current.id,n,level,tile);
@@ -171,22 +199,26 @@ function initPatterns(){
     $("maskName").textContent=current.name;
     $("maskInfo").textContent=current.description;
     $("levelName").textContent=current.control;
+    const rawLevel=state.get("level");
+    const parsedLevel=rawLevel!==null && /^\d+$/.test(rawLevel.trim()) ? Number(rawLevel) : NaN;
+    const limit=maxLevel(current,n);
     range.min=current.min;
-    range.max=maxLevel(current,n);
-    range.value=state.get("level")||current.value;
+    range.max=limit;
+    range.value=Number.isInteger(parsedLevel) ? Math.min(limit,Math.max(current.min,parsedLevel)) : current.value;
     if(state.has("level") && state.get("level")!==range.value){
-      // Keep shared links in sync with the slider after a grid size change.
-      state.set("level",range.value);
+      // Keep shared links in sync with the slider after a grid size change or invalid level.
       const url=params();
-      url.set("level",range.value);
+      if(Number.isInteger(parsedLevel)){
+        state.set("level",range.value);
+        url.set("level",range.value);
+      } else {
+        state.delete("level");
+        url.delete("level");
+      }
       writeHistory("replaceState",url,history.state);
     }
     paperLink($("patternPaper"),current.source,"Related paper · ");
-    if(current!==previousPattern || n!==previousSize){
-      cell=null;
-      $("cellMarker").hidden=true;
-      $("cellReadout").textContent="Hover, tap or use the arrow keys to inspect a pair.";
-    }
+    if(current!==previousPattern || n!==previousSize) clearCell();
     draw();
   };
 }
@@ -207,8 +239,11 @@ function downloadResults(){
   const link=el("a");
   link.href=URL.createObjectURL(new Blob([lines.join("\r\n")+"\r\n"],{type:"text/csv;charset=utf-8"}));
   link.download="hunyuanvideo.csv";
+  document.body.append(link);
   link.click();
+  link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  notify("Downloaded hunyuanvideo.csv");
 }
 function initBenchmarks(){
   const sources=[...new Set(benchmarks.map(r=>r.source_id))];
@@ -386,7 +421,10 @@ function initBenchmarks(){
     metric=metrics.slice(0,3).find(m=>m.key===state.get("metric"))||metrics[2];
     axis.value=metric.key;
     // Default to a pair from the same paper, ordered as in Table VII.
-    const setting=(key,fallback)=>rows[Number(state.get(key)??fallback)]||rows[fallback];
+    const setting=(key,fallback)=>{
+      const raw=state.get(key);
+      return raw!==null && /^\d+$/.test(raw.trim()) && rows[Number(raw)] || rows[fallback];
+    };
     a=setting("a",rows.length-1);
     b=setting("b",rows.length-2);
     if(a===b) b=rows.find(r=>r!==a);

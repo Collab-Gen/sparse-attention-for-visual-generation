@@ -189,6 +189,7 @@ dd { margin: 0; }
 }
 @media(max-width:1080px) {
   .wrap { width: 92%; }
+  nav { gap: 22px; }
   #results:not(.list) { grid-template-columns: repeat(2,minmax(0,1fr)); }
   #topics button { padding: 6px 11px; }
   #topics { gap: 6px; }
@@ -205,7 +206,6 @@ dd { margin: 0; }
   .toolbar { flex-wrap: wrap; }
   .search { flex: 1 0 100%; }
   .views { margin-left: auto; }
-  nav { gap: 19px; }
   .card { padding: 17px; }
 }
 @media(max-width:700px) {
@@ -214,9 +214,7 @@ dd { margin: 0; }
   .wrap { width: 90%; }
   .brand { font-size: 17px; gap: 6px; }
   .brand svg { width: 24px; }
-  .top { height: 60px; }
-  nav { font-size: 13px; gap: 14px; }
-  .github span, .divider, #saved .icon, kbd { display: none; }
+  kbd { display: none; }
   nav > * { gap: 3px; }
   nav .github .icon { width: 18px; }
   .hero { padding: 32px 0 28px; }
@@ -260,7 +258,6 @@ dd { margin: 0; }
 }
 @media(max-width:390px) {
   .brand { font-size: 15px; }
-  nav { gap: 10px; }
   .stats { font-size: 11px; }
   .stats span + span { padding-left: 8px; }
   .field { padding: 0 8px; }
@@ -278,7 +275,6 @@ dd { margin: 0; }
   .brand svg { width: 20px; }
   .brand { font-size: 14px; }
   #filters { gap: 5px; padding: 0 6px; }
-  nav { gap: 7px; font-size: 12px; }
   .search input::placeholder { font-size: 12px; }
   .sort select { padding: 0 20px 0 7px; }
   .sort svg { right: 4px; }

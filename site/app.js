@@ -330,7 +330,19 @@ $("clearSaved").onclick=()=>{
 $("cards").onclick=()=>update({view:""},false);
 $("rows").onclick=()=>update({view:"list"},false);
 const labs=initLabs();
-$("home").onclick=e=>{e.preventDefault();state=new URLSearchParams();update({});setPanel(false)};
+$("home").onclick=e=>{
+  e.preventDefault();
+  cancelScrollTop();
+  const fromLab=$("library").hidden;
+  if(state.toString()){
+    syncListUrl();
+    state=new URLSearchParams();
+    writeHistory(fromLab ? "pushState" : "replaceState", state);
+    render();
+  }
+  setPanel(false);
+  window.scrollTo(0,0);
+};
 const toTop=$("toTop");
 function updateToTop(){
   const hidden=window.scrollY<240;
@@ -338,11 +350,40 @@ function updateToTop(){
 }
 window.addEventListener("scroll",updateToTop,{passive:true});
 window.addEventListener("pageshow",updateToTop);
+let scrollTopFrame=0;
+function cancelScrollTop(){
+  if(!scrollTopFrame) return;
+  cancelAnimationFrame(scrollTopFrame);
+  scrollTopFrame=0;
+}
+for(const ev of ["wheel","touchstart","mousedown"]) window.addEventListener(ev,cancelScrollTop,{passive:true});
+window.addEventListener("keydown",e=>{
+  if(["ArrowUp","ArrowDown","PageUp","PageDown","Home","End"," "].includes(e.key)) cancelScrollTop();
+});
 toTop.onclick=()=>{
-  window.scrollTo(0,0);
-  $("home").focus({preventScroll:true});
+  cancelScrollTop();
+  const start=window.scrollY;
+  if(reducedMotion.matches || start<=0){
+    window.scrollTo(0,0);
+    $("home").focus({preventScroll:true});
+    return;
+  }
+  const duration=Math.min(340,Math.max(180,start*0.14));
+  const begin=performance.now();
+  function step(now){
+    const t=Math.min(1,(now-begin)/duration);
+    const eased=1-Math.pow(1-t,3);
+    window.scrollTo(0,Math.round(start*(1-eased)));
+    if(t<1) scrollTopFrame=requestAnimationFrame(step);
+    else {
+      scrollTopFrame=0;
+      $("home").focus({preventScroll:true});
+    }
+  }
+  scrollTopFrame=requestAnimationFrame(step);
 };
 function goToPage(page) {
+  cancelScrollTop();
   // Finish a pending search before creating a Back destination.
   syncListUrl();
   if(page===1) state.delete("page");
@@ -663,6 +704,7 @@ function detailView(p){
 $("detail").oncancel=e=>{e.preventDefault();closeDetail()};
 $("detail").onclick=e=>{if(e.target===$("detail"))closeDetail()};
 function restore(){
+  cancelScrollTop();
   cancelSearchSync();
   state=params();
   labs.cleanUrl();
