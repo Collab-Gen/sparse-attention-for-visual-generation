@@ -180,11 +180,8 @@ def link(label, url):
     return f"[{label}](<{url}>)" if "(" in url or ")" in url else f"[{label}]({url})"
 
 
-def render_results(papers):
-    lines = [
-        "| Method | Setting | Sparsity | Model FLOPs reduction | End-to-end speedup | ΔVBench (pp) | Source |",
-        "| --- | --- | ---: | ---: | ---: | ---: | --- |",
-    ]
+def load_results(papers):
+    results = []
     seen = set()
     with RESULTS.open(encoding="utf-8", newline="") as stream:
         for row in csv.DictReader(stream, strict=True):
@@ -208,14 +205,27 @@ def render_results(papers):
                 and 0 < speedup < math.inf and -100 <= delta <= 100
             ):
                 raise ValueError(f"{method}: invalid result for {setting}")
-            paper = papers[source]
-            label = paper.get("method", source)
-            lines.append(
-                f"| {cell(method)} | {cell(setting)} | {sparsity:.2f}% | {flops:.2f}× | "
-                f"{speedup:.2f}× | {delta:+.1f} | {link(label, paper_url(paper))} |"
-            )
-    if not seen:
+            results.append(dict(row, source_id=source, sparsity_pct=sparsity,
+                                model_flops_reduction=flops, end_to_end_speedup=speedup,
+                                delta_vbench_pp=delta))
+    if not results:
         raise ValueError("No HunyuanVideo results")
+    return results
+
+
+def render_results(papers):
+    lines = [
+        "| Method | Setting | Sparsity | Model FLOPs reduction | End-to-end speedup | ΔVBench (pp) | Source |",
+        "| --- | --- | ---: | ---: | ---: | ---: | --- |",
+    ]
+    for row in load_results(papers):
+        paper = papers[row["source_id"]]
+        label = paper.get("method", row["source_id"])
+        lines.append(
+            f"| {cell(row['method'])} | {cell(row['setting'])} | {row['sparsity_pct']:.2f}% | "
+            f"{row['model_flops_reduction']:.2f}× | {row['end_to_end_speedup']:.2f}× | "
+            f"{row['delta_vbench_pp']:+.1f} | {link(label, paper_url(paper))} |"
+        )
     return lines
 
 

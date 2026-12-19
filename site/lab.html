@@ -1,0 +1,94 @@
+<section class="lab" id="patternLab" aria-labelledby="patternsTitle" hidden>
+  <div class="lab-header">
+    <div><div class="eyebrow">Survey · Figure 5</div>
+      <h1 id="patternsTitle" tabindex="-1">Attention <em>patterns</em></h1>
+    </div>
+    <p>Explore 14 ways to connect queries and keys. Adjust the mask, then see how many tiles a block kernel would touch.</p>
+  </div>
+  <div class="pattern-layout">
+    <div id="patternList" role="group" aria-label="Support patterns"></div>
+    <div class="compact-picker">
+      <button id="prevPattern" aria-label="Previous pattern">←</button>
+      <label class="lab-select"><select id="patternSelect" aria-label="Support pattern"></select><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></label>
+      <button id="nextPattern" aria-label="Next pattern">→</button>
+    </div>
+    <div class="lab-card pattern-card">
+      <div class="panel-title">
+        <h2 id="maskName"></h2>
+        <button id="resetMask" class="text-action">Reset</button>
+      </div>
+      <div class="mask-layout">
+        <div class="matrix">
+          <div class="axis-x">Keys →</div>
+          <div class="axis-y">Queries →</div>
+          <div class="matrix-plot"><canvas id="mask" width="1024" height="1024" tabindex="0" role="img" aria-describedby="cellReadout"></canvas><span id="cellMarker" hidden></span></div>
+          <div id="cellReadout" role="status"></div>
+        </div>
+        <div class="mask-options">
+          <p id="maskInfo"></p>
+          <button id="patternPaper" class="paper-link"></button>
+          <div class="mask-controls">
+            <div class="control-pair">
+              <label>Tokens<span class="lab-select"><select id="tokens"><option>16</option><option selected>32</option><option>64</option></select><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></span></label>
+              <label>Tile size<span class="lab-select"><select id="tile"><option value="2">2 × 2</option><option value="4" selected>4 × 4</option><option value="8">8 × 8</option></select><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></span></label>
+            </div>
+            <label class="range-label" for="level"><span id="levelName"></span><output id="levelValue" for="level"></output></label>
+            <input type="range" id="level">
+            <label class="check"><input id="footprint" type="checkbox"> Highlight touched tiles</label>
+          </div>
+          <div class="key" aria-label="Mask legend">
+            <span><i></i>Primary</span><span><i></i>Structural</span>
+            <span><i></i>Auxiliary</span><span><i></i>Skipped</span>
+          </div>
+        </div>
+      </div>
+      <div class="mask-stats" aria-live="polite">
+        <div>Logical sparsity<strong id="sparsity"></strong></div>
+        <div>Retained pairs<strong id="kept"></strong></div>
+        <div>Tiles touched<strong id="tiles"></strong></div>
+      </div>
+      <p class="lab-note" id="emptyRowNote" role="status" hidden></p>
+      <p class="lab-note" id="tileNote"></p>
+    </div>
+  </div>
+  <p class="lab-note">These are illustrative masks with synthetic routing decisions. Each occupied tile counts once, even if only one pair survives. Tile counts do not predict measured speedup.</p>
+</section>
+<section class="lab" id="benchmarkLab" aria-labelledby="benchmarksTitle" hidden>
+  <div class="lab-header">
+    <div><div class="eyebrow">Survey · Table VII</div>
+      <h1 id="benchmarksTitle" tabindex="-1">HunyuanVideo <em>benchmarks</em></h1>
+    </div>
+    <p>720p text-to-video on one H100. Sparse attention is applied at every denoising step, without FP8.</p>
+  </div>
+  <div class="source-row">
+    <div class="source-tabs" role="group" aria-label="Measurement source" id="sources"></div>
+    <span>Each source uses its own dense baseline.</span>
+    <button id="csv" class="lab-button">Download CSV ↓</button>
+  </div>
+  <div class="bench-layout">
+    <div class="lab-card plot-card">
+      <div class="panel-title">
+        <h2>Quality trade-offs</h2>
+        <label class="lab-select"><select id="metric" aria-label="Horizontal axis"></select><svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></label>
+      </div>
+      <div class="plot-y">ΔVBench (pp) ↑</div>
+      <div id="plot" role="group" aria-label="Select a measurement"></div>
+      <div id="plotX"></div>
+      <p class="lab-note" id="plotNote"></p>
+    </div>
+    <div class="lab-card comparison">
+      <h2>Compare settings</h2>
+      <div id="compareOptions"></div>
+      <div id="comparison" aria-live="polite"></div>
+      <button class="paper-link" id="sourcePaper"></button>
+    </div>
+  </div>
+  <div class="lab-card measurements">
+    <div class="panel-title"><h2>Reported measurements</h2><span id="measurementCount"></span></div>
+    <div class="table-wrap"><table id="measurements">
+      <thead><tr><th scope="col">Method</th><th scope="col">Setting</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </div>
+  <p class="lab-note">Speedup and model FLOPs reduction are dense-to-sparse ratios. A speedup below 1× means slower generation. ΔVBench is sparse minus dense in percentage points. The CSV includes both sources.</p>
+</section>

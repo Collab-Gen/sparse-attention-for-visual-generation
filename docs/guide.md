@@ -170,6 +170,8 @@ This table highlights the mechanisms selected for Table III. A dash marks an unl
 
 ## Support patterns
 
+[Explore all 14 patterns](https://collab-gen.github.io/sparse-attention-for-visual-generation/?tab=patterns). Change the window or routing budget and highlight the touched tiles. The interactive masks illustrate the rules with synthetic inputs.
+
 ![Fourteen support patterns including sliding windows, axial attention, radial bands, cluster routing and hashing](../assets/support-patterns.png)
 
 Rows are queries and columns are keys. Pale cells are skipped. Blue shows primary support, dark gray marks structural connections, and orange shows auxiliary or long-range links. A pattern shows which pairs survive. To understand the execution cost, also check how the rows and columns are laid out.
@@ -526,6 +528,8 @@ The broader collection includes [MS-COCO][paper:arxiv:1405.0312], [EvalCrafter][
 Let **α** be the fraction of dense generation time spent in the replaced kernels, **r** their aggregate speedup, and **ω** the extra time outside them divided by dense generation time. If the remaining work is unchanged, end-to-end speedup is **1 / (1 − α + α/r + ω)**. Acceleration requires **α(1 − 1/r) > ω**. Count fused selection costs inside the kernel timing only once.
 
 ### HunyuanVideo results
+
+[Open the benchmark dashboard](https://collab-gen.github.io/sparse-attention-for-visual-generation/?tab=benchmarks) to compare settings within the same source and inspect speed, FLOPs, sparsity and quality together.
 
 Table VII compares five methods on [HunyuanVideo][paper:arxiv:2412.03603] at **720p on one H100**. The configurations use sparse attention at every denoising step without FP8. The [CSV](../data/hunyuanvideo.csv) contains measurements reported by [STA][paper:arxiv:2502.04507] and [SVG2][paper:arxiv:2505.18875]. Compare each row with the dense baseline **in its own source**. FLOPs reduction and speedup are dense-to-sparse ratios. ΔVBench is sparse minus dense in percentage points.
 

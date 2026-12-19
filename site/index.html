@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Find papers, compare sparse attention methods and discover official implementations for visual generation. A companion to the algorithm–system co-design survey.">
+  <meta name="description" content="Find papers and code, explore 14 sparse attention patterns and compare HunyuanVideo measurements from the algorithm–system co-design survey.">
   <title>Sparse Attention for Visual Generation · Collab-Gen</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23e84a22' d='M1 1h8v8H1zM12 1h8v8h-8zM1 12h8v8H1zM12 12h8v8h-8zM23 12h8v8h-8zM12 23h8v8h-8zM23 23h8v8h-8z'/%3E%3C/svg%3E">
   <style>/* STYLE */</style>
@@ -34,6 +34,8 @@
   </a>
   <nav aria-label="Main">
     <button id="explore" aria-pressed="true">Explorer</button>
+    <button id="patterns" aria-pressed="false">Patterns</button>
+    <button id="benchmarks" aria-pressed="false">Benchmarks</button>
     <button id="saved" aria-pressed="false"><svg class="icon"><use href="#bookmark"/></svg> Saved <span id="savedCount">0</span></button>
     <span class="divider"></span>
     <a href="https://arxiv.org/abs/2611.21029v1" target="_blank" rel="noopener">Survey <svg class="icon small"><use href="#arrow"/></svg></a>
@@ -41,6 +43,7 @@
   </nav>
 </div></header>
 <main class="wrap">
+  <div id="library">
   <section class="hero" aria-labelledby="title">
     <canvas id="wave" aria-hidden="true"></canvas>
     <div class="eyebrow">Survey companion</div>
@@ -99,6 +102,8 @@
     </div>
     <span id="progress" role="status"></span>
   </div>
+  </div>
+  <!-- LAB -->
 </main>
 <footer class="wrap"><span>Collab-Gen · Sparse Attention for Visual Generation</span>
   <a href="https://github.com/Collab-Gen/sparse-attention-for-visual-generation/blob/main/docs/guide.md" target="_blank" rel="noopener">Reading guide ↗</a>

@@ -1,7 +1,7 @@
 "use strict";
 
 const $ = id => document.getElementById(id);
-const {papers, sections} = JSON.parse($("data").textContent);
+const {papers, sections, benchmarks} = JSON.parse($("data").textContent);
 const byId = new Map(papers.map(p => [p.id, p]));
 const labels = {
   "application-image": "Image", "application-video": "Video",
@@ -59,10 +59,15 @@ function searchToken(token) {
 }
 const pageSize = 30;
 const storageKey = "collab-gen.sparse-attention.saved";
-let saved = new Set();
-try {
-  saved = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]").filter(id => byId.has(id)));
-} catch { /* Keep the collection available in memory if storage is blocked. */ }
+let memoryOnly=false;
+function readSaved(){
+  try {
+    const ids=JSON.parse(localStorage.getItem(storageKey) || "[]");
+    if(Array.isArray(ids)) return new Set(ids.filter(id=>byId.has(id)));
+  } catch { /* Storage can be blocked or contain an invalid record. */ }
+  return null;
+}
+let saved=readSaved() ?? new Set();
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -220,6 +225,10 @@ function cancelSearchSync() {
 }
 function writeHistory(method,values,entry=null) {
   try {
+    // Lab controls and paper dialogs share the same return destination.
+    if(values.has("tab") && history.state?.library){
+      entry={library:history.state.library,...entry};
+    }
     history[method](entry,"",route(values));
     return true;
   } catch(error) {
@@ -314,16 +323,13 @@ $("exportSaved").onclick=()=>{
 $("clearSaved").onclick=()=>{
   if(!saved.size) return;
   if(!window.confirm("Remove all "+saved.size+" saved "+(saved.size===1?"paper":"papers")+" from this browser?")) return;
-  saved.clear();
-  try { localStorage.removeItem(storageKey); }
-  catch { notify("Browser storage unavailable. Changes last for this visit."); }
-  render();
-  notify("Saved papers cleared");
+  // Only remove the papers covered by the confirmation.
+  const confirmed=[...saved];
+  changeSaved(items=>confirmed.forEach(id=>items.delete(id)),true);
 };
 $("cards").onclick=()=>update({view:""},false);
 $("rows").onclick=()=>update({view:"list"},false);
-$("explore").onclick=()=>update({saved:""});
-$("saved").onclick=()=>update({saved:"1"});
+const labs=initLabs();
 $("home").onclick=e=>{e.preventDefault();state=new URLSearchParams();update({});setPanel(false)};
 const toTop=$("toTop");
 function updateToTop(){
@@ -350,6 +356,7 @@ $("pageSelect").onchange=e=>goToPage(Number(e.target.value));
 document.addEventListener("keydown",e=>{
   if(e.key==="/"&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$("detail").open&&!e.target.matches("input,select,textarea")){
     e.preventDefault();
+    if($("library").hidden) $("explore").click();
     $("searchbox").focus();
   }
 });
@@ -375,25 +382,61 @@ function formatMarkdown(p) {
   else if(p.project) parts.push("[Project]("+p.project+")");
   return parts.join(" · ");
 }
+function refreshBookmark(btn){
+  const id=btn.dataset.id, active=saved.has(id);
+  pressed(btn,active);
+  btn.title=(active?"Remove from saved · ":"Save · ")+byId.get(id).method;
+  btn.setAttribute("aria-label",btn.title);
+}
+function refreshSaved(){
+  $("savedCount").textContent=saved.size;
+  if(state.has("saved")) render();
+  document.querySelectorAll(".bookmark[data-id]").forEach(refreshBookmark);
+}
+async function changeSaved(change,clearing=false){
+  function commit(){
+    // Read inside the lock so a second writer sees the first writer's changes.
+    if(!memoryOnly) saved=readSaved() ?? saved;
+    change(saved);
+    try {
+      if(saved.size) localStorage.setItem(storageKey,JSON.stringify([...saved]));
+      else localStorage.removeItem(storageKey);
+      memoryOnly=false;
+      if(clearing) notify("Saved papers cleared");
+    } catch {
+      memoryOnly=true;
+      notify("Browser storage unavailable. Changes last for this visit.");
+    }
+    refreshSaved();
+  }
+  // Older browsers and sandboxed local previews may not provide Web Locks.
+  try {
+    if(navigator.locks) return await navigator.locks.request(storageKey,commit);
+  } catch(error){
+    if(error.name!=="SecurityError") throw error;
+  }
+  commit();
+}
+function syncSaved(){
+  if(memoryOnly) return;
+  // Read the latest snapshot even if multiple events queued in a background tab.
+  const latest=readSaved();
+  if(!latest || (latest.size===saved.size && [...latest].every(id=>saved.has(id)))) return;
+  saved=latest;
+  refreshSaved();
+}
+window.addEventListener("storage",event=>{
+  if(event.key===storageKey || event.key===null) syncSaved();
+});
+window.addEventListener("pageshow",event=>{if(event.persisted) syncSaved()});
 function saveButton(p){
   const btn=action("","bookmark",()=>{
-    if(saved.has(p.id)) saved.delete(p.id); else saved.add(p.id);
-    try { localStorage.setItem(storageKey,JSON.stringify([...saved])); }
-    catch { notify("Browser storage unavailable. Changes last for this visit."); }
-    refresh();
-    $("savedCount").textContent=saved.size;
-    if (state.has("saved")) render();
-    else document.querySelectorAll(".card .bookmark").forEach(b=>{
-      if(b.dataset.id===p.id) refresh(b);
-    });
+    // Preserve the intended action if another tab changes this paper first.
+    const remove=saved.has(p.id);
+    changeSaved(items=>remove?items.delete(p.id):items.add(p.id));
   },"bookmark");
   btn.dataset.id=p.id;
-  function refresh(b=btn) {
-    pressed(b,saved.has(p.id));
-    b.title=(saved.has(p.id)?"Remove from saved · ":"Save · ")+p.method;
-    b.setAttribute("aria-label",b.title);
-  }
-  refresh();
+  refreshBookmark(btn);
   return btn;
 }
 function meta(p) {
@@ -507,6 +550,10 @@ function render() {
   const onlySaved=state.has("saved"),list=state.get("view")==="list";
   $("savedCount").textContent=saved.size;
   pressed($("saved"),onlySaved);
+  if(labs.render()){
+    $("results").dataset.state=state.toString();
+    return;
+  }
   pressed($("explore"),!onlySaved);
   pressed($("cards"),!list);
   pressed($("rows"),list);
@@ -618,6 +665,7 @@ $("detail").onclick=e=>{if(e.target===$("detail"))closeDetail()};
 function restore(){
   cancelSearchSync();
   state=params();
+  labs.cleanUrl();
   const id=state.get("paper");
   for(const [key,[,options]] of Object.entries(facets)){
     if(!options.some(([value])=>value===state.get(key))) state.delete(key);
@@ -628,11 +676,16 @@ function restore(){
   if(!byId.has(id)) $("detail").close();
   if(state.toString()!==$("results").dataset.state) render();
   if(byId.has(id)) detailView(byId.get(id));
-  if(Object.keys(facets).some(k=>state.has(k))) setPanel(true);
 }
-document.querySelector(".skip").onclick=e=>{e.preventDefault(); $("searchbox").focus();};
+document.querySelector(".skip").onclick=e=>{
+  e.preventDefault();
+  if($("library").hidden) $("explore").click();
+  $("searchbox").focus();
+};
 window.addEventListener("popstate",restore);
 window.addEventListener("pagehide",()=>{
   if(searchTimer!==undefined) syncListUrl();
 });
 restore();
+// Expand filters on initial deep links only. History navigation preserves the user's choice.
+if(Object.keys(facets).some(k=>state.has(k))) setPanel(true);

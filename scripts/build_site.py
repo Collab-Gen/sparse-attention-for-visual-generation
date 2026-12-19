@@ -15,11 +15,14 @@ def build():
     taxonomy = json.loads(catalog.TAXONOMY.read_text(encoding="utf-8"))
     records = catalog.load_catalog(sections, taxonomy)
     papers = [dict(p, url=catalog.paper_url(p)) for p in records.values()]
-    data = {"papers": papers, "sections": taxonomy["survey_sections"]}
+    data = {"papers": papers, "sections": taxonomy["survey_sections"],
+            "benchmarks": catalog.load_results(records)}
     page = (source / "index.html").read_text(encoding="utf-8")
     # The artifact also works from file:// and a GitHub Pages project subpath.
-    for marker, name in (("/* STYLE */", "styles.css"), ("/* APP */", "app.js")):
-        page = page.replace(marker, (source / name).read_text(encoding="utf-8"))
+    for marker, files in (("/* STYLE */", ("styles.css", "lab.css")),
+                          ("/* APP */", ("masks.js", "lab.js", "app.js")),
+                          ("<!-- LAB -->", ("lab.html",))):
+        page = page.replace(marker, "\n".join((source / f).read_text(encoding="utf-8") for f in files))
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     return page.replace("<!-- CATALOG -->", payload)
 

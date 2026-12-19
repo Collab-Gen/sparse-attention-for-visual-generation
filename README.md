@@ -34,6 +34,8 @@ On the same H100, two masks that skip about 56% of query–key pairs deliver **0
 
 [Explore the collection](https://collab-gen.github.io/sparse-attention-for-visual-generation/) by topic, date, venue or survey section. Open a paper to see its profile and share a direct link. Bookmarks stay in your browser.
 
+[Try the 14 attention patterns](https://collab-gen.github.io/sparse-attention-for-visual-generation/?tab=patterns) to see how a mask maps to compute tiles, or [compare HunyuanVideo benchmarks](https://collab-gen.github.io/sparse-attention-for-visual-generation/?tab=benchmarks) against each study’s dense baseline.
+
 ## News
 
 - **December 2026** · The [revised survey guide](docs/guide.md) now includes the §V reading index, [method profiles](docs/framework.md) and [HunyuanVideo measurements](data/hunyuanvideo.csv).
