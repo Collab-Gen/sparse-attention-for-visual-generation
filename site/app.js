@@ -612,11 +612,12 @@ function render() {
   const start=renderPagination(matches.length);
   $("results").dataset.state=state.toString();
   const active=count||query||state.has("category")||state.has("code")||state.has("core");
-  $("status").textContent=matches.length+(onlySaved?" saved":"")+(matches.length===1?" paper":" papers");
+  const total=onlySaved?saved.size:matches.length;
+  const countText=matches.length===total ? String(total) : matches.length+" of "+total;
+  $("status").textContent=countText+(onlySaved?" saved":"")+(total===1?" paper":" papers");
   $("status").parentElement.hidden=!active&&!onlySaved;
-  $("copySaved").hidden=!onlySaved||!matches.length;
-  $("exportSaved").hidden=!onlySaved||!matches.length;
-  $("clearSaved").hidden=!onlySaved||!saved.size;
+  $("savedActions").hidden=!onlySaved||!saved.size;
+  $("copySaved").hidden=$("exportSaved").hidden=!matches.length;
   $("clear").hidden=!active;
   $("results").classList.toggle("list",list);
   $("results").replaceChildren(...matches.slice(start,start+pageSize).map(card));
