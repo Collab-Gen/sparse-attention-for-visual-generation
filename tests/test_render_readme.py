@@ -49,7 +49,7 @@ class ReadmeTests(unittest.TestCase):
 
     def test_index_coverage(self):
         profiles = [p for p in self.papers if "framework" in p]
-        self.assertEqual(len(profiles), 106)
+        self.assertEqual(len(profiles), 105)
         self.assertEqual(sum(len(p["survey_sections"]) for p in profiles), 195)
         self.assertEqual(len(self.taxonomy["survey_sections"]), 12)
         catalog = self.docs[renderer.DOCS / "papers.md"]
@@ -62,8 +62,11 @@ class ReadmeTests(unittest.TestCase):
 
     def test_survey_citations_and_profiles(self):
         profiles = {p["id"]: p for p in self.papers if "framework" in p}
-        self.assertEqual(profiles["arxiv:2607.26037"]["survey_sections"], ["B3"])  # Wonder
-        self.assertEqual(profiles["arxiv:2605.22718"]["survey_sections"], ["B1"])  # WorldKV
+        # Section V cites WorldKV for conditioning and mandatory context.
+        self.assertEqual(profiles["arxiv:2605.22718"]["survey_sections"], ["B1", "B3"])
+        self.assertIn("mandatory", profiles["arxiv:2605.22718"]["framework"]["selection"])
+        self.assertIn("arxiv:2607.26037", {p["id"] for p in self.papers})  # Wonder remains in the catalog.
+        self.assertNotIn("arxiv:2607.26037", profiles)
         for identifier, paper in profiles.items():
             with self.subTest(paper=identifier):
                 self.assertTrue(paper["sections"], "Missing reading guide topic")
@@ -93,10 +96,7 @@ class ReadmeTests(unittest.TestCase):
             self.assertCountEqual(used, defined)
 
     def test_local_links_and_images(self):
-        documents = dict(self.docs)
-        contribution = renderer.ROOT / "CONTRIBUTING.md"
-        documents[contribution] = contribution.read_text(encoding="utf-8")
-        for page, source in documents.items():
+        for page, source in self.docs.items():
             links = re.findall(r"\]\((?!https://|<https://)([^)]+)\)", source)
             links.extend(re.findall(r'(?:href|src)="(?!https://)([^"]+)"', source))
             for href in links:
@@ -105,24 +105,39 @@ class ReadmeTests(unittest.TestCase):
                     path = (page.parent / name).resolve() if name else page
                     self.assertTrue(path.is_file(), path)
                     if anchor:
-                        headings = re.findall(r"^#+ (.+)$", documents[path], re.MULTILINE)
-                        headings.extend(re.findall(r"<h1[^>]*>(.*?)</h1>", documents[path]))
+                        headings = re.findall(r"^#+ (.+)$", self.docs[path], re.MULTILINE)
+                        headings.extend(re.findall(r"<h1[^>]*>(.*?)</h1>", self.docs[path]))
                         slugs = {re.sub(r"[^a-z0-9 -]", "", t.lower()).replace(" ", "-")
                                  for t in headings}
                         self.assertIn(anchor, slugs)
 
     def test_shared_navigation_and_folds(self):
-        for label, filename in renderer.NAVIGATION:
+        explorer = "https://collab-gen.github.io/sparse-attention-for-visual-generation/"
+        for path, doc in self.docs.items():
+            filename = path.relative_to(renderer.ROOT).as_posix()
             with self.subTest(page=filename):
-                path = renderer.ROOT / filename
-                doc = path.read_text(encoding="utf-8")
-                self.assertIn(renderer.navigation(filename), doc)
-                self.assertIn(f"<strong>{label}</strong>", doc)
+                nav = renderer.navigation(filename)
+                self.assertIn(nav, doc)
+                self.assertEqual(re.findall(r"<(?:strong|a [^>]+)>([^<]+)<", nav),
+                                 ["Home", "Profiles", "Code", "Interactive Explorer"])
+                self.assertIn(f'<a href="{explorer}">Interactive Explorer</a>', nav)
+                current = [label for label, target in renderer.NAVIGATION if filename == target]
+                self.assertEqual(re.findall(r"<strong>([^<]+)</strong>", nav), current)
                 self.assertIn("[↑ Back to top]", doc)
                 self.assertEqual(doc.count("<details"), doc.count("</details>"))
                 self.assertEqual(doc.count("<details"), doc.count("<summary>"))
                 if filename.startswith("docs/"):
                     self.assertIn("<details", doc)
+
+    def test_homepage_survey_index(self):
+        index = next(m["body"] for m in renderer.BLOCK.finditer(self.home)
+                     if m["name"] == "index")
+        self.assertNotIn("](", index)
+        for key, title in self.taxonomy["survey_sections"].items():
+            with self.subTest(section=key):
+                expected = sorted((p["method"] for p in self.papers
+                                   if key in p.get("survey_sections", [])), key=str.casefold)
+                self.assertIn(f"**V-{key} · {title}**\n\n{', '.join(expected)}\n", index)
 
     def test_stats_and_code_navigation(self):
         releases = [p for p in self.papers if "code" in p]
@@ -138,6 +153,47 @@ class ReadmeTests(unittest.TestCase):
             for p in group:
                 self.assertIn(renderer.link(p["method"], renderer.paper_url(p)), section)
                 self.assertIn(p["code"]["url"], section)
+
+    def test_homepage_papers_by_topic(self):
+        blocks = {m["name"]: m["body"] for m in renderer.BLOCK.finditer(self.home)}
+        bibliography = blocks["bibliography"]
+        self.assertNotIn("<details", bibliography)
+        self.assertEqual(bibliography.count("\n- "), len(self.papers))
+        ordered = sorted(self.papers, key=lambda p: (p["first_public"], p["id"]), reverse=True)
+        for topics in renderer.HOME_TOPICS.values():
+            for topic, title in topics.items():
+                expected = [p for p in ordered if next(iter(p["sections"]), None) == topic]
+                if not expected:
+                    continue
+                with self.subTest(topic=title):
+                    self.assertRegex(blocks["topics"],
+                                     rf"\[{re.escape(title)}\]\(#[^)]+\) \({len(expected)}\)")
+                    section = bibliography.split(f"### {title}\n", 1)[1].split("\n### ", 1)[0]
+                    rows = [line for line in section.splitlines() if line.startswith("- ")]
+                    self.assertEqual(len(rows), len(expected))
+                    for p, row in zip(expected, rows):
+                        self.assertIn(renderer.link(p["title"], renderer.paper_url(p)), row)
+                        self.assertIn(renderer.venue(p), row)
+                        if "code" in p:
+                            self.assertIn(renderer.link("Code", p["code"]["url"]), row)
+                        elif "project" in p:
+                            self.assertIn(renderer.link("Project", p["project"]), row)
+
+    def test_homepage_method_summaries(self):
+        methods = next(m["body"] for m in renderer.BLOCK.finditer(self.home)
+                       if m["name"] == "methods")
+        core = [p for p in self.papers if "framework" in p]
+        names = re.findall(r"^\| \*\*(.+?)\*\*<br>", methods, re.MULTILINE)
+        self.assertCountEqual(names, [renderer.cell(p["method"]) for p in core])
+        self.assertNotIn("](", methods)
+        for p in core:
+            self.assertIn(renderer.cell(p["summary"]), methods)
+        groups = re.findall(r"<details>(.*?)</details>", methods, re.DOTALL)
+        self.assertTrue(groups)
+        for group in groups:
+            count = re.search(r"\((\d+)\)</summary>", group)
+            self.assertIsNotNone(count)
+            self.assertEqual(int(count[1]), len(re.findall(r"^\| \*\*", group, re.MULTILINE)))
 
     def test_grouped_tables_preserve_order_and_coverage(self):
         def rows(page):

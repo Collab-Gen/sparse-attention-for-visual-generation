@@ -208,6 +208,10 @@
   .lab-card { padding: 15px; }
   .lab-card h2 { font-size: 18px; }
   .pattern-card #maskName { font-size: 17px; }
+  .compact-picker { grid-template-columns: 40px minmax(0,1fr) 40px; gap: 6px; }
+  .compact-picker button { padding: 0; }
+  .compact-picker select { padding: 0 28px 0 9px; font-size: 13px; }
+  .compact-picker .icon { right: 6px; }
   .mask-stats { padding: 12px 0; font-size: 11px; text-align: center; }
   .mask-stats div { padding: 0 4px; }
   .mask-stats strong { font-size: 14px; }

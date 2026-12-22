@@ -4694,14 +4694,16 @@
     },
     "venue": "arXiv",
     "method": "WorldKV",
-    "summary": "Matches camera motion and actions to retrieve historical KV chunks in a world model.",
+    "summary": "Keeps the initial context and retrieves historical KV chunks by matching camera motion and actions.",
     "survey_sections": [
-      "B1"
+      "B1",
+      "B3"
     ],
     "support": "dynamic",
     "training": "training-free",
     "framework": {
       "source": [
+        "structural",
         "conditioning",
         "history"
       ],
@@ -4713,6 +4715,7 @@
         "segment"
       ],
       "selection": [
+        "mandatory",
         "ranked"
       ],
       "auxiliary": [],
@@ -5458,34 +5461,7 @@
     ],
     "venue": "arXiv",
     "method": "Wonder",
-    "summary": "Keeps the first and most recent chunks and retrieves top-k historical chunks by pooled query–key similarity.",
-    "survey_sections": [
-      "B3"
-    ],
-    "support": "dynamic",
-    "training": "native",
-    "framework": {
-      "source": [
-        "current",
-        "history",
-        "structural"
-      ],
-      "evidence": [
-        "pooling",
-        "scoring"
-      ],
-      "granularity": [
-        "chunk"
-      ],
-      "selection": [
-        "mandatory",
-        "top-k"
-      ],
-      "auxiliary": [],
-      "organization": [],
-      "execution": [],
-      "dataflow": []
-    }
+    "summary": "Keeps the first and most recent chunks and retrieves top-k historical chunks by pooled query–key similarity."
   },
   {
     "id": "arxiv:2608.02504",

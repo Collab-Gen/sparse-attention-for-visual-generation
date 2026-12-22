@@ -2,11 +2,11 @@
 
 <!-- BEGIN PAPERS: nav -->
 
-<p align="center"><a href="../README.md">Home</a>&nbsp;·&nbsp;<strong>Guide</strong>&nbsp;·&nbsp;<a href="papers.md">Papers</a> &emsp; <a href="framework.md">Profiles</a>&nbsp;·&nbsp;<a href="implementations.md">Code</a>&nbsp;·&nbsp;<a href="../CONTRIBUTING.md">Contribute</a></p>
+<p align="center"><a href="../README.md">Home</a>&nbsp;·&nbsp;<a href="framework.md">Profiles</a>&nbsp;·&nbsp;<a href="implementations.md">Code</a>&nbsp;·&nbsp;<a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/">Interactive Explorer</a></p>
 
 <!-- END PAPERS: nav -->
 
-The revised survey covers work through September 2026. The section index follows §V. The mechanism and application lists also include later papers.
+The [survey](https://arxiv.org/abs/2611.21029) covers work through September 2026. The section index follows §V. The mechanism and application lists also include later papers.
 
 ## Contents
 
@@ -51,7 +51,7 @@ Find a method by its role in §V, [compare the eight dimensions](framework.md), 
 
 <!-- BEGIN PAPERS: index -->
 
-**106 papers** grouped by their citations in §V.
+**105 papers** grouped by their citations in §V.
 
 <details>
 <summary>V-A · Static support</summary>
@@ -79,7 +79,7 @@ Find a method by its role in §V, [compare the eight dimensions](framework.md), 
 
 **V-B3 · Support specification**
 
-[ADSA](https://arxiv.org/abs/2506.18226), [BSA](https://arxiv.org/abs/2509.01085), [DraftAttention](https://arxiv.org/abs/2505.14708), [DSV](https://arxiv.org/abs/2502.07590), [DynSparse](https://arxiv.org/abs/2606.16317), [FAST-AR](https://arxiv.org/abs/2602.01801), [FG-Attn](https://arxiv.org/abs/2509.16518), [HeadCast](https://arxiv.org/abs/2607.20125), [High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288), [Jenga](https://arxiv.org/abs/2505.16864), [Light Forcing](https://arxiv.org/abs/2602.04789), [Light Interaction](https://arxiv.org/abs/2605.31158), [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615), [MoGA](https://arxiv.org/abs/2510.18692), [PASA](https://arxiv.org/abs/2604.12219), [RainFusion](https://arxiv.org/abs/2505.21036), [RainFusion2.0](https://arxiv.org/abs/2512.24086), [Reformer](https://arxiv.org/abs/2001.04451), [ReWorld](https://arxiv.org/abs/2608.23565), [Routing Transformer](https://arxiv.org/abs/2003.05997), [SCOPE](https://arxiv.org/abs/2608.12780), [Sol-Attn](https://arxiv.org/abs/2607.24027), [SpargeAttention](https://arxiv.org/abs/2502.18137), [SpargeAttention2](https://arxiv.org/abs/2602.13515), [SVG](https://arxiv.org/abs/2502.01776), [SVG2](https://arxiv.org/abs/2505.18875), [Token Radius Attention](https://arxiv.org/abs/2608.02504), [USV](https://arxiv.org/abs/2512.05754), [VecAttention](https://arxiv.org/abs/2603.29494), [ViewRoPE](https://arxiv.org/abs/2602.07854), [Wonder](https://arxiv.org/abs/2607.26037), [XAttention](https://arxiv.org/abs/2503.16428)
+[ADSA](https://arxiv.org/abs/2506.18226), [BSA](https://arxiv.org/abs/2509.01085), [DraftAttention](https://arxiv.org/abs/2505.14708), [DSV](https://arxiv.org/abs/2502.07590), [DynSparse](https://arxiv.org/abs/2606.16317), [FAST-AR](https://arxiv.org/abs/2602.01801), [FG-Attn](https://arxiv.org/abs/2509.16518), [HeadCast](https://arxiv.org/abs/2607.20125), [High-Resolution Sparse Attention](https://arxiv.org/abs/2012.07288), [Jenga](https://arxiv.org/abs/2505.16864), [Light Forcing](https://arxiv.org/abs/2602.04789), [Light Interaction](https://arxiv.org/abs/2605.31158), [Log-linear Sparse Attention](https://arxiv.org/abs/2512.16615), [MoGA](https://arxiv.org/abs/2510.18692), [PASA](https://arxiv.org/abs/2604.12219), [RainFusion](https://arxiv.org/abs/2505.21036), [RainFusion2.0](https://arxiv.org/abs/2512.24086), [Reformer](https://arxiv.org/abs/2001.04451), [ReWorld](https://arxiv.org/abs/2608.23565), [Routing Transformer](https://arxiv.org/abs/2003.05997), [SCOPE](https://arxiv.org/abs/2608.12780), [Sol-Attn](https://arxiv.org/abs/2607.24027), [SpargeAttention](https://arxiv.org/abs/2502.18137), [SpargeAttention2](https://arxiv.org/abs/2602.13515), [SVG](https://arxiv.org/abs/2502.01776), [SVG2](https://arxiv.org/abs/2505.18875), [Token Radius Attention](https://arxiv.org/abs/2608.02504), [USV](https://arxiv.org/abs/2512.05754), [VecAttention](https://arxiv.org/abs/2603.29494), [ViewRoPE](https://arxiv.org/abs/2602.07854), [WorldKV](https://arxiv.org/abs/2605.22718), [XAttention](https://arxiv.org/abs/2503.16428)
 
 </details>
 
@@ -414,6 +414,8 @@ Ranked selection retains a fixed count (top-k) or enough estimated attention mas
 | Membership and routing | [Reformer][paper:arxiv:2001.04451], [Routing Transformer][paper:arxiv:2003.05997], [MoGA][paper:arxiv:2510.18692], [FAST-AR][paper:arxiv:2602.01801] |
 | Template search and adaptive geometry | [Sparse VideoGen][paper:arxiv:2502.01776], [RainFusion][paper:arxiv:2505.21036], [HeadCast][paper:arxiv:2607.20125], [Token Radius Attention][paper:arxiv:2608.02504], [DynamicRad][paper:arxiv:2604.20470] |
 | Required or retrieved context | [Velox][paper:arxiv:2610.22311], [WorldAttention][paper:arxiv:2609.34606], [Light Interaction][paper:arxiv:2605.31158], [RainFusion2.0][paper:arxiv:2512.24086], [ViewRoPE][paper:arxiv:2602.07854], [Wonder][paper:arxiv:2607.26037], [WorldKV][paper:arxiv:2605.22718], [ReWorld][paper:arxiv:2608.23565], [Sparse Forcing][paper:arxiv:2604.21221], [SparSTAR][paper:arxiv:2608.10519] |
+
+[WorldKV][paper:arxiv:2605.22718] and [ReWorld][paper:arxiv:2608.23565] keep the initial context available while retrieving selected parts of the history.
 
 Two masks with the same budget can cover different context. [Jenga][paper:arxiv:2505.16864] first reserves a fraction of the highest-scoring blocks and then adds blocks until it covers enough estimated mass. [Light Forcing][paper:arxiv:2602.04789] narrows the candidate set by retrieving frames before selecting individual blocks.
 
@@ -813,7 +815,7 @@ Use this index to find papers by generation task. It includes the repository's b
 | **Light Interaction**<br>arXiv 2026 | [Light Interaction: Training-Free Inference Acceleration for Interactive Video World Models](https://arxiv.org/abs/2605.31158)<br>Preserves text context and fuses block layout conversion with pooling for interactive video. |
 | **Gamma-World**<br>arXiv 2026 | [Gamma-World: Generative Multi-Agent World Modeling Beyond Two Players](https://arxiv.org/abs/2605.28816)<br>Encodes agent identities to support world simulation with more than two players. |
 | **X-Foresight**<br>arXiv 2026 | [X-Foresight: A Joint Vision-Action Causal Forecasting Network via Predictive World Modeling](https://arxiv.org/abs/2605.24892)<br>Learns a predictive world model alongside visual action forecasting. |
-| **WorldKV**<br>arXiv 2026<br>[Code](https://github.com/cvlab-kaist/WorldKV) | [WorldKV: Efficient World Memory with World Retrieval and Compression](https://arxiv.org/abs/2605.22718)<br>Matches camera motion and actions to retrieve historical KV chunks in a world model. |
+| **WorldKV**<br>arXiv 2026<br>[Code](https://github.com/cvlab-kaist/WorldKV) | [WorldKV: Efficient World Memory with World Retrieval and Compression](https://arxiv.org/abs/2605.22718)<br>Keeps the initial context and retrieves historical KV chunks by matching camera motion and actions. |
 | **ViewRoPE**<br>arXiv 2026 | [Geometry-Aware Rotary Position Embedding for Consistent Video World Model](https://arxiv.org/abs/2602.07854)<br>Uses camera-ray geometry to retrieve past views while preserving complete within-frame attention. |
 | **FAST-AR**<br>ICML 2026 | [Fast Autoregressive Video Diffusion and World Models with Temporal Cache Compression and Sparse Attention](https://arxiv.org/abs/2602.01801)<br>Uses random projections and low-bit bucket matching to retrieve relevant autoregressive history. |
 | **GigaWorld-0**<br>arXiv 2025 | [GigaWorld-0: World Models as Data Engine to Empower Embodied AI](https://arxiv.org/abs/2511.19861)<br>Uses generative world models to produce embodied training data. |

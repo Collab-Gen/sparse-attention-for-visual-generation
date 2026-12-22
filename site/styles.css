@@ -91,6 +91,7 @@ kbd { font: 13px/21px ui-monospace, monospace; width: 23px; text-align: center; 
 #panel .icon { position: absolute; right: 9px; bottom: calc((var(--control-height) - 18px) / 2); color: var(--ink); pointer-events: none; }
 #filters[aria-expanded=true] { border-color: var(--ink); }
 .results-bar { margin: -5px 0 18px; color: var(--muted); font-size: 14px; flex-wrap: wrap; gap: 10px; }
+#status { margin-right: auto; }
 .bar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
 #copySaved, #exportSaved { color: var(--ink); font-weight: 500; }
 #clear, #clearSaved, .reset { color: #bf3d15; font-weight: 500; }
@@ -225,6 +226,8 @@ dd { margin: 0; }
   .stats span + span { padding-left: 11px; }
   .stats svg { display: none; }
   .toolbar { gap: 7px; }
+  .bar-actions { width: 100%; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .bar-actions button { padding-block: 6px; }
   .field { padding: 0 11px; height: 43px; font-size: 13px; }
   .views { padding: 3px; }
   .views button { width: 33px; }

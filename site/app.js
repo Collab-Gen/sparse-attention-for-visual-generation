@@ -50,24 +50,34 @@ const lookup = new Map(papers.map(p => [p.id, [
   !p.sections.length && (!p.support || p.support==="unspecified") ? fallbackTag(p) : ""
 ].join(" ").toLowerCase()]));
 
+// Match pasted links separately so URL fragments do not affect keyword searches.
+const linkKey = url => url.toLowerCase().split("#",1)[0].replace(/\/$/,"");
+const paperLinks = new Map(papers.map(p=>[
+  p.id, [p.url,p.code?.url,p.project].filter(Boolean).map(linkKey)
+]));
+
 // Normalize for matching only. Keep the original text in the input and shared URL.
 function searchToken(token) {
   const arxiv=token.match(/^(?:(?:https?:\/\/)?(?:www\.|export\.)?arxiv\.org\/(?:abs|pdf|html)\/|arxiv:)?(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?\/?(?:[?#].*)?$/);
   if(arxiv) return "arxiv:"+arxiv[1];
+  if(/^https?:\/\//.test(token)) return linkKey(token);
   // Match a whole group (V-A) or a subsection (V-A1) using the displayed label.
   return token.replace(/^§?v-([a-z]\d*)$/, "§v-$1");
 }
 const pageSize = 30;
 const storageKey = "collab-gen.sparse-attention.saved";
 let memoryOnly=false;
-function readSaved(){
+function readSavedIds(){
   try {
     const ids=JSON.parse(localStorage.getItem(storageKey) || "[]");
-    if(Array.isArray(ids)) return new Set(ids.filter(id=>byId.has(id)));
+    if(Array.isArray(ids)) return new Set(ids.filter(id=>typeof id==="string" && id));
   } catch { /* Storage can be blocked or contain an invalid record. */ }
   return null;
 }
-let saved=readSaved() ?? new Set();
+// Other catalog versions may know papers absent here. Only filter the displayed set.
+const catalogSaved = ids => new Set([...ids].filter(id=>byId.has(id)));
+let savedIds=readSavedIds() ?? new Set();
+let saved=catalogSaved(savedIds);
 
 function el(tag, cls, text) {
   const node = document.createElement(tag);
@@ -429,18 +439,43 @@ function refreshBookmark(btn){
   btn.title=(active?"Remove from saved · ":"Save · ")+byId.get(id).method;
   btn.setAttribute("aria-label",btn.title);
 }
+// Saved results are rebuilt on local edits and storage events from other tabs.
+function savedFocus(){
+  const active=document.activeElement, card=active?.closest("#results .card");
+  if(!state.has("saved") || !card) return;
+  const id=card.dataset.id, page=state.get("page");
+  const index=[...$("results").children].indexOf(card);
+  const control=[...card.querySelectorAll("button,a")].indexOf(active);
+  return ()=>{
+    if(!state.has("saved") || $("detail").open) return;
+    const cards=[...$("results").querySelectorAll(".card")];
+    // Prefer the same paper, then the next slot, then the last paper on the previous page.
+    const next=cards.find(c=>c.dataset.id===id) ||
+      (page===state.get("page") && cards[index]) || cards[cards.length-1];
+    const target=next?.querySelectorAll("button,a")[control] || next?.querySelector(".open") ||
+      $("results").querySelector(".reset");
+    if(!target) return;
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:"nearest"});
+  };
+}
 function refreshSaved(){
   $("savedCount").textContent=saved.size;
-  if(state.has("saved")) render();
+  if(state.has("saved")){
+    const restoreFocus=savedFocus();
+    render();
+    restoreFocus?.();
+  }
   document.querySelectorAll(".bookmark[data-id]").forEach(refreshBookmark);
 }
 async function changeSaved(change,clearing=false){
   function commit(){
     // Read inside the lock so a second writer sees the first writer's changes.
-    if(!memoryOnly) saved=readSaved() ?? saved;
-    change(saved);
+    if(!memoryOnly) savedIds=readSavedIds() ?? savedIds;
+    change(savedIds);
+    saved=catalogSaved(savedIds);
     try {
-      if(saved.size) localStorage.setItem(storageKey,JSON.stringify([...saved]));
+      if(savedIds.size) localStorage.setItem(storageKey,JSON.stringify([...savedIds]));
       else localStorage.removeItem(storageKey);
       memoryOnly=false;
       if(clearing) notify("Saved papers cleared");
@@ -461,8 +496,11 @@ async function changeSaved(change,clearing=false){
 function syncSaved(){
   if(memoryOnly) return;
   // Read the latest snapshot even if multiple events queued in a background tab.
-  const latest=readSaved();
-  if(!latest || (latest.size===saved.size && [...latest].every(id=>saved.has(id)))) return;
+  const ids=readSavedIds();
+  if(!ids) return;
+  savedIds=ids;
+  const latest=catalogSaved(ids);
+  if(latest.size===saved.size && [...latest].every(id=>saved.has(id))) return;
   saved=latest;
   refreshSaved();
 }
@@ -505,6 +543,7 @@ function card(p){
   const result=el("article","card"),head=el("div","card-head"),identity=el("div","identity");
   const h=el("h2");
   h.append(action(p.method,"open",()=>showPaper(p)));
+  result.dataset.id=p.id;
   identity.append(h,meta(p));
   head.append(identity,saveButton(p));
   const foot=el("div","card-foot"),links=el("div","links");
@@ -534,7 +573,7 @@ function filtered() {
     if(state.has("section")&&!p.survey_sections?.includes(state.get("section"))) return false;
     if(state.has("evidence")&&!p.framework?.evidence.includes(state.get("evidence"))) return false;
     for(const key of ["venue","support","training"]) if(state.has(key)&&p[key]!==state.get(key)) return false;
-    return query.every(q=>lookup.get(p.id).includes(q));
+    return query.every(q=>lookup.get(p.id).includes(q) || paperLinks.get(p.id).includes(q));
   });
   const term=query.join(" ");
   const exact=p=>p.method.toLowerCase()===term || p.id===term || p.id.split(":")[1]===term;
@@ -612,11 +651,12 @@ function render() {
   const start=renderPagination(matches.length);
   $("results").dataset.state=state.toString();
   const active=count||query||state.has("category")||state.has("code")||state.has("core");
-  $("status").textContent=matches.length+(onlySaved?" saved":"")+(matches.length===1?" paper":" papers");
+  const total=onlySaved?saved.size:matches.length;
+  const countText=matches.length===total ? String(total) : matches.length+" of "+total;
+  $("status").textContent=countText+(onlySaved?" saved":"")+(total===1?" paper":" papers");
   $("status").parentElement.hidden=!active&&!onlySaved;
-  $("copySaved").hidden=!onlySaved||!matches.length;
-  $("exportSaved").hidden=!onlySaved||!matches.length;
-  $("clearSaved").hidden=!onlySaved||!saved.size;
+  $("savedActions").hidden=!onlySaved||!saved.size;
+  $("copySaved").hidden=$("exportSaved").hidden=!matches.length;
   $("clear").hidden=!active;
   $("results").classList.toggle("list",list);
   $("results").replaceChildren(...matches.slice(start,start+pageSize).map(card));
@@ -698,7 +738,14 @@ function detailView(p){
     }
     content.append(profile);
   }
-  if(!dialog.open) dialog.showModal();
+  if(!dialog.open){
+    const restoreFocus=savedFocus();
+    if(restoreFocus) dialog.addEventListener("close",()=>{
+      // Some browsers still report focus inside the closing dialog.
+      if(document.activeElement===document.body || dialog.contains(document.activeElement)) restoreFocus();
+    },{once:true});
+    dialog.showModal();
+  }
   dialog.scrollTop=0;
 }
 $("detail").oncancel=e=>{e.preventDefault();closeDetail()};

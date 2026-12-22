@@ -22,7 +22,7 @@ RESULTS = ROOT / "data" / "hunyuanvideo.csv"
 TAXONOMY = ROOT / "data" / "taxonomy.json"
 DOCS = ROOT / "docs"
 GUIDE = DOCS / "guide.md"
-HOME_BLOCKS = {"nav", "stats", "recent", "hunyuanvideo", "references"}
+HOME_BLOCKS = {"nav", "stats", "methods", "recent", "topics", "bibliography", "index", "references"}
 GUIDE_BLOCKS = {"nav", "featured", "index", "hunyuanvideo", "references"}
 DIMENSIONS = ("source", "evidence", "granularity", "selection",
               "auxiliary", "organization", "execution", "dataflow")
@@ -39,10 +39,39 @@ DOI = re.compile(r"doi:(10\.\d{4,9}/[a-z0-9._;()/:+-]+)", re.IGNORECASE)
 VENUE_ID = re.compile(r"venue:[a-z0-9]+(?:-[a-z0-9]+)+")
 PUBLIC_DATE = re.compile(r"\d{4}-\d{2}(?:-\d{2})?")
 SECTION = re.compile(r"(?:mechanism|application|related)-[a-z0-9-]+")
+HOME_TOPICS = {
+    "Sparse attention": {
+        "mechanism-structural": "Structural patterns",
+        "mechanism-calibrated": "Calibrated templates",
+        "mechanism-pooling": "Pooling and regional scoring",
+        "mechanism-sampling": "Sampling and statistical scoring",
+        "mechanism-clustering": "Hashing, clustering and projection",
+        "mechanism-learned": "Learned scoring",
+    },
+    "Images and video": {
+        "application-image": "Image generation",
+        "application-video": "Video generation",
+        "application-long-video": "Long video",
+        "application-streaming": "Streaming",
+        "application-video-editing": "Video editing",
+    },
+    "Other applications": {
+        "application-world-models": "World models",
+        "application-3d-4d": "3D and 4D",
+        "application-audio-visual": "Audio-visual generation",
+    },
+    "Related work": {
+        "related-systems": "Systems and hardware",
+        "related-training-free": "Training-free algorithms",
+        "related-trainable": "Trainable and native algorithms",
+        None: "Benchmarks and background",
+    },
+}
 NAVIGATION = (
-    ("Home", "README.md"), ("Guide", "docs/guide.md"), ("Papers", "docs/papers.md"),
-    ("Profiles", "docs/framework.md"), ("Code", "docs/implementations.md"),
-    ("Contribute", "CONTRIBUTING.md"),
+    ("Home", "README.md"),
+    ("Profiles", "docs/framework.md"),
+    ("Code", "docs/implementations.md"),
+    ("Interactive Explorer", "https://collab-gen.github.io/sparse-attention-for-visual-generation/"),
 )
 CODE_SCOPES = {
     "implementation": "Method implementations",
@@ -251,22 +280,22 @@ def navigation(page):
         if target == page:
             items.append(f"<strong>{label}</strong>")
         else:
-            target = posixpath.relpath(target, posixpath.dirname(page) or ".")
+            if not target.startswith("https://"):
+                target = posixpath.relpath(target, posixpath.dirname(page) or ".")
             items.append(f'<a href="{target}">{label}</a>')
-    halves = ["&nbsp;·&nbsp;".join(group) for group in (items[:3], items[3:])]
-    return '<p align="center">' + ' &emsp; '.join(halves) + '</p>'
+    return '<p align="center">' + "&nbsp;·&nbsp;".join(items) + '</p>'
 
 
 def badges(total, profiles, releases):
     lines = ['<p align="center">']
-    for label, count, color, path, alt in (
-        ("Papers", total, "245C9E", "papers", "papers"),
-        ("Profiles", profiles, "6945A0", "framework", "core profiles"),
-        ("With%20code", releases, "087567", "implementations", "papers with official code"),
+    for label, count, color, alt in (
+        ("Papers", total, "245C9E", "papers"),
+        ("Profiles", profiles, "6945A0", "core profiles"),
+        ("With%20code", releases, "087567", "papers with official code"),
     ):
         lines.append(
-            f'  <a href="docs/{path}.md"><img height="22" alt="{count} {alt}" '
-            f'src="https://img.shields.io/badge/{label}-{count}-{color}?style=flat"></a>'
+            f'  <img height="22" alt="{count} {alt}" '
+            f'src="https://img.shields.io/badge/{label}-{count}-{color}?style=flat">'
         )
     return lines + ["</p>"]
 
@@ -274,6 +303,77 @@ def badges(total, profiles, releases):
 def fold(label, lines, expanded=False):
     return ["<details open>" if expanded else "<details>", f"<summary>{label}</summary>",
             "", *lines, "", "</details>"]
+
+
+def homepage_papers(ordered):
+    """List each paper once under its first reading guide topic, newest first."""
+    groups = {}
+    for p in ordered:
+        topic = p["sections"][0] if p["sections"] else None
+        groups.setdefault(topic, []).append(p)
+
+    index = ["| Area | Topics |", "| --- | --- |"]
+    bibliography = []
+    for area, topics in HOME_TOPICS.items():
+        links = []
+        for topic, title in topics.items():
+            group = groups.pop(topic, [])
+            if not group:
+                continue
+            anchor = re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
+            links.append(f"[{title}](#{anchor}) ({len(group)})")
+            bibliography.extend([f"### {title}", ""])
+            for p in group:
+                title_link = link(p["title"], paper_url(p))
+                if p["method"].casefold() not in p["title"].casefold():
+                    title_link = f"**{cell(p['method'])}** · {title_link}"
+                entry = f"- {title_link} · *{venue(p)}*"
+                if release := resource(p, compact=True):
+                    entry += " · " + release
+                bibliography.append(entry)
+            bibliography.append("")
+        if links:
+            index.append(f"| **{area}** | {' · '.join(links)} |")
+            bibliography.extend(["[↑ Paper index](#paper-index)", ""])
+    if groups:
+        raise ValueError(f"Missing homepage topics: {list(groups)}")
+    return index, bibliography[:-1]
+
+
+def homepage_methods(core):
+    """Keep the method summaries readable without opening a second page."""
+    training = {
+        "training-free": "training-free",
+        "native": "native training",
+        "trained": "learned or tuned components",
+        "both": "training-free and tuned options",
+        "unspecified": "training unspecified",
+    }
+    groups = {"Static support": []}
+    groups.update({f"Dynamic support · {t}": [] for t in training.values()})
+    other = "Multiple or unspecified support types"
+    groups[other] = []
+    for p in core:
+        if p["support"] == "dynamic":
+            label = "Dynamic support · " + training[p["training"]]
+        else:
+            label = "Static support" if p["support"] == "static" else other
+        groups[label].append(p)
+
+    lines = []
+    for label, group in groups.items():
+        if not group:
+            continue
+        if lines:
+            lines.append("")
+        rows = ["| Method | Key idea |", "| --- | --- |"]
+        for p in group:
+            info = f"**{cell(p['method'])}**<br>{venue(p)}"
+            if p["support"] != "dynamic":
+                info += "<br>" + training[p["training"]]
+            rows.append(f"| {info} | {cell(p['summary'])} |")
+        lines.extend(fold(f"{label} ({len(group)})", rows))
+    return lines
 
 
 def paper_table(records, featured=False):
@@ -301,7 +401,7 @@ def catalog_table(records):
     return lines
 
 
-def render_index(core, taxonomy):
+def render_index(core, taxonomy, *, linked=True):
     lines = [f"**{len(core)} papers** grouped by their citations in §V."]
     groups = {"A": "Static support", "B": "Dynamic support", "C": "Auxiliary mechanisms",
               "D": "Algorithm–system co-design"}
@@ -309,7 +409,10 @@ def render_index(core, taxonomy):
     for letter, topics in groupby(sections, key=lambda item: item[0][0]):
         items = []
         for key, title in topics:
-            papers = [link(p["method"], paper_url(p)) for p in core if key in p["survey_sections"]]
+            papers = [
+                link(p["method"], paper_url(p)) if linked else p["method"]
+                for p in core if key in p["survey_sections"]
+            ]
             if not papers:
                 raise ValueError(f"No papers assigned to §V-{key}")
             items.extend([f"**V-{key} · {title}**", "", ", ".join(papers), ""])
@@ -432,10 +535,9 @@ def framework_page(core):
     lines = [
         "[Support construction](#support-construction) · "
         "[Auxiliary mechanisms and systems](#auxiliary-mechanisms-and-systems)", "",
-        f"Compare **{len(core)} methods** discussed in [§V](guide.md#survey-reading-index) "
+        f"Compare **{len(core)} methods** discussed in [§V](../README.md#survey-reading-index) "
         "by name. Both tables use the same alphabetical groups. A dash marks an undocumented "
-        "or inapplicable dimension. See [tag definitions](../CONTRIBUTING.md#survey-profiles) "
-        "and the [controlled vocabulary](../data/taxonomy.json).",
+        "or inapplicable dimension. See the [controlled vocabulary](../data/taxonomy.json).",
     ]
     def name_range(p):
         initial = p["method"][0].upper()
@@ -474,11 +576,14 @@ def render_documents(home, guide):
     ordered = sorted(papers.values(), key=lambda p: (p["first_public"], p["id"]), reverse=True)
     core = sorted((p for p in ordered if "framework" in p), key=lambda p: p["method"].casefold())
     code = [p for p in ordered if "code" in p]
+    topics, bibliography = homepage_papers(ordered)
     tables = {
+        "topics": topics,
+        "bibliography": bibliography,
         "stats": badges(len(ordered), len(core), len(code)),
+        "methods": homepage_methods(core),
         "recent": paper_table(ordered[:6]),
         "featured": paper_table([p for p in ordered if "featured" in p], featured=True),
-        "index": render_index(core, taxonomy),
         "hunyuanvideo": render_results(papers),
     }
     for section in sections:
@@ -488,8 +593,12 @@ def render_documents(home, guide):
             tables[section] = fold(f"Browse {len(group)} papers", tables[section])
 
     return {
-        README: render_page(home, papers, dict(tables, nav=[navigation("README.md")])),
-        GUIDE: render_page(guide, papers, dict(tables, nav=[navigation("docs/guide.md")])),
+        README: render_page(home, papers, dict(
+            tables, nav=[navigation("README.md")], index=render_index(core, taxonomy, linked=False),
+        )),
+        GUIDE: render_page(guide, papers, dict(
+            tables, nav=[navigation("docs/guide.md")], index=render_index(core, taxonomy),
+        )),
         DOCS / "papers.md": catalog_page(ordered),
         DOCS / "framework.md": framework_page(core),
         DOCS / "implementations.md": implementations_page(code),

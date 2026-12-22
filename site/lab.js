@@ -5,6 +5,8 @@ function initLabs(){
     benchmarks:["source","metric","a","b"]
   };
   const engines={patterns:initPatterns(),benchmarks:initBenchmarks()};
+  // Remember each lab in this page only. Shared URLs describe just the active tab.
+  const lastView=new Map();
   for(const id of ["explore","patterns","benchmarks","saved"]){
     $(id).onclick=()=>{
       if($(id).getAttribute("aria-pressed")==="true") return;
@@ -14,7 +16,7 @@ function initLabs(){
       const library=Object.keys(engines).includes(state.get("tab"))
         ? history.state?.library || "" : state.toString();
       if(Object.keys(engines).includes(id)){
-        state=new URLSearchParams({tab:id});
+        state=new URLSearchParams(lastView.get(id) || {tab:id});
         writeHistory("pushState",state,{library});
       } else {
         state=new URLSearchParams(library);
@@ -49,6 +51,7 @@ function initLabs(){
       pressed($("explore"),false);
       pressed($("saved"),false);
       engines[tab]();
+      lastView.set(tab,state.toString());
     }
     return active;
   }};
@@ -87,7 +90,9 @@ function initPatterns(){
   const canvas=$("mask"),range=$("level"),picker=$("patternSelect");
   const inspectHint="Hover, tap or use the arrow keys to inspect a pair.";
   let current,mask,n,tile,cell,pinned=false;
+  let tap=null;
   function clearCell(){
+    tap=null;
     cell=null;
     pinned=false;
     $("cellMarker").hidden=true;
@@ -131,12 +136,7 @@ function initPatterns(){
     const rect=canvas.getBoundingClientRect();
     return [Math.floor((e.clientY-rect.top)*n/rect.height),Math.floor((e.clientX-rect.left)*n/rect.width)];
   }
-  canvas.onpointermove=e=>{
-    if(pinned || e.pointerType==="touch") return;
-    inspect(...coordsOf(e));
-  };
-  canvas.onpointerleave=()=>{if(!pinned) clearCell()};
-  canvas.onpointerdown=e=>{
+  function toggleCell(e){
     const [q,k]=coordsOf(e);
     if(q<0||k<0||q>=n||k>=n) return;
     if(pinned && cell && cell[0]===q && cell[1]===k){
@@ -146,6 +146,26 @@ function initPatterns(){
       pinned=true;
       inspect(q,k);
     }
+  }
+  // Wait for a tap to finish. Native scrolling and pinch gestures must not change the pin.
+  const moved=e=>Math.hypot(e.clientX-tap.clientX,e.clientY-tap.clientY)>8;
+  canvas.onpointerdown=e=>{
+    if(e.pointerType==="touch") tap=e.isPrimary ? e : null;
+    else toggleCell(e);
+  };
+  canvas.onpointermove=e=>{
+    if(e.pointerType==="touch"){
+      if(tap?.pointerId===e.pointerId && moved(e)) tap=null;
+    } else if(!pinned) inspect(...coordsOf(e));
+  };
+  canvas.onpointerup=e=>{
+    if(tap?.pointerId!==e.pointerId) return;
+    if(!moved(e)) toggleCell(tap);
+    tap=null;
+  };
+  canvas.onpointercancel=e=>{if(tap?.pointerId===e.pointerId) tap=null};
+  canvas.onpointerleave=e=>{
+    if(e.pointerType!=="touch" && !pinned) clearCell();
   };
   canvas.onkeydown=e=>{
     if(e.key==="Escape" && (pinned || cell)){
@@ -160,7 +180,12 @@ function initPatterns(){
     const [q,k]=cell||[0,0];
     inspect(q+delta[0],k+delta[1]);
   };
-  canvas.onfocus=()=>{if(!cell){pinned=true;inspect(0,0);}};
+  canvas.onfocus=()=>{
+    if(!cell && !tap && canvas.matches(":focus-visible")){
+      pinned=true;
+      inspect(0,0);
+    }
+  };
   function draw(){
     const level=Number(range.value);
     mask=buildMask(current.id,n,level,tile);

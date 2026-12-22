@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: paper-explorer-pages
+  group: paper-explorer-pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -41,6 +41,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/site
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10

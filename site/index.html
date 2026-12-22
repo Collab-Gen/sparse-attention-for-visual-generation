@@ -52,7 +52,7 @@
     <button type="button" id="benchmarks" aria-pressed="false">Benchmarks</button>
     <button type="button" id="saved" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#bookmark"/></svg> Saved <span id="savedCount">0</span></button>
     <span class="divider"></span>
-    <a href="https://arxiv.org/abs/2611.21029v1" target="_blank" rel="noopener">Survey <svg class="icon small" aria-hidden="true"><use href="#arrow"/></svg></a>
+    <a href="https://arxiv.org/abs/2611.21029" target="_blank" rel="noopener">Survey <svg class="icon small" aria-hidden="true"><use href="#arrow"/></svg></a>
     <a class="github" aria-label="GitHub repository" href="https://github.com/Collab-Gen/sparse-attention-for-visual-generation" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span>GitHub</span></a>
   </nav>
 </div></header>
@@ -71,7 +71,7 @@
   <section id="tools" aria-label="Explore papers">
     <div class="toolbar">
       <label class="search field"><svg class="icon" aria-hidden="true"><use href="#search"/></svg>
-        <input type="search" id="searchbox" placeholder="Search papers, methods, venues, or arXiv IDs" aria-label="Search papers" autocomplete="off" aria-keyshortcuts="/">
+        <input type="search" id="searchbox" placeholder="Search title, method, venue or arXiv ID" aria-label="Search papers" autocomplete="off" aria-keyshortcuts="/">
         <kbd>/</kbd>
       </label>
       <button type="button" id="filters" class="field" aria-controls="panel" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#sliders"/></svg>Filters <span id="filterCount" hidden></span></button>
@@ -97,11 +97,11 @@
     </div>
     <div class="results-bar" hidden>
       <span id="status" role="status"></span>
-      <div class="bar-actions">
-        <button type="button" id="copySaved" hidden>Copy Markdown</button>
-        <button type="button" id="exportSaved" hidden>Export .md</button>
-        <button type="button" id="clearSaved" hidden>Clear saved</button>
-        <button type="button" id="clear">Clear filters</button>
+      <button type="button" id="clear">Clear filters</button>
+      <div class="bar-actions" id="savedActions" hidden>
+        <button type="button" id="copySaved" title="Copy all matching papers as Markdown">Copy results</button>
+        <button type="button" id="exportSaved" title="Download all matching papers as a Markdown file">Export results</button>
+        <button type="button" id="clearSaved">Clear all saved</button>
       </div>
     </div>
   </section>
