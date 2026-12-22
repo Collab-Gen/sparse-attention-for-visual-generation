@@ -19,7 +19,7 @@
 
 <!-- BEGIN PAPERS: nav -->
 
-<p align="center"><strong>Home</strong>&nbsp;·&nbsp;<a href="docs/framework.md">Profiles</a>&nbsp;·&nbsp;<a href="docs/implementations.md">Code</a>&nbsp;·&nbsp;<a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/">Interactive Explorer</a></p>
+<p align="center"><strong>Home</strong>&nbsp;· <a href="docs/framework.md">Profiles</a>&nbsp;· <a href="docs/implementations.md">Code</a>&nbsp;· <a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/">Interactive&nbsp;Explorer</a></p>
 
 <!-- END PAPERS: nav -->
 
@@ -38,305 +38,11 @@ A video token may need the patch next to it, the same object several frames ago,
 
 <!-- END PAPERS: topics -->
 
-[Recent papers](#recent-papers) · [Framework](#the-413-framework) · [14 patterns](#14-attention-patterns) · [Methods](#methods-by-support-type) · [Evaluation](#how-to-compare-speedups) · [Section V](#survey-reading-index) · [Citation](#cite-the-survey)
-
-![From local image attention to tile-aware video attention and cluster-based execution](assets/sparse-attention-timeline.png)
-
-## News
-
-- **December 2026** · The explorer now includes 14 interactive attention patterns and a benchmark dashboard. The method profiles cover Section V of the survey.
-- **November 2026** · The survey appeared on arXiv. It covers work through September 2026. The catalog also tracks newer papers.
-
-## Recent papers
-
-The six newest papers by first public date.
-
-<!-- BEGIN PAPERS: recent -->
-
-| Paper | Key idea and resources |
-| --- | --- |
-| [DreamFAR](https://arxiv.org/abs/2611.22001)<br>arXiv 2026 | Models sustained interactions with diverse objects in real time. |
-| [Reference Forcing](https://arxiv.org/abs/2611.21559)<br>arXiv 2026 | Corrects regional drift during long video generation using reference guidance. |
-| [ScoutCache](https://arxiv.org/abs/2611.21038)<br>arXiv 2026 | Selects which cached information to read during few-step autoregressive video generation. |
-| [QASK-Edit](https://arxiv.org/abs/2611.20704)<br>arXiv 2026 | Adapts video editing sparsity by query and key source. |
-| [PoCoAttn](https://arxiv.org/abs/2611.20307)<br>arXiv 2026 | Resolves stable positional interactions offline and content-dependent interactions online. |
-| [dit.xpu](https://arxiv.org/abs/2611.19261)<br>arXiv 2026 | Schedules sparse diffusion inference across mobile processors.<br>Code · [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu) |
-
-<!-- END PAPERS: recent -->
-
-## The 4+1+3 framework
-
-<details>
-<summary>Where sparse attention fits among acceleration techniques (§II)</summary>
-
-![Distillation, reuse, quantization, pruning and sparse attention](assets/acceleration-techniques.png)
-
-Distillation can reduce the number of denoising steps. Caching reuses previous results, quantization lowers precision, and pruning removes model components. Sparse attention reduces the query–key interactions evaluated at each step.
-
-When combining techniques, time attention again after each change. For example, a shorter sampling schedule gives a cached mask fewer steps over which to recover the cost of building it.
-
-</details>
-
-The **support** of an attention layer is the set of query–key pairs it evaluates directly. To compare two methods, follow one query from the selection rule to the GPU kernel.
-
-| Design decision | Example |
-| --- | --- |
-| **4 · Construct the support** | DraftAttention groups the current queries and keys (**source**) into regions (**unit**), scores regions using their averages (**evidence**) and retains the top-ranked regions (**rule**). |
-| **1 · Reuse or correct** | SVG2 reuses cluster centroids to reduce selection work. PISA estimates the contribution of skipped blocks with a Taylor approximation. |
-| **3 · Execute the mask** | Check how tokens are arranged (**data organization**), how blocks are assigned to GPU workers (**execution**) and how keys and values reach those workers (**dataflow**). |
-
-![Two masks with 16 selected pairs touch different numbers of GPU tiles](assets/framework-4plus1plus3.png)
-
-**Why tile alignment matters.** Both masks in the figure keep 16 pairs. A kernel that evaluates each touched 2 × 2 tile in full processes 16 positions across four aligned tiles, or 56 positions across 14 scattered tiles. The scattered mask requires **3.5× as many positions** at the same sparsity.
-
-**Counting sparsity.** Divide the number of skipped pairs by the number of pairs the dense model could attend to. In causal attention, future keys are already excluded. For an eight-token causal sequence, the denominator is 36 pairs. Keeping only the current and previous tokens retains 15 pairs, so logical sparsity is 21/36, or **58.3%**.
-
-## 14 attention patterns
-
-Each row represents a query and each column a key. Blue cells show the main connections, dark gray marks structural links and orange highlights additional or long-range links. Pale cells are skipped.
-
-![Fourteen sparse attention masks, from local windows and axial links to cluster routing and hashing](assets/support-patterns.png)
-
-| What should a query see? | Patterns in the figure |
-| --- | --- |
-| Nearby tokens | **Sliding windows** move with the query. **Causal windows** keep the current and preceding tokens. **Block diagonal** masks give every token in a block the same neighborhood. |
-| Distant context | **Strided** links sample at regular intervals. **Global + local** shares a few tokens across neighborhoods. **Local + random + global** adds sampled shortcuts. |
-| Space and time | **Axial** attention connects positions along an axis. **Radial** attention narrows the spatial window for distant frames. **Hilbert ordering** adds neighbors along a space-filling curve. |
-| Shared keys | **Column + slash** combines shared columns with diagonal bands. **Clustered top-k** selects key clusters for each query cluster. **Hashing** connects tokens assigned to the same bucket. |
-| A limited compute budget | **Block top-k** fixes how many blocks survive. A **threshold** accepts every score above a cutoff, so the workload can vary by query. |
-
-## Methods by support type
-
-**Static** masks follow a preset rule that can vary by head, layer or step. **Dynamic** masks depend on the current input or generation history. Either approach can work with or without additional training.
-
-| Support | Training-free use | Trained with the attention mechanism |
-| --- | --- | --- |
-| **Static** | LVSA keeps nearby frames and periodically samples distant ones. | Image Transformer uses fixed spatial neighborhoods. |
-| **Dynamic** | DraftAttention ranks regions using the current sample. | VSA learns which video cubes deserve fine attention. |
-
-### How a query chooses its keys
-
-| Selection rule | What changes for the query? |
-| --- | --- |
-| **Top-k or top-p** | Top-k fixes the number of candidates. Top-p keeps enough candidates to cover a target share of estimated attention mass. Jenga reserves high-scoring blocks first, then adds blocks until it reaches the target. |
-| **Threshold or membership** | Sol-Attn compares block scores with an estimated cutoff. Reformer routes tokens into hash buckets. Both can give different queries different amounts of work. |
-| **Hierarchical selection** | Light Forcing retrieves frames before ranking blocks within them. A block in a discarded frame never reaches the second selection stage. |
-| **Required context** | WorldKV keeps the initial context available alongside historical chunks retrieved by camera motion and actions. |
-
-<details>
-<summary>Reuse and correction (§V-C)</summary>
-
-**Reuse** saves work on the next evaluation. A method can carry over the mask, the statistics used to construct it, or the output itself. SVG2 reuses cluster centroids. HEART monitors changes in pooled features to decide when to refresh its decisions.
-
-**Correction** addresses what the sparse evaluation leaves out. Dropping keys removes their value contributions and changes the normalization of the remaining weights. DiTFastAttn reuses a dense–sparse residual from a reference step. PISA estimates omitted contributions with a Taylor approximation. A dense fallback can handle cases where the estimate is unreliable.
-
-</details>
-
-<details>
-<summary>How the GPU executes a sparse mask (§V-D)</summary>
-
-| Cost to inspect | Design response |
-| --- | --- |
-| Storing a fixed mask | CalibAtt represents contiguous key ranges as intervals. ScalingAttention encodes block membership in a bitmap. |
-| Building a dynamic mask | DSV combines projected scoring with incremental top-k. Sol-Attn selects and evaluates blocks in the same kernel. |
-| Filling tiles and balancing work | STA moves windows in whole tiles. HyperVAttention merges small query clusters based on the resulting tile cost. |
-| Moving history into device memory | ReWorld keeps a bounded GPU working set and retrieves older landmarks from host memory using the camera pose. |
-
-</details>
-
-### Method summaries
-
-Expand a group to compare methods alphabetically. Each entry includes the venue, publication year and main idea.
-
-<!-- BEGIN PAPERS: methods -->
-
-<details>
-<summary>Static support (34)</summary>
-
-| Method | Key idea |
-| --- | --- |
-| **Avatar V**<br>arXiv 2026<br>native training | Lets generated tokens read reference video while keeping the reference computation independent. |
-| **CalibAtt**<br>ECCV 2026<br>training-free | Calibrates a top-p mask for each layer and head, then encodes frequently selected blocks as intervals. |
-| **CogView**<br>NeurIPS 2021<br>native training | Combines local image blocks with text links and randomly sampled global pivots. |
-| **Compact Attention**<br>arXiv 2025<br>training unspecified | Contracts windows by minimizing attention recall lost per unit of computation saved. |
-| **DALL·E**<br>ICML 2021<br>native training | Alternates row, column and convolutional masks while keeping text visible to image tokens. |
-| **DiTFastAttn**<br>NeurIPS 2024<br>training-free | Selects windows by output error and reuses the dense-to-window residual from a reference step. |
-| **DiTFastAttnV2**<br>ICCV 2025<br>training unspecified | Combines per-head error and measured latency in a joint optimization of compression choices. |
-| **Efficient-vDiT**<br>arXiv 2025<br>training unspecified | Chooses the number of global frames using hidden-state error across sampled denoising steps. |
-| **Generalized Neighborhood Attention**<br>arXiv 2025<br>training-free | Simulates tile costs to choose how many adjacent queries can share a neighborhood. |
-| **GRAT**<br>arXiv 2025<br>training-free | Groups neighboring queries to share one structured key region sized for GPU execution. |
-| **Hallo-Live**<br>arXiv 2026<br>native training | Uses asymmetric audio windows to expose past, synchronous and provisional future speech. |
-| **Helix4D**<br>arXiv 2026<br>native training | Combines a local temporal window with a first-frame reference for consistent 4D meshes. |
-| **HilbertA**<br>ICML 2026<br>training unspecified | Keeps tokens in Hilbert order across layers so local windows follow spatial proximity. |
-| **Image Transformer**<br>ICML 2018<br>native training | Restricts image self-attention to one- or two-dimensional neighborhoods. |
-| **JoyAI-Echo-1.5**<br>arXiv 2026<br>native training | Keeps a persistent prefix and recent chunks in the causal audio-video model. |
-| **LiteVAR**<br>arXiv 2024<br>training-free | Calibrates windows by retained attention mass and reuses conditional attention outputs in the unconditional branch. |
-| **LVSA**<br>arXiv 2026<br>training-free | Retains nearby frames densely and periodically samples complete distant frames. |
-| **MM-Diffusion**<br>CVPR 2023<br>native training | Shifts local cross-modal windows to connect audio and video at different time offsets. |
-| **MSC**<br>arXiv 2024<br>native training | Keeps high-resolution attention local and samples a broader low-resolution context at temporal strides. |
-| **NUWA-Infinity**<br>NeurIPS 2022<br>native training | Conditions each new patch on neighboring patches that have already been generated. |
-| **NÜWA**<br>ECCV 2022<br>native training | Uses joint three-dimensional neighborhoods to connect nearby positions across space and time. |
-| **Open-Sora**<br>arXiv 2024<br>native training | Separates within-frame attention from temporal attention at matching spatial positions. |
-| **Open-Sora Plan**<br>arXiv 2024<br>native training | Alternates partitions of regularly spaced tokens and groups to extend spatial and temporal coverage. |
-| **PAROAttention**<br>NeurIPS 2025<br>training unspecified | Reorders tokens, thresholds calibrated block sums and reuses a common mask at later steps. |
-| **Radial Attention**<br>NeurIPS 2025<br>learned or tuned components | Narrows spatial attention bands as frame distance grows to thin out distant interactions. |
-| **ScalingAttention**<br>arXiv 2026<br>training-free | Estimates mask fidelity on sampled query rows and stores a calibrated topology as a bitmap. |
-| **Sculpt4D**<br>arXiv 2026<br>native training | Increases the stride between retained blocks with temporal separation during 4D generation. |
-| **Sparse Transformer**<br>arXiv 2019<br>native training | Combines local and strided factors and rearranges strided tokens for block execution. |
-| **Sparse-vDiT**<br>arXiv 2025<br>training unspecified | Compares diagonal and stripe templates with dense attention, then batches heads by selected mode. |
-| **STA**<br>ICML 2025<br>training-free and tuned options | Calibrates per-head 3D windows and slides them in whole tiles to avoid partial blocks. |
-| **TalkingMachines**<br>arXiv 2025<br>native training | Preserves the initial, previous and current chunks to stabilize a streaming talking avatar. |
-| **VideoGPT**<br>arXiv 2021<br>native training | Extends local and strided attention over a grid of discrete video latents. |
-| **W.A.L.T.**<br>ECCV 2024<br>native training | Alternates spatial and spatiotemporal windows to mix information across consecutive frames. |
-| **Your Local GAN**<br>CVPR 2020<br>native training | Orders image positions by Manhattan distance to preserve local propagation paths. |
-
-</details>
-
-<details>
-<summary>Dynamic support · training-free (32)</summary>
-
-| Method | Key idea |
-| --- | --- |
-| **AdaCluster**<br>CVPR 2026 | Seeds query and key clustering with centroids from the preceding denoising step. |
-| **AdaSpa**<br>ICCV 2025 | Reuses log-sum-exp values to normalize block scores during online mask searches. |
-| **ADSA**<br>arXiv 2025 | Uses earlier value features to identify redundant context during autoregressive image generation. |
-| **ClusterAttention**<br>arXiv 2026 | Splits tokens into fixed-size clusters and uses weighted means to compensate for unselected clusters. |
-| **DFSAttn**<br>ICML 2026 | Pools queries and keys within sub-blocks, aggregates scores into block masks and reuses them across steps. |
-| **DraftAttention**<br>arXiv 2025 | Averages regional queries and keys to rank regions before computing detailed attention. |
-| **DynSparse**<br>arXiv 2026 | Compares a tile maximum with running normalization statistics to bound its attention contribution. |
-| **FAST-AR**<br>ICML 2026 | Uses random projections and low-bit bucket matching to retrieve relevant autoregressive history. |
-| **Focused Forcing**<br>arXiv 2026 | Scores historical frame keys against current queries to retrieve context during long rollouts. |
-| **FVAttn**<br>arXiv 2026 | Expands budgets on lightly loaded devices and migrates work to reduce distributed stragglers. |
-| **HeadCast**<br>arXiv 2026 | Tests restricted contexts after warm-up and retains sliding windows for heads that fail fidelity checks. |
-| **HEART**<br>arXiv 2026 | Detects drift in pooled features to refresh masks and coordinates head decisions at the layer level. |
-| **HyperVAttention**<br>NeurIPS 2026 | Merges small query clusters by estimating rounded tile costs and the union of their selected keys. |
-| **Jenga**<br>NeurIPS 2025 | Keeps a minimum fraction of top blocks, adds blocks to meet a mass target and preserves text links. |
-| **Light Forcing**<br>ICML 2026 | Retrieves relevant past frames before selecting individual blocks within those frames. |
-| **Light Interaction**<br>arXiv 2026 | Preserves text context and fuses block layout conversion with pooling for interactive video. |
-| **PASA**<br>arXiv 2026 | Perturbs block rankings and prefetches grouped Taylor statistics to compensate skipped blocks. |
-| **PISA**<br>NeurIPS 2026 | Adds Taylor estimates for omitted blocks and shares first-order statistics to limit memory reads. |
-| **RainFusion**<br>arXiv 2025 | Chooses between spatial, temporal and textural patterns online using estimated retained mass. |
-| **SCOPE**<br>arXiv 2026 | Clusters keys in rotary subspaces and estimates a per-head minimum count for mass-based selection. |
-| **Sol-Attn**<br>arXiv 2026 | Predicts a threshold from pooled key statistics and consumes selected blocks inside the same kernel. |
-| **SPADE**<br>DAC 2026 | Chooses blocking schemes by head and batches heads that share a scheme into one launch. |
-| **SpargeAttention**<br>ICML 2025 | Screens blocks with pooled features and skips further work using running softmax maxima. |
-| **SparsePR**<br>arXiv 2026 | Uses sampled queries to group keys and fits a low-rank residual from a small set of exact attention outputs. |
-| **SparVAR**<br>CVPR 2026 | Rounds token selections to blocks and upsamples a residual from an earlier image scale. |
-| **SVG**<br>ICML 2025 | Tests spatial and temporal masks on sampled queries and makes temporal keys contiguous. |
-| **SVG-EAR**<br>ECCV 2026 | Ranks blocks by expected compensation error per cost and estimates the rest with cluster means. |
-| **SVG2**<br>NeurIPS 2025 | Reuses centroids, selects key clusters by cumulative mass and packs each cluster contiguously. |
-| **SVOO**<br>ICML 2026 | Alternates query and key clustering and reuses group assignments between scheduled updates. |
-| **Token Radius Attention**<br>arXiv 2026 | Estimates token budgets from entropy and reuses warm-up masks after rounding selections to blocks. |
-| **WorldKV**<br>arXiv 2026 | Keeps the initial context and retrieves historical KV chunks by matching camera motion and actions. |
-| **XAttention**<br>ICML 2025 | Estimates block importance from strided antidiagonals and keeps enough estimated attention mass. |
-
-</details>
-
-<details>
-<summary>Dynamic support · native training (13)</summary>
-
-| Method | Key idea |
-| --- | --- |
-| **BSA**<br>arXiv 2025 | Derives an adaptive mass target from score statistics and stores selected KV indices per query block. |
-| **Direct3D-S2**<br>NeurIPS 2025 | Learns sparse 3D convolutional descriptors to score spatial blocks in a sparse volume. |
-| **ElasticDiT**<br>arXiv 2026 | Shifts image blocks across layers and masks the lowest-scoring blocks using mean-pooled queries and keys. |
-| **High-Resolution Sparse Attention**<br>arXiv 2020 | Propagates reference-image matches between neighboring queries and searches near existing matches. |
-| **Log-linear Sparse Attention**<br>CVPR 2026 | Recursively ranks descendants of coarse groups and builds reverse index lists for backpropagation. |
-| **LongCat-Video**<br>arXiv 2025 | Pools 3D video blocks and fixes the key-block count per query block to balance training work. |
-| **MoGA**<br>ICLR 2026 | Learns balanced token routes and packs queries, keys and values in the same group order. |
-| **MotionCraft**<br>arXiv 2026 | Uses soft top-k during training to propagate gradients through selection based on pooled scores. |
-| **Reformer**<br>ICLR 2020 | Hashes projected queries and keys into buckets so nearby features can attend together. |
-| **Routing Transformer**<br>TACL 2021 | Routes tokens by online spherical k-means with a fixed capacity per centroid. |
-| **Sparse Forcing**<br>arXiv 2026 | Keeps a fixed-capacity memory of salient blocks and updates it alongside local sparse attention. |
-| **Sparse Sinkhorn**<br>ICML 2020 | Learns to reorder blocks with Sinkhorn normalization before local attention. |
-| **VSA**<br>NeurIPS 2025 | Trains a coarse selector and evaluates fine attention inside selected video cubes aligned with tiles. |
-
-</details>
-
-<details>
-<summary>Dynamic support · learned or tuned components (9)</summary>
-
-| Method | Key idea |
-| --- | --- |
-| **BLADE**<br>ICLR 2026 | Jointly trains adaptive block masks and a step-distilled video generator using sampled maxima to score blocks. |
-| **DSV**<br>arXiv 2025 | Fuses projected scoring with incremental top-k and shares the center query's keys across a cube. |
-| **Input-Aware Sparse Attention**<br>arXiv 2025 | Uses pose keypoints to direct attention to body regions that matter for co-speech motion. |
-| **ReWorld**<br>arXiv 2026 | Retrieves landmarks near the current camera pose from host memory into a bounded GPU working set. |
-| **SLA**<br>ICLR 2026 | Evaluates critical blocks exactly and learns a projection of linear attention over marginal blocks. |
-| **SLA2**<br>arXiv 2026 | Learns projections of pooled queries and keys with relaxed top-k routing for sparse and linear branches. |
-| **SpargeAttention2**<br>arXiv 2026 | Combines top-k and top-p masks from pooled attention scores to retain a minimum context and cover diffuse attention. |
-| **USV**<br>arXiv 2025 | Allocates sparsity across layers using the entropy of their attention distributions. |
-| **Veda**<br>ICML 2026 | Learns per-head tile scores and overlaps loading selected KV tiles with matrix multiplication. |
-
-</details>
-
-<details>
-<summary>Dynamic support · training unspecified (15)</summary>
-
-| Method | Key idea |
-| --- | --- |
-| **Chorus II**<br>arXiv 2026 | Retrieves masks from earlier requests with similar image and text conditions. |
-| **DiSC**<br>arXiv 2026 | Uses temporal similarity to reuse sparsity patterns and maps mixed dense and sparse work to memory banks. |
-| **DSA**<br>ICLR 2026 | Votes on patterns using local sequence slices and exchanges only neighboring KV data and shared sinks. |
-| **FG-Attn**<br>arXiv 2025 | Uses different query and key group sizes and schedules the longest KV lists first. |
-| **LiteAttention**<br>arXiv 2025 | Carries tile-skip decisions across denoising steps and updates the mask as additional tiles qualify. |
-| **LIVEditor-14B**<br>ICML 2026 | Packs selected context and routes queries with large estimated approximation error to exact attention. |
-| **MOD-DiT**<br>arXiv 2026 | Updates an attention map with new scores and reuses stored entries at skipped positions. |
-| **PSA**<br>arXiv 2025 | Uses sampled maxima to allocate higher-resolution KV representations to important regions. |
-| **QuantSparse**<br>ICLR 2026 | Corrects quantized sparse outputs using cached residuals and their dominant inter-step changes. |
-| **RainFusion2.0**<br>arXiv 2025 | Predicts masks with block means, reorders spatiotemporal tokens and preserves first-frame links in both directions. |
-| **RAPID**<br>CVPR 2026 | Reuses block scores from warm-up to prune the mask again without another scoring pass. |
-| **Re-ttention**<br>NeurIPS 2025 | Rescales retained weights with a cached denominator ratio and adds a reference residual. |
-| **Rectified SpaAttn**<br>arXiv 2025 | Estimates retained attention mass from pooled full-context weights and rescales the sparse result. |
-| **VecAttention**<br>CVPR 2026 | Scores keys individually against pooled queries and tests each score against the running maximum. |
-| **ViewRoPE**<br>arXiv 2026 | Uses camera-ray geometry to retrieve past views while preserving complete within-frame attention. |
-
-</details>
-
-<details>
-<summary>Multiple or unspecified support types (2)</summary>
-
-| Method | Key idea |
-| --- | --- |
-| **FlashOmni**<br>arXiv 2025<br>training unspecified | Encodes block skipping and feature caching as symbols decoded by a shared attention kernel. |
-| **FPSAttention**<br>arXiv 2025<br>learned or tuned components | Scales queries and keys per sparse tile to run FP8 attention with higher-precision outputs. |
-
-</details>
-
-<!-- END PAPERS: methods -->
-
-## How to compare speedups
-
-**For diffusion**, measure the cost of rebuilding the mask across denoising steps. **For autoregressive video**, measure how much key–value history each new query reads and how much of that history fits on the GPU.
-
-Suppose attention takes 60 ms of a 100 ms generation run. A 3× faster kernel reduces attention to 20 ms. If selecting and packing blocks takes another 10 ms, the full run takes **40 + 20 + 10 = 70 ms**, a **1.43× end-to-end speedup**.
-
-When comparing papers, match the model, resolution, frame count, sampling steps, precision and hardware. Check generation quality against each method’s dense baseline and count selection costs only once.
-
-<details>
-<summary>Which quality benchmarks and runtime metrics should I report?</summary>
-
-| Task | Benchmarks | What to check |
-| --- | --- | --- |
-| Text-to-image | GenEval, T2I-CompBench | Object counts, attributes and spatial relations |
-| Image- or text-to-video | VBench, VBench++, T2V-CompBench | Motion, consistency across frames and prompt alignment |
-| Long video | VBench-Long | Whether identity and motion remain consistent over long sequences |
-| World models | ViewBench | Whether returning to a location reproduces its geometry and appearance |
-| Video editing | EditVerseBench, FiVE-Bench | Whether the edit succeeds while preserving unrelated content across frames |
-
-Report attention latency and full generation time separately. Include dense warm-up steps, peak device memory and data transfer costs. For streaming, separate time to first frame from steady-state frame latency.
-
-</details>
-
-## Open research questions
-
-- **Mask refresh.** When a subject leaves the frame and reappears, what signal should trigger a wider search or a return to dense attention?
-- **Hardware portability.** Can a runtime choose a tile layout and kernel as sequence length, device and workload change?
-- **Combined acceleration.** Under a fixed quality target, how should a model divide its time between selecting blocks, refreshing the cache and correcting skipped contributions?
+[Recent papers](#recent-papers) · [Framework](#the-413-framework) · [14 patterns](#14-attention-patterns) · [Methods](#methods-by-support-type) · [Evaluation](#how-to-compare-speedups) · [Citation](#cite-the-survey)
 
 ## Survey reading index
 
-Expand a section to find the methods discussed there. A method can appear in several sections. The full titles and resources follow in the topic list.
+Expand a section to find the methods discussed there. A method can appear in several sections. Find full titles and resources in [Papers by topic](#papers-by-topic).
 
 <!-- BEGIN PAPERS: index -->
 
@@ -411,6 +117,300 @@ Focused Forcing, ReWorld, Sol-Attn, Sparse Forcing, STA, SVG, SVG2, VSA
 </details>
 
 <!-- END PAPERS: index -->
+
+![From local image attention to tile-aware video attention and cluster-based execution](assets/sparse-attention-timeline.png)
+
+## News
+
+- **December 2026** · The explorer now includes 14 interactive attention patterns and a benchmark dashboard. The method profiles cover Section V of the survey.
+- **November 2026** · The survey appeared on arXiv. It covers work through September 2026. The catalog also tracks newer papers.
+
+## Recent papers
+
+The six newest papers by first public date.
+
+<!-- BEGIN PAPERS: recent -->
+
+| Venue | Paper and resources |
+| --- | --- |
+| arXiv 2026 | [DreamFAR](https://arxiv.org/abs/2611.22001)<br>Models sustained interactions with diverse objects in real time. |
+| arXiv 2026 | [Reference Forcing](https://arxiv.org/abs/2611.21559)<br>Corrects regional drift during long video generation using reference guidance. |
+| arXiv 2026 | [ScoutCache](https://arxiv.org/abs/2611.21038)<br>Selects which cached information to read during few-step autoregressive video generation. |
+| arXiv 2026 | [QASK-Edit](https://arxiv.org/abs/2611.20704)<br>Adapts video editing sparsity by query and key source. |
+| arXiv 2026 | [PoCoAttn](https://arxiv.org/abs/2611.20307)<br>Resolves stable positional interactions offline and content-dependent interactions online. |
+| arXiv 2026 | [dit.xpu](https://arxiv.org/abs/2611.19261) · Code · [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu)<br>Schedules sparse diffusion inference across mobile processors. |
+
+<!-- END PAPERS: recent -->
+
+## The 4+1+3 framework
+
+<details>
+<summary>Where sparse attention fits among acceleration techniques (§II)</summary>
+
+![Distillation, reuse, quantization, pruning and sparse attention](assets/acceleration-techniques.png)
+
+Distillation can reduce the number of denoising steps. Caching reuses previous results, quantization lowers precision, and pruning removes model components. Sparse attention reduces the query–key interactions evaluated at each step.
+
+When combining techniques, time attention again after each change. For example, a shorter sampling schedule gives a cached mask fewer steps over which to recover the cost of building it.
+
+</details>
+
+The **support** of an attention layer is the set of query–key pairs it evaluates directly. To compare two methods, follow one query from the selection rule to the GPU kernel.
+
+| Design decision | Example |
+| --- | --- |
+| **4 · Construct the support** | DraftAttention groups the current queries and keys (**source**) into regions (**unit**), scores regions using their averages (**evidence**) and retains the top-ranked regions (**rule**). |
+| **1 · Reuse or correct** | SVG2 reuses cluster centroids to reduce selection work. PISA estimates the contribution of skipped blocks with a Taylor approximation. |
+| **3 · Execute the mask** | Check how tokens are arranged (**data organization**), how blocks are assigned to GPU workers (**execution**) and how keys and values reach those workers (**dataflow**). |
+
+![Two masks with 16 selected pairs touch different numbers of GPU tiles](assets/framework-4plus1plus3.png)
+
+**Why tile alignment matters.** Both masks in the figure keep 16 pairs. A kernel that evaluates each touched 2 × 2 tile in full processes 16 positions across four aligned tiles, or 56 positions across 14 scattered tiles. The scattered mask requires **3.5× as many positions** at the same sparsity.
+
+**Counting sparsity.** Divide the number of skipped pairs by the number of pairs the dense model could attend to. In causal attention, future keys are already excluded. For an eight-token causal sequence, the denominator is 36 pairs. Keeping only the current and previous tokens retains 15 pairs, so logical sparsity is 21/36, or **58.3%**.
+
+## 14 attention patterns
+
+Each row represents a query and each column a key. Blue cells show the main connections, dark gray marks structural links and orange highlights additional or long-range links. Pale cells are skipped.
+
+![Fourteen sparse attention masks, from local windows and axial links to cluster routing and hashing](assets/support-patterns.png)
+
+| What should a query see? | Patterns in the figure |
+| --- | --- |
+| Nearby tokens | **Sliding windows** move with the query. **Causal windows** keep the current and preceding tokens. **Block diagonal** masks give every token in a block the same neighborhood. |
+| Distant context | **Strided** links sample at regular intervals. **Global + local** shares a few tokens across neighborhoods. **Local + random + global** adds sampled shortcuts. |
+| Space and time | **Axial** attention connects positions along an axis. **Radial** attention narrows the spatial window for distant frames. **Hilbert ordering** adds neighbors along a space-filling curve. |
+| Shared keys | **Column + slash** combines shared columns with diagonal bands. **Clustered top-k** selects key clusters for each query cluster. **Hashing** connects tokens assigned to the same bucket. |
+| A limited compute budget | **Block top-k** fixes how many blocks survive. A **threshold** accepts every score above a cutoff, so the workload can vary by query. |
+
+## Methods by support type
+
+**Static** masks follow a preset rule that can vary by head, layer or step. **Dynamic** masks depend on the current input or generation history. Either approach can work with or without additional training.
+
+| Support | Examples with and without training |
+| --- | --- |
+| **Static** | **Training-free** · LVSA keeps nearby frames and periodically samples distant ones.<br>**Native** · Image Transformer uses fixed spatial neighborhoods. |
+| **Dynamic** | **Training-free** · DraftAttention ranks regions using the current sample.<br>**Native** · VSA learns which video cubes deserve fine attention. |
+
+### How a query chooses its keys
+
+| Selection rule | What changes for the query? |
+| --- | --- |
+| **Top-k or top-p** | Top-k fixes the number of candidates. Top-p keeps enough candidates to cover a target share of estimated attention mass. Jenga reserves high-scoring blocks first, then adds blocks until it reaches the target. |
+| **Threshold or membership** | Sol-Attn compares block scores with an estimated cutoff. Reformer routes tokens into hash buckets. Both can give different queries different amounts of work. |
+| **Hierarchical selection** | Light Forcing retrieves frames before ranking blocks within them. A block in a discarded frame never reaches the second selection stage. |
+| **Required context** | WorldKV keeps the initial context available alongside historical chunks retrieved by camera motion and actions. |
+
+<details>
+<summary>Reuse and correction (§V-C)</summary>
+
+**Reuse** saves work on the next evaluation. A method can carry over the mask, the statistics used to construct it, or the output itself. SVG2 reuses cluster centroids. HEART monitors changes in pooled features to decide when to refresh its decisions.
+
+**Correction** addresses what the sparse evaluation leaves out. Dropping keys removes their value contributions and changes the normalization of the remaining weights. DiTFastAttn reuses a dense–sparse residual from a reference step. PISA estimates omitted contributions with a Taylor approximation. A dense fallback can handle cases where the estimate is unreliable.
+
+</details>
+
+<details>
+<summary>How the GPU executes a sparse mask (§V-D)</summary>
+
+| Cost to inspect | Design response |
+| --- | --- |
+| Storing a fixed mask | CalibAtt represents contiguous key ranges as intervals. ScalingAttention encodes block membership in a bitmap. |
+| Building a dynamic mask | DSV combines projected scoring with incremental top-k. Sol-Attn selects and evaluates blocks in the same kernel. |
+| Filling tiles and balancing work | STA moves windows in whole tiles. HyperVAttention merges small query clusters based on the resulting tile cost. |
+| Moving history into device memory | ReWorld keeps a bounded GPU working set and retrieves older landmarks from host memory using the camera pose. |
+
+</details>
+
+### Method summaries
+
+Expand a group to compare methods alphabetically. Each entry includes the venue, publication year and main idea.
+
+<!-- BEGIN PAPERS: methods -->
+
+<details>
+<summary>Static support (34)</summary>
+
+| Venue | Method and key idea |
+| --- | --- |
+| arXiv 2026 | **Avatar V** · native training<br>Lets generated tokens read reference video while keeping the reference computation independent. |
+| ECCV 2026 | **CalibAtt** · training-free<br>Calibrates a top-p mask for each layer and head, then encodes frequently selected blocks as intervals. |
+| NeurIPS 2021 | **CogView** · native training<br>Combines local image blocks with text links and randomly sampled global pivots. |
+| arXiv 2025 | **Compact Attention** · training unspecified<br>Contracts windows by minimizing attention recall lost per unit of computation saved. |
+| ICML 2021 | **DALL·E** · native training<br>Alternates row, column and convolutional masks while keeping text visible to image tokens. |
+| NeurIPS 2024 | **DiTFastAttn** · training-free<br>Selects windows by output error and reuses the dense-to-window residual from a reference step. |
+| ICCV 2025 | **DiTFastAttnV2** · training unspecified<br>Combines per-head error and measured latency in a joint optimization of compression choices. |
+| arXiv 2025 | **Efficient-vDiT** · training unspecified<br>Chooses the number of global frames using hidden-state error across sampled denoising steps. |
+| arXiv 2025 | **Generalized Neighborhood Attention** · training-free<br>Simulates tile costs to choose how many adjacent queries can share a neighborhood. |
+| arXiv 2025 | **GRAT** · training-free<br>Groups neighboring queries to share one structured key region sized for GPU execution. |
+| arXiv 2026 | **Hallo-Live** · native training<br>Uses asymmetric audio windows to expose past, synchronous and provisional future speech. |
+| arXiv 2026 | **Helix4D** · native training<br>Combines a local temporal window with a first-frame reference for consistent 4D meshes. |
+| ICML 2026 | **HilbertA** · training unspecified<br>Keeps tokens in Hilbert order across layers so local windows follow spatial proximity. |
+| ICML 2018 | **Image Transformer** · native training<br>Restricts image self-attention to one- or two-dimensional neighborhoods. |
+| arXiv 2026 | **JoyAI-Echo-1.5** · native training<br>Keeps a persistent prefix and recent chunks in the causal audio-video model. |
+| arXiv 2024 | **LiteVAR** · training-free<br>Calibrates windows by retained attention mass and reuses conditional attention outputs in the unconditional branch. |
+| arXiv 2026 | **LVSA** · training-free<br>Retains nearby frames densely and periodically samples complete distant frames. |
+| CVPR 2023 | **MM-Diffusion** · native training<br>Shifts local cross-modal windows to connect audio and video at different time offsets. |
+| arXiv 2024 | **MSC** · native training<br>Keeps high-resolution attention local and samples a broader low-resolution context at temporal strides. |
+| NeurIPS 2022 | **NUWA-Infinity** · native training<br>Conditions each new patch on neighboring patches that have already been generated. |
+| ECCV 2022 | **NÜWA** · native training<br>Uses joint three-dimensional neighborhoods to connect nearby positions across space and time. |
+| arXiv 2024 | **Open-Sora** · native training<br>Separates within-frame attention from temporal attention at matching spatial positions. |
+| arXiv 2024 | **Open-Sora Plan** · native training<br>Alternates partitions of regularly spaced tokens and groups to extend spatial and temporal coverage. |
+| NeurIPS 2025 | **PAROAttention** · training unspecified<br>Reorders tokens, thresholds calibrated block sums and reuses a common mask at later steps. |
+| NeurIPS 2025 | **Radial Attention** · learned or tuned components<br>Narrows spatial attention bands as frame distance grows to thin out distant interactions. |
+| arXiv 2026 | **ScalingAttention** · training-free<br>Estimates mask fidelity on sampled query rows and stores a calibrated topology as a bitmap. |
+| arXiv 2026 | **Sculpt4D** · native training<br>Increases the stride between retained blocks with temporal separation during 4D generation. |
+| arXiv 2019 | **Sparse Transformer** · native training<br>Combines local and strided factors and rearranges strided tokens for block execution. |
+| arXiv 2025 | **Sparse-vDiT** · training unspecified<br>Compares diagonal and stripe templates with dense attention, then batches heads by selected mode. |
+| ICML 2025 | **STA** · training-free and tuned options<br>Calibrates per-head 3D windows and slides them in whole tiles to avoid partial blocks. |
+| arXiv 2025 | **TalkingMachines** · native training<br>Preserves the initial, previous and current chunks to stabilize a streaming talking avatar. |
+| arXiv 2021 | **VideoGPT** · native training<br>Extends local and strided attention over a grid of discrete video latents. |
+| ECCV 2024 | **W.A.L.T.** · native training<br>Alternates spatial and spatiotemporal windows to mix information across consecutive frames. |
+| CVPR 2020 | **Your Local GAN** · native training<br>Orders image positions by Manhattan distance to preserve local propagation paths. |
+
+</details>
+
+<details>
+<summary>Dynamic support · training-free (32)</summary>
+
+| Venue | Method and key idea |
+| --- | --- |
+| CVPR 2026 | **AdaCluster**<br>Seeds query and key clustering with centroids from the preceding denoising step. |
+| ICCV 2025 | **AdaSpa**<br>Reuses log-sum-exp values to normalize block scores during online mask searches. |
+| arXiv 2025 | **ADSA**<br>Uses earlier value features to identify redundant context during autoregressive image generation. |
+| arXiv 2026 | **ClusterAttention**<br>Splits tokens into fixed-size clusters and uses weighted means to compensate for unselected clusters. |
+| ICML 2026 | **DFSAttn**<br>Pools queries and keys within sub-blocks, aggregates scores into block masks and reuses them across steps. |
+| arXiv 2025 | **DraftAttention**<br>Averages regional queries and keys to rank regions before computing detailed attention. |
+| arXiv 2026 | **DynSparse**<br>Compares a tile maximum with running normalization statistics to bound its attention contribution. |
+| ICML 2026 | **FAST-AR**<br>Uses random projections and low-bit bucket matching to retrieve relevant autoregressive history. |
+| arXiv 2026 | **Focused Forcing**<br>Scores historical frame keys against current queries to retrieve context during long rollouts. |
+| arXiv 2026 | **FVAttn**<br>Expands budgets on lightly loaded devices and migrates work to reduce distributed stragglers. |
+| arXiv 2026 | **HeadCast**<br>Tests restricted contexts after warm-up and retains sliding windows for heads that fail fidelity checks. |
+| arXiv 2026 | **HEART**<br>Detects drift in pooled features to refresh masks and coordinates head decisions at the layer level. |
+| NeurIPS 2026 | **HyperVAttention**<br>Merges small query clusters by estimating rounded tile costs and the union of their selected keys. |
+| NeurIPS 2025 | **Jenga**<br>Keeps a minimum fraction of top blocks, adds blocks to meet a mass target and preserves text links. |
+| ICML 2026 | **Light Forcing**<br>Retrieves relevant past frames before selecting individual blocks within those frames. |
+| arXiv 2026 | **Light Interaction**<br>Preserves text context and fuses block layout conversion with pooling for interactive video. |
+| arXiv 2026 | **PASA**<br>Perturbs block rankings and prefetches grouped Taylor statistics to compensate skipped blocks. |
+| NeurIPS 2026 | **PISA**<br>Adds Taylor estimates for omitted blocks and shares first-order statistics to limit memory reads. |
+| arXiv 2025 | **RainFusion**<br>Chooses between spatial, temporal and textural patterns online using estimated retained mass. |
+| arXiv 2026 | **SCOPE**<br>Clusters keys in rotary subspaces and estimates a per-head minimum count for mass-based selection. |
+| arXiv 2026 | **Sol-Attn**<br>Predicts a threshold from pooled key statistics and consumes selected blocks inside the same kernel. |
+| DAC 2026 | **SPADE**<br>Chooses blocking schemes by head and batches heads that share a scheme into one launch. |
+| ICML 2025 | **SpargeAttention**<br>Screens blocks with pooled features and skips further work using running softmax maxima. |
+| arXiv 2026 | **SparsePR**<br>Uses sampled queries to group keys and fits a low-rank residual from a small set of exact attention outputs. |
+| CVPR 2026 | **SparVAR**<br>Rounds token selections to blocks and upsamples a residual from an earlier image scale. |
+| ICML 2025 | **SVG**<br>Tests spatial and temporal masks on sampled queries and makes temporal keys contiguous. |
+| ECCV 2026 | **SVG-EAR**<br>Ranks blocks by expected compensation error per cost and estimates the rest with cluster means. |
+| NeurIPS 2025 | **SVG2**<br>Reuses centroids, selects key clusters by cumulative mass and packs each cluster contiguously. |
+| ICML 2026 | **SVOO**<br>Alternates query and key clustering and reuses group assignments between scheduled updates. |
+| arXiv 2026 | **Token Radius Attention**<br>Estimates token budgets from entropy and reuses warm-up masks after rounding selections to blocks. |
+| arXiv 2026 | **WorldKV**<br>Keeps the initial context and retrieves historical KV chunks by matching camera motion and actions. |
+| ICML 2025 | **XAttention**<br>Estimates block importance from strided antidiagonals and keeps enough estimated attention mass. |
+
+</details>
+
+<details>
+<summary>Dynamic support · native training (13)</summary>
+
+| Venue | Method and key idea |
+| --- | --- |
+| arXiv 2025 | **BSA**<br>Derives an adaptive mass target from score statistics and stores selected KV indices per query block. |
+| NeurIPS 2025 | **Direct3D-S2**<br>Learns sparse 3D convolutional descriptors to score spatial blocks in a sparse volume. |
+| arXiv 2026 | **ElasticDiT**<br>Shifts image blocks across layers and masks the lowest-scoring blocks using mean-pooled queries and keys. |
+| arXiv 2020 | **High-Resolution Sparse Attention**<br>Propagates reference-image matches between neighboring queries and searches near existing matches. |
+| CVPR 2026 | **Log-linear Sparse Attention**<br>Recursively ranks descendants of coarse groups and builds reverse index lists for backpropagation. |
+| arXiv 2025 | **LongCat-Video**<br>Pools 3D video blocks and fixes the key-block count per query block to balance training work. |
+| ICLR 2026 | **MoGA**<br>Learns balanced token routes and packs queries, keys and values in the same group order. |
+| arXiv 2026 | **MotionCraft**<br>Uses soft top-k during training to propagate gradients through selection based on pooled scores. |
+| ICLR 2020 | **Reformer**<br>Hashes projected queries and keys into buckets so nearby features can attend together. |
+| TACL 2021 | **Routing Transformer**<br>Routes tokens by online spherical k-means with a fixed capacity per centroid. |
+| arXiv 2026 | **Sparse Forcing**<br>Keeps a fixed-capacity memory of salient blocks and updates it alongside local sparse attention. |
+| ICML 2020 | **Sparse Sinkhorn**<br>Learns to reorder blocks with Sinkhorn normalization before local attention. |
+| NeurIPS 2025 | **VSA**<br>Trains a coarse selector and evaluates fine attention inside selected video cubes aligned with tiles. |
+
+</details>
+
+<details>
+<summary>Dynamic support · learned or tuned components (9)</summary>
+
+| Venue | Method and key idea |
+| --- | --- |
+| ICLR 2026 | **BLADE**<br>Jointly trains adaptive block masks and a step-distilled video generator using sampled maxima to score blocks. |
+| arXiv 2025 | **DSV**<br>Fuses projected scoring with incremental top-k and shares the center query's keys across a cube. |
+| arXiv 2025 | **Input-Aware Sparse Attention**<br>Uses pose keypoints to direct attention to body regions that matter for co-speech motion. |
+| arXiv 2026 | **ReWorld**<br>Retrieves landmarks near the current camera pose from host memory into a bounded GPU working set. |
+| ICLR 2026 | **SLA**<br>Evaluates critical blocks exactly and learns a projection of linear attention over marginal blocks. |
+| arXiv 2026 | **SLA2**<br>Learns projections of pooled queries and keys with relaxed top-k routing for sparse and linear branches. |
+| arXiv 2026 | **SpargeAttention2**<br>Combines top-k and top-p masks from pooled attention scores to retain a minimum context and cover diffuse attention. |
+| arXiv 2025 | **USV**<br>Allocates sparsity across layers using the entropy of their attention distributions. |
+| ICML 2026 | **Veda**<br>Learns per-head tile scores and overlaps loading selected KV tiles with matrix multiplication. |
+
+</details>
+
+<details>
+<summary>Dynamic support · training unspecified (15)</summary>
+
+| Venue | Method and key idea |
+| --- | --- |
+| arXiv 2026 | **Chorus II**<br>Retrieves masks from earlier requests with similar image and text conditions. |
+| arXiv 2026 | **DiSC**<br>Uses temporal similarity to reuse sparsity patterns and maps mixed dense and sparse work to memory banks. |
+| ICLR 2026 | **DSA**<br>Votes on patterns using local sequence slices and exchanges only neighboring KV data and shared sinks. |
+| arXiv 2025 | **FG-Attn**<br>Uses different query and key group sizes and schedules the longest KV lists first. |
+| arXiv 2025 | **LiteAttention**<br>Carries tile-skip decisions across denoising steps and updates the mask as additional tiles qualify. |
+| ICML 2026 | **LIVEditor-14B**<br>Packs selected context and routes queries with large estimated approximation error to exact attention. |
+| arXiv 2026 | **MOD-DiT**<br>Updates an attention map with new scores and reuses stored entries at skipped positions. |
+| arXiv 2025 | **PSA**<br>Uses sampled maxima to allocate higher-resolution KV representations to important regions. |
+| ICLR 2026 | **QuantSparse**<br>Corrects quantized sparse outputs using cached residuals and their dominant inter-step changes. |
+| arXiv 2025 | **RainFusion2.0**<br>Predicts masks with block means, reorders spatiotemporal tokens and preserves first-frame links in both directions. |
+| CVPR 2026 | **RAPID**<br>Reuses block scores from warm-up to prune the mask again without another scoring pass. |
+| NeurIPS 2025 | **Re-ttention**<br>Rescales retained weights with a cached denominator ratio and adds a reference residual. |
+| arXiv 2025 | **Rectified SpaAttn**<br>Estimates retained attention mass from pooled full-context weights and rescales the sparse result. |
+| CVPR 2026 | **VecAttention**<br>Scores keys individually against pooled queries and tests each score against the running maximum. |
+| arXiv 2026 | **ViewRoPE**<br>Uses camera-ray geometry to retrieve past views while preserving complete within-frame attention. |
+
+</details>
+
+<details>
+<summary>Multiple or unspecified support types (2)</summary>
+
+| Venue | Method and key idea |
+| --- | --- |
+| arXiv 2025 | **FlashOmni** · training unspecified<br>Encodes block skipping and feature caching as symbols decoded by a shared attention kernel. |
+| arXiv 2025 | **FPSAttention** · learned or tuned components<br>Scales queries and keys per sparse tile to run FP8 attention with higher-precision outputs. |
+
+</details>
+
+<!-- END PAPERS: methods -->
+
+## How to compare speedups
+
+**For diffusion**, measure the cost of rebuilding the mask across denoising steps. **For autoregressive video**, measure how much key–value history each new query reads and how much of that history fits on the GPU.
+
+Suppose attention takes 60 ms of a 100 ms generation run. A 3× faster kernel reduces attention to 20 ms. If selecting and packing blocks takes another 10 ms, the full run takes **40 + 20 + 10 = 70 ms**, a **1.43× end-to-end speedup**.
+
+When comparing papers, match the model, resolution, frame count, sampling steps, precision and hardware. Check generation quality against each method’s dense baseline and count selection costs only once.
+
+<details>
+<summary>Which quality benchmarks and runtime metrics should I report?</summary>
+
+| Task | Benchmarks and quality checks |
+| --- | --- |
+| Text-to-image | **GenEval, T2I-CompBench**<br>Object counts, attributes and spatial relations |
+| Image- or text-to-video | **VBench, VBench++, T2V-CompBench**<br>Motion, consistency across frames and prompt alignment |
+| Long video | **VBench-Long**<br>Whether identity and motion remain consistent over long sequences |
+| World models | **ViewBench**<br>Whether returning to a location reproduces its geometry and appearance |
+| Video editing | **EditVerseBench, FiVE-Bench**<br>Whether the edit succeeds while preserving unrelated content across frames |
+
+Report attention latency and full generation time separately. Include dense warm-up steps, peak device memory and data transfer costs. For streaming, separate time to first frame from steady-state frame latency.
+
+</details>
+
+## Open research questions
+
+- **Mask refresh.** When a subject leaves the frame and reappears, what signal should trigger a wider search or a return to dense attention?
+- **Hardware portability.** Can a runtime choose a tile layout and kernel as sequence length, device and workload change?
+- **Combined acceleration.** Under a fixed quality target, how should a model divide its time between selecting blocks, refreshing the cache and correcting skipped contributions?
 
 ## Papers by topic
 

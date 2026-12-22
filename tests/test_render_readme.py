@@ -118,9 +118,10 @@ class ReadmeTests(unittest.TestCase):
             with self.subTest(page=filename):
                 nav = renderer.navigation(filename)
                 self.assertIn(nav, doc)
+                self.assertIn('&nbsp;· <a href="' + explorer, nav)
                 self.assertEqual(re.findall(r"<(?:strong|a [^>]+)>([^<]+)<", nav),
-                                 ["Home", "Profiles", "Code", "Interactive Explorer"])
-                self.assertIn(f'<a href="{explorer}">Interactive Explorer</a>', nav)
+                                 ["Home", "Profiles", "Code", "Interactive&nbsp;Explorer"])
+                self.assertIn(f'<a href="{explorer}">Interactive&nbsp;Explorer</a>', nav)
                 current = [label for label, target in renderer.NAVIGATION if filename == target]
                 self.assertEqual(re.findall(r"<strong>([^<]+)</strong>", nav), current)
                 self.assertIn("[↑ Back to top]", doc)
@@ -128,6 +129,23 @@ class ReadmeTests(unittest.TestCase):
                 self.assertEqual(doc.count("<details"), doc.count("<summary>"))
                 if filename.startswith("docs/"):
                     self.assertIn("<details", doc)
+
+    def test_survey_jump_precedes_unsized_figures(self):
+        before, index, _ = self.home.partition("## Survey reading index\n")
+        self.assertTrue(index)
+        self.assertNotIn("![", before)
+        for tag in re.findall(r"<img [^>]+>", before):
+            self.assertRegex(tag, r'height="[1-9]\d*"')
+        self.assertIn("(../README.md#survey-reading-index)", self.docs[renderer.DOCS / "framework.md"])
+
+    def test_compact_comparison_tables(self):
+        for page, headings in (
+            (self.home, ["Support", "Task"]),
+            (self.guide, ["Unit", "Support", "Method"]),
+        ):
+            for heading in headings:
+                header = next(line for line in page.splitlines() if line.startswith(f"| {heading} |"))
+                self.assertEqual(header.count("|"), 3, header)
 
     def test_homepage_survey_index(self):
         index = next(m["body"] for m in renderer.BLOCK.finditer(self.home)
@@ -183,7 +201,7 @@ class ReadmeTests(unittest.TestCase):
         methods = next(m["body"] for m in renderer.BLOCK.finditer(self.home)
                        if m["name"] == "methods")
         core = [p for p in self.papers if "framework" in p]
-        names = re.findall(r"^\| \*\*(.+?)\*\*<br>", methods, re.MULTILINE)
+        names = re.findall(r"^\| [^|]+ \| \*\*(.+?)\*\*", methods, re.MULTILINE)
         self.assertCountEqual(names, [renderer.cell(p["method"]) for p in core])
         self.assertNotIn("](", methods)
         for p in core:
@@ -193,7 +211,7 @@ class ReadmeTests(unittest.TestCase):
         for group in groups:
             count = re.search(r"\((\d+)\)</summary>", group)
             self.assertIsNotNone(count)
-            self.assertEqual(int(count[1]), len(re.findall(r"^\| \*\*", group, re.MULTILINE)))
+            self.assertEqual(int(count[1]), len(re.findall(r"^\| [^|]+ \| \*\*", group, re.MULTILINE)))
 
     def test_grouped_tables_preserve_order_and_coverage(self):
         def rows(page):
@@ -274,7 +292,9 @@ class ReadmeTests(unittest.TestCase):
 
     def test_slowdown_and_measurement_source(self):
         lines = self.render_rows("CLEAR,Radius of 32 tokens,arxiv:2502.04507,56.23,2.04,0.37,-0.3")
-        self.assertIn("56.23% | 2.04× | 0.37× | -0.3", lines[-1])
+        for field in ("CLEAR", "Radius of 32 tokens", "Sparsity 56.23%", "Model FLOPs reduction 2.04×",
+                      "End-to-end speedup **0.37×**", "ΔVBench -0.3 pp"):
+            self.assertIn(field, lines[-1])
         self.assertIn("https://arxiv.org/abs/2502.04507", lines[-1])
 
     def test_reject_missing_or_duplicate_configurations(self):

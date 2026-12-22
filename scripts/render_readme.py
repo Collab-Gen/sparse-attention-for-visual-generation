@@ -243,17 +243,14 @@ def load_results(papers):
 
 
 def render_results(papers):
-    lines = [
-        "| Method | Setting | Sparsity | Model FLOPs reduction | End-to-end speedup | ΔVBench (pp) | Source |",
-        "| --- | --- | ---: | ---: | ---: | ---: | --- |",
-    ]
+    lines = ["| Method | Setting and measurements |", "| --- | --- |"]
     for row in load_results(papers):
         paper = papers[row["source_id"]]
-        label = paper.get("method", row["source_id"])
+        source = link(paper.get("method", row["source_id"]), paper_url(paper))
         lines.append(
-            f"| {cell(row['method'])} | {cell(row['setting'])} | {row['sparsity_pct']:.2f}% | "
-            f"{row['model_flops_reduction']:.2f}× | {row['end_to_end_speedup']:.2f}× | "
-            f"{row['delta_vbench_pp']:+.1f} | {link(label, paper_url(paper))} |"
+            f"| **{cell(row['method'])}**<br>Source · {source} | **{cell(row['setting'])}**<br>"
+            f"Sparsity {row['sparsity_pct']:.2f}% · Model FLOPs reduction {row['model_flops_reduction']:.2f}×<br>"
+            f"End-to-end speedup **{row['end_to_end_speedup']:.2f}×** · ΔVBench {row['delta_vbench_pp']:+.1f} pp |"
         )
     return lines
 
@@ -277,13 +274,14 @@ def resource(paper, compact=False):
 def navigation(page):
     items = []
     for label, target in NAVIGATION:
+        label = label.replace(" ", "&nbsp;")
         if target == page:
             items.append(f"<strong>{label}</strong>")
         else:
             if not target.startswith("https://"):
                 target = posixpath.relpath(target, posixpath.dirname(page) or ".")
             items.append(f'<a href="{target}">{label}</a>')
-    return '<p align="center">' + "&nbsp;·&nbsp;".join(items) + '</p>'
+    return '<p align="center">' + "&nbsp;· ".join(items) + '</p>'
 
 
 def badges(total, profiles, releases):
@@ -366,38 +364,39 @@ def homepage_methods(core):
             continue
         if lines:
             lines.append("")
-        rows = ["| Method | Key idea |", "| --- | --- |"]
+        rows = ["| Venue | Method and key idea |", "| --- | --- |"]
         for p in group:
-            info = f"**{cell(p['method'])}**<br>{venue(p)}"
+            info = f"**{cell(p['method'])}**"
             if p["support"] != "dynamic":
-                info += "<br>" + training[p["training"]]
-            rows.append(f"| {info} | {cell(p['summary'])} |")
+                info += " · " + training[p["training"]]
+            rows.append(f"| {venue(p)} | {info}<br>{cell(p['summary'])} |")
         lines.extend(fold(f"{label} ({len(group)})", rows))
     return lines
 
 
 def paper_table(records, featured=False):
-    lines = ["| Paper | Key idea and resources |", "| --- | --- |"]
+    lines = ["| Venue | Paper and resources |", "| --- | --- |"]
     for p in records:
         label, idea = p["method"], p["summary"]
         if featured:
             label, idea = p["featured"]["name"], p["featured"]["note"]
-        description = cell(idea)
+        heading = link(label, paper_url(p))
         if release := resource(p):
-            description += "<br>" + release
-        lines.append(f"| {link(label, paper_url(p))}<br>{venue(p)} | {description} |")
+            heading += " · " + release
+        lines.append(f"| {venue(p)} | {heading}<br>{cell(idea)} |")
     return lines
 
 
 def catalog_table(records):
-    lines = ["| Method | Paper and key idea |", "| --- | --- |"]
+    lines = ["| Venue | Paper and key idea |", "| --- | --- |"]
     for p in records:
-        info = [f"**{cell(p['method'])}**", venue(p)]
+        info = [f"**{cell(p['method'])}**"]
         if "publication_note" in p:
             info.append(cell(p["publication_note"]))
         if release := resource(p, compact=True):
             info.append(release)
-        lines.append(f"| {'<br>'.join(info)} | {link(p['title'], paper_url(p))}<br>{cell(p['summary'])} |")
+        title = link(p["title"], paper_url(p))
+        lines.append(f"| {venue(p)} | {' · '.join(info)}<br>{title}<br>{cell(p['summary'])} |")
     return lines
 
 
@@ -507,27 +506,28 @@ def implementations_page(records):
 
 
 def profile_table(records, systems):
-    header = ("| Method | Reuse, correction and systems |" if systems else
-              "| Method · §V | Support construction |")
+    header = ("| §V | Method, reuse, correction and systems |" if systems else
+              "| §V | Method and support construction |")
     lines = [header, "| --- | --- |"]
     for p in records:
         tags = {k: ", ".join(v) or "—" for k, v in p["framework"].items()}
         method = link(p["method"], paper_url(p))
         if systems:
             if release := resource(p, compact=True):
-                method += "<br>" + release
+                method += " · " + release
             details = "<br>".join(
                 f"**{label}** · {tags[key]}" for key, label in (
                     ("auxiliary", "Reuse or correction"), ("organization", "Organization"),
                     ("execution", "Execution"), ("dataflow", "Dataflow")) if p["framework"][key]
             )
         else:
-            method += f" · {', '.join(p['survey_sections'])}<br>{p['support']} / {p['training']}"
+            method += f" · {p['support']} / {p['training']}"
             details = (
                 f"**Source** {tags['source']} · **Evidence** {tags['evidence']}<br>"
                 f"**Unit** {tags['granularity']} · **Selection** {tags['selection']}"
             )
-        lines.append(f"| {method} | {details or '—'} |")
+        sections = ", ".join(p["survey_sections"])
+        lines.append(f"| {sections} | {method}<br>{details or '—'} |")
     return lines
 
 
