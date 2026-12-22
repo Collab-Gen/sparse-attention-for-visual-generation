@@ -2,7 +2,7 @@
 
 <!-- BEGIN PAPERS: nav -->
 
-<p align="center"><a href="../README.md">Home</a>&nbsp;·&nbsp;<a href="framework.md">Profiles</a>&nbsp;·&nbsp;<a href="implementations.md">Code</a> &ensp; <a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/">Interactive&nbsp;Explorer</a></p>
+<p align="center"><a href="../README.md">Home</a>&nbsp;·&nbsp;<a href="framework.md">Profiles</a>&nbsp;·&nbsp;<a href="implementations.md">Code</a> &ensp; <a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/"><img height="22" alt="Interactive Explorer" align="middle" src="https://img.shields.io/badge/Interactive-Explorer-087567?style=flat"></a></p>
 
 <!-- END PAPERS: nav -->
 

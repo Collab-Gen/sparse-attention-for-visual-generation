@@ -71,7 +71,11 @@ NAVIGATION = (
     ("Home", "README.md"),
     ("Profiles", "docs/framework.md"),
     ("Code", "docs/implementations.md"),
-    ("Interactive Explorer", "https://collab-gen.github.io/sparse-attention-for-visual-generation/"),
+)
+EXPLORER_BADGE = (
+    '<a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/">'
+    '<img height="22" alt="Interactive Explorer" align="middle" '
+    'src="https://img.shields.io/badge/Interactive-Explorer-087567?style=flat"></a>'
 )
 CODE_SCOPES = {
     "implementation": "Method implementations",
@@ -270,20 +274,28 @@ def resource(paper):
 def navigation(page):
     items = []
     for label, target in NAVIGATION:
-        label = label.replace(" ", "&nbsp;")
         if target == page:
             items.append(f"<strong>{label}</strong>")
         else:
-            if not target.startswith("https://"):
-                target = posixpath.relpath(target, posixpath.dirname(page) or ".")
+            target = posixpath.relpath(target, posixpath.dirname(page) or ".")
             items.append(f'<a href="{target}">{label}</a>')
-    # Keep the repository links together. Let the explorer wrap without a stray dot.
-    local = "&nbsp;·&nbsp;".join(items[:-1])
-    return f'<p align="center">{local} &ensp; {items[-1]}</p>'
+    local = "&nbsp;·&nbsp;".join(items)
+    if page != "README.md":
+        local += f" &ensp; {EXPLORER_BADGE}"
+    return f'<p align="center">{local}</p>'
 
 
 def badges(total, profiles, releases):
-    lines = ['<p align="center">']
+    lines = [
+        '<p align="center">',
+        '  <a href="https://arxiv.org/abs/2611.21029"><img height="22" alt="arXiv 2611.21029" align="middle" '
+        'src="https://img.shields.io/badge/arXiv-2611.21029-B31B1B?style=flat&amp;logo=arxiv&amp;logoColor=white"></a>',
+        '  <a href="https://arxiv.org/pdf/2611.21029"><img height="22" alt="Download the survey PDF" align="middle" '
+        'src="https://img.shields.io/badge/Survey-PDF-245C9E?style=flat"></a>',
+        f"  {EXPLORER_BADGE}",
+        "</p>", "",
+        '<p align="center">',
+    ]
     for label, count, color, alt in (
         ("Papers", total, "245C9E", "papers"),
         ("Profiles", profiles, "6945A0", "core profiles"),

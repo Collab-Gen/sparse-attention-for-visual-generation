@@ -2,12 +2,13 @@
 
 <p align="center"><strong>Toward Algorithm–System Co-Design</strong></p>
 
-<p align="center">
-  <a href="https://arxiv.org/abs/2611.21029"><img height="22" alt="arXiv 2611.21029" src="https://img.shields.io/badge/arXiv-2611.21029-B31B1B?style=flat&amp;logo=arxiv&amp;logoColor=white"></a>
-  <a href="https://arxiv.org/pdf/2611.21029"><img height="22" alt="Download the survey PDF" src="https://img.shields.io/badge/Survey-PDF-245C9E?style=flat"></a>
-</p>
-
 <!-- BEGIN PAPERS: stats -->
+
+<p align="center">
+  <a href="https://arxiv.org/abs/2611.21029"><img height="22" alt="arXiv 2611.21029" align="middle" src="https://img.shields.io/badge/arXiv-2611.21029-B31B1B?style=flat&amp;logo=arxiv&amp;logoColor=white"></a>
+  <a href="https://arxiv.org/pdf/2611.21029"><img height="22" alt="Download the survey PDF" align="middle" src="https://img.shields.io/badge/Survey-PDF-245C9E?style=flat"></a>
+  <a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/"><img height="22" alt="Interactive Explorer" align="middle" src="https://img.shields.io/badge/Interactive-Explorer-087567?style=flat"></a>
+</p>
 
 <p align="center">
   <img height="22" alt="272 papers" src="https://img.shields.io/badge/Papers-272-245C9E?style=flat">
@@ -19,7 +20,7 @@
 
 <!-- BEGIN PAPERS: nav -->
 
-<p align="center"><strong>Home</strong>&nbsp;·&nbsp;<a href="docs/framework.md">Profiles</a>&nbsp;·&nbsp;<a href="docs/implementations.md">Code</a> &ensp; <a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/">Interactive&nbsp;Explorer</a></p>
+<p align="center"><strong>Home</strong>&nbsp;·&nbsp;<a href="docs/framework.md">Profiles</a>&nbsp;·&nbsp;<a href="docs/implementations.md">Code</a></p>
 
 <!-- END PAPERS: nav -->
 

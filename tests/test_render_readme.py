@@ -118,11 +118,16 @@ class ReadmeTests(unittest.TestCase):
             with self.subTest(page=filename):
                 nav = renderer.navigation(filename)
                 self.assertIn(nav, doc)
-                self.assertIn(' &ensp; <a href="' + explorer, nav)
                 self.assertEqual(nav.count("&nbsp;·&nbsp;"), 2)
                 self.assertEqual(re.findall(r"<(?:strong|a [^>]+)>([^<]+)<", nav),
-                                 ["Home", "Profiles", "Code", "Interactive&nbsp;Explorer"])
-                self.assertIn(f'<a href="{explorer}">Interactive&nbsp;Explorer</a>', nav)
+                                 ["Home", "Profiles", "Code"])
+                self.assertEqual(doc.count(f'href="{explorer}"'), 1)
+                badge_row = nav
+                if filename == "README.md":
+                    self.assertNotIn(explorer, nav)
+                    badge_row = doc.partition('alt="Download the survey PDF"')[2].partition("</p>")[0]
+                self.assertIn(f'<a href="{explorer}"><img height="22" alt="Interactive Explorer" ',
+                              badge_row)
                 current = [label for label, target in renderer.NAVIGATION if filename == target]
                 self.assertEqual(re.findall(r"<strong>([^<]+)</strong>", nav), current)
                 self.assertIn("[↑ Back to top]", doc)
