@@ -2,7 +2,7 @@
 
 <!-- BEGIN PAPERS: nav -->
 
-<p align="center"><a href="../README.md">Home</a>&nbsp;· <a href="framework.md">Profiles</a>&nbsp;· <a href="implementations.md">Code</a>&nbsp;· <a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/">Interactive&nbsp;Explorer</a></p>
+<p align="center"><a href="../README.md">Home</a>&nbsp;·&nbsp;<a href="framework.md">Profiles</a>&nbsp;·&nbsp;<a href="implementations.md">Code</a> &ensp; <a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/">Interactive&nbsp;Explorer</a></p>
 
 <!-- END PAPERS: nav -->
 
@@ -29,17 +29,17 @@ These papers illustrate the main design choices in the [framework](#the-413-fram
 
 | Venue | Paper and resources |
 | --- | --- |
-| arXiv 2026 | [WorldKV](https://arxiv.org/abs/2605.22718) · Code · [WorldKV](https://github.com/cvlab-kaist/WorldKV)<br>Retrieval of historical KV chunks using camera and action correspondence |
-| ICML 2026 | [Light Forcing](https://arxiv.org/abs/2602.04789) · Code · [Light Forcing](https://github.com/chengtao-lv/LightForcing)<br>Frame retrieval followed by block selection in autoregressive video diffusion |
-| NeurIPS 2026 | [PISA](https://arxiv.org/abs/2602.01077) · Code · [PISA](https://github.com/xie-lab-ml/piecewise-sparse-attention)<br>Taylor approximation of contributions from unselected blocks |
-| arXiv 2025 | [db-SP](https://arxiv.org/abs/2511.23113) · Code · [db-SP](https://github.com/thu-nics/db-SP)<br>Workload balancing across attention heads and blocks in sequence parallelism |
-| arXiv 2025 | [LiteAttention](https://arxiv.org/abs/2511.11062) · Code · [LiteAttention](https://github.com/moonmath-ai/LiteAttention)<br>Reuse of tile-skip decisions across denoising steps |
-| NeurIPS 2025 | [Sparse VideoGen2](https://arxiv.org/abs/2505.18875) · Code · [Sparse-VideoGen](https://github.com/svg-project/Sparse-VideoGen)<br>Semantic clustering and token permutation for variable-length sparse blocks |
-| NeurIPS 2025 | [Direct3D-S2](https://arxiv.org/abs/2505.17412) · Code · [Direct3D-S2](https://github.com/DreamTechAI/Direct3D-S2)<br>Spatial block selection in sparse 3D volumes |
-| NeurIPS 2025 | [VSA](https://arxiv.org/abs/2505.13389) · Code · [FastVideo](https://github.com/hao-ai-lab/FastVideo)<br>End-to-end training with coarse selection and fine-grained attention inside selected tiles |
-| arXiv 2025 | [DraftAttention](https://arxiv.org/abs/2505.14708) · Code · [DraftAttention](https://github.com/shawnricecake/draft-attention)<br>Pooled queries and keys estimate which regions to retain |
-| arXiv 2025 | [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922) · Code · [NATTEN](https://github.com/SHI-Labs/NATTEN)<br>Kernel support for multidimensional sparse neighborhoods |
-| ICML 2025 | [Sliding Tile Attention](https://arxiv.org/abs/2502.04507) · Code · [FastVideo](https://github.com/hao-ai-lab/FastVideo)<br>Prescribed spatiotemporal windows aligned to hardware tiles |
+| arXiv 2026 | [WorldKV](https://arxiv.org/abs/2605.22718) · [Code](https://github.com/cvlab-kaist/WorldKV)<br>Retrieval of historical KV chunks using camera and action correspondence |
+| ICML 2026 | [Light Forcing](https://arxiv.org/abs/2602.04789) · [Code](https://github.com/chengtao-lv/LightForcing)<br>Frame retrieval followed by block selection in autoregressive video diffusion |
+| NeurIPS 2026 | [PISA](https://arxiv.org/abs/2602.01077) · [Code](https://github.com/xie-lab-ml/piecewise-sparse-attention)<br>Taylor approximation of contributions from unselected blocks |
+| arXiv 2025 | [db-SP](https://arxiv.org/abs/2511.23113) · [Code](https://github.com/thu-nics/db-SP)<br>Workload balancing across attention heads and blocks in sequence parallelism |
+| arXiv 2025 | [LiteAttention](https://arxiv.org/abs/2511.11062) · [Code](https://github.com/moonmath-ai/LiteAttention)<br>Reuse of tile-skip decisions across denoising steps |
+| NeurIPS 2025 | [Sparse VideoGen2](https://arxiv.org/abs/2505.18875) · [Code](https://github.com/svg-project/Sparse-VideoGen)<br>Semantic clustering and token permutation for variable-length sparse blocks |
+| NeurIPS 2025 | [Direct3D-S2](https://arxiv.org/abs/2505.17412) · [Code](https://github.com/DreamTechAI/Direct3D-S2)<br>Spatial block selection in sparse 3D volumes |
+| NeurIPS 2025 | [VSA](https://arxiv.org/abs/2505.13389) · [Code](https://github.com/hao-ai-lab/FastVideo)<br>End-to-end training with coarse selection and fine-grained attention inside selected tiles |
+| arXiv 2025 | [DraftAttention](https://arxiv.org/abs/2505.14708) · [Code](https://github.com/shawnricecake/draft-attention)<br>Pooled queries and keys estimate which regions to retain |
+| arXiv 2025 | [Generalized Neighborhood Attention](https://arxiv.org/abs/2504.16922) · [Code](https://github.com/SHI-Labs/NATTEN)<br>Kernel support for multidimensional sparse neighborhoods |
+| ICML 2025 | [Sliding Tile Attention](https://arxiv.org/abs/2502.04507) · [Code](https://github.com/hao-ai-lab/FastVideo)<br>Prescribed spatiotemporal windows aligned to hardware tiles |
 
 <!-- END PAPERS: featured -->
 

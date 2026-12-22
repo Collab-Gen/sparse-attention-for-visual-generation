@@ -259,13 +259,9 @@ def venue(paper):
     return cell(f"{paper['venue']} {paper['year']}")
 
 
-def resource(paper, compact=False):
+def resource(paper):
     if "code" in paper:
-        code = paper["code"]
-        # A long, unbroken repository name widens the entire table on small screens.
-        if compact or re.search(r"[a-zA-Z0-9_]{19,}", code["label"]):
-            return link("Code" if compact else "View code", code["url"])
-        return "Code · " + link(code["label"], code["url"])
+        return link("Code", paper["code"]["url"])
     if "project" in paper:
         return link("Project", paper["project"])
     return ""
@@ -281,7 +277,9 @@ def navigation(page):
             if not target.startswith("https://"):
                 target = posixpath.relpath(target, posixpath.dirname(page) or ".")
             items.append(f'<a href="{target}">{label}</a>')
-    return '<p align="center">' + "&nbsp;· ".join(items) + '</p>'
+    # Keep the repository links together. Let the explorer wrap without a stray dot.
+    local = "&nbsp;·&nbsp;".join(items[:-1])
+    return f'<p align="center">{local} &ensp; {items[-1]}</p>'
 
 
 def badges(total, profiles, releases):
@@ -326,7 +324,7 @@ def homepage_papers(ordered):
                 if p["method"].casefold() not in p["title"].casefold():
                     title_link = f"**{cell(p['method'])}** · {title_link}"
                 entry = f"- {title_link} · *{venue(p)}*"
-                if release := resource(p, compact=True):
+                if release := resource(p):
                     entry += " · " + release
                 bibliography.append(entry)
             bibliography.append("")
@@ -393,7 +391,7 @@ def catalog_table(records):
         info = [f"**{cell(p['method'])}**"]
         if "publication_note" in p:
             info.append(cell(p["publication_note"]))
-        if release := resource(p, compact=True):
+        if release := resource(p):
             info.append(release)
         title = link(p["title"], paper_url(p))
         lines.append(f"| {venue(p)} | {' · '.join(info)}<br>{title}<br>{cell(p['summary'])} |")
@@ -513,7 +511,7 @@ def profile_table(records, systems):
         tags = {k: ", ".join(v) or "—" for k, v in p["framework"].items()}
         method = link(p["method"], paper_url(p))
         if systems:
-            if release := resource(p, compact=True):
+            if release := resource(p):
                 method += " · " + release
             details = "<br>".join(
                 f"**{label}** · {tags[key]}" for key, label in (

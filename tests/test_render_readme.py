@@ -118,7 +118,8 @@ class ReadmeTests(unittest.TestCase):
             with self.subTest(page=filename):
                 nav = renderer.navigation(filename)
                 self.assertIn(nav, doc)
-                self.assertIn('&nbsp;· <a href="' + explorer, nav)
+                self.assertIn(' &ensp; <a href="' + explorer, nav)
+                self.assertEqual(nav.count("&nbsp;·&nbsp;"), 2)
                 self.assertEqual(re.findall(r"<(?:strong|a [^>]+)>([^<]+)<", nav),
                                  ["Home", "Profiles", "Code", "Interactive&nbsp;Explorer"])
                 self.assertIn(f'<a href="{explorer}">Interactive&nbsp;Explorer</a>', nav)
@@ -129,6 +130,14 @@ class ReadmeTests(unittest.TestCase):
                 self.assertEqual(doc.count("<details"), doc.count("<summary>"))
                 if filename.startswith("docs/"):
                     self.assertIn("<details", doc)
+
+    def test_mobile_bibtex(self):
+        citation = self.home.split("```bibtex\n", 1)[1].split("\n```", 1)[0]
+        # The narrowest tested GitHub code block fits 21 monospace characters.
+        self.assertLessEqual(max(map(len, citation.splitlines())), 21)
+        joined = re.sub(r"}\s*#\s*{", "", citation)
+        self.assertIn("{10.48550/arXiv.2611.21029}", joined)
+        self.assertIn("{https://arxiv.org/abs/2611.21029}", joined)
 
     def test_survey_jump_precedes_unsized_figures(self):
         before, index, _ = self.home.partition("## Survey reading index\n")
@@ -169,8 +178,9 @@ class ReadmeTests(unittest.TestCase):
             self.assertIn(f"[{title} ({len(group)})](#", doc)
             section = doc.split("## " + title + "\n", 1)[1].split("\n## ", 1)[0]
             for p in group:
-                self.assertIn(renderer.link(p["method"], renderer.paper_url(p)), section)
-                self.assertIn(p["code"]["url"], section)
+                paper = renderer.link(p["method"], renderer.paper_url(p))
+                code = renderer.link("Code", p["code"]["url"])
+                self.assertIn(f"{paper} · {code}<br>", section)
 
     def test_homepage_papers_by_topic(self):
         blocks = {m["name"]: m["body"] for m in renderer.BLOCK.finditer(self.home)}

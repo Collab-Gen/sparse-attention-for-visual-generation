@@ -19,7 +19,7 @@
 
 <!-- BEGIN PAPERS: nav -->
 
-<p align="center"><strong>Home</strong>&nbsp;· <a href="docs/framework.md">Profiles</a>&nbsp;· <a href="docs/implementations.md">Code</a>&nbsp;· <a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/">Interactive&nbsp;Explorer</a></p>
+<p align="center"><strong>Home</strong>&nbsp;·&nbsp;<a href="docs/framework.md">Profiles</a>&nbsp;·&nbsp;<a href="docs/implementations.md">Code</a> &ensp; <a href="https://collab-gen.github.io/sparse-attention-for-visual-generation/">Interactive&nbsp;Explorer</a></p>
 
 <!-- END PAPERS: nav -->
 
@@ -138,7 +138,7 @@ The six newest papers by first public date.
 | arXiv 2026 | [ScoutCache](https://arxiv.org/abs/2611.21038)<br>Selects which cached information to read during few-step autoregressive video generation. |
 | arXiv 2026 | [QASK-Edit](https://arxiv.org/abs/2611.20704)<br>Adapts video editing sparsity by query and key source. |
 | arXiv 2026 | [PoCoAttn](https://arxiv.org/abs/2611.20307)<br>Resolves stable positional interactions offline and content-dependent interactions online. |
-| arXiv 2026 | [dit.xpu](https://arxiv.org/abs/2611.19261) · Code · [dit.xpu](https://github.com/IF-LAB-PKU/dit.xpu)<br>Schedules sparse diffusion inference across mobile processors. |
+| arXiv 2026 | [dit.xpu](https://arxiv.org/abs/2611.19261) · [Code](https://github.com/IF-LAB-PKU/dit.xpu)<br>Schedules sparse diffusion inference across mobile processors. |
 
 <!-- END PAPERS: recent -->
 
@@ -757,17 +757,38 @@ Each paper is listed once under its primary topic, newest first by initial relea
 ## Cite the survey
 
 ```bibtex
-@misc{zhang2026sparseattention,
-  title         = {Sparse Attention for Visual Generation: Toward Algorithm-System Co-Design},
-  author        = {Zhang, Majun and Guo, Yuan and Wu, Decheng and Xu, Jiayang and
-                   Pan, Changhao and Zhuo, Fan and Yang, Xiaoda and Gu, Zhengxuan and
-                   Wen, Chenyuhao and Zhao, Zhou},
-  year          = {2026},
-  eprint        = {2611.21029},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CV},
-  doi           = {10.48550/arXiv.2611.21029},
-  url           = {https://arxiv.org/abs/2611.21029}
+@misc{zhang2026savg,
+  title =
+    {Sparse Attention
+    for Visual
+    Generation:
+    Toward
+    Algorithm-System
+    Co-Design},
+  author =
+    {Zhang, Majun and
+    Guo, Yuan and
+    Wu, Decheng and
+    Xu, Jiayang and
+    Pan, Changhao and
+    Zhuo, Fan and
+    Yang, Xiaoda and
+    Gu, Zhengxuan and
+    Wen, Chenyuhao
+    and Zhao, Zhou},
+  year = {2026},
+  eprint =
+    {2611.21029},
+  archivePrefix =
+    {arXiv},
+  primaryClass =
+    {cs.CV},
+  doi = {10.48550/} #
+    {arXiv.} #
+    {2611.21029},
+  url = {https://} #
+    {arxiv.org/} #
+    {abs/2611.21029}
 }
 ```
 
