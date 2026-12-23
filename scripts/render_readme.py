@@ -22,7 +22,7 @@ RESULTS = ROOT / "data" / "hunyuanvideo.csv"
 TAXONOMY = ROOT / "data" / "taxonomy.json"
 DOCS = ROOT / "docs"
 GUIDE = DOCS / "guide.md"
-HOME_BLOCKS = {"nav", "stats", "methods", "recent", "topics", "bibliography", "index", "references"}
+HOME_BLOCKS = {"nav", "stats", "topics", "bibliography", "references"}
 GUIDE_BLOCKS = {"nav", "featured", "index", "hunyuanvideo", "references"}
 DIMENSIONS = ("source", "evidence", "granularity", "selection",
               "auxiliary", "organization", "execution", "dataflow")
@@ -39,33 +39,46 @@ DOI = re.compile(r"doi:(10\.\d{4,9}/[a-z0-9._;()/:+-]+)", re.IGNORECASE)
 VENUE_ID = re.compile(r"venue:[a-z0-9]+(?:-[a-z0-9]+)+")
 PUBLIC_DATE = re.compile(r"\d{4}-\d{2}(?:-\d{2})?")
 SECTION = re.compile(r"(?:mechanism|application|related)-[a-z0-9-]+")
+# A heading maps to a catalog topic or to a group of related headings.
 HOME_TOPICS = {
-    "Sparse attention": {
-        "mechanism-structural": "Structural patterns",
-        "mechanism-calibrated": "Calibrated templates",
-        "mechanism-pooling": "Pooling and regional scoring",
-        "mechanism-sampling": "Sampling and statistical scoring",
-        "mechanism-clustering": "Hashing, clustering and projection",
-        "mechanism-learned": "Learned scoring",
+    "Sparse attention mechanisms": {
+        "Static support": {
+            "Structural patterns": "mechanism-structural",
+            "Calibrated templates": "mechanism-calibrated",
+        },
+        "Dynamic support": {
+            "Pooling and regional scoring": "mechanism-pooling",
+            "Sampling and statistical scoring": "mechanism-sampling",
+            "Hashing, clustering and projection": "mechanism-clustering",
+            "Learned scoring": "mechanism-learned",
+        },
     },
-    "Images and video": {
-        "application-image": "Image generation",
-        "application-video": "Video generation",
-        "application-long-video": "Long video",
-        "application-streaming": "Streaming",
-        "application-video-editing": "Video editing",
+    "Visual generation applications": {
+        "Image generation": "application-image",
+        "Video generation": {
+            "General video generation": "application-video",
+            "Long video": "application-long-video",
+            "Streaming": "application-streaming",
+            "Video editing": "application-video-editing",
+        },
+        "World models": "application-world-models",
+        "3D and 4D": "application-3d-4d",
+        "Audio-visual generation": "application-audio-visual",
     },
-    "Other applications": {
-        "application-world-models": "World models",
-        "application-3d-4d": "3D and 4D",
-        "application-audio-visual": "Audio-visual generation",
+    "Systems and acceleration": {
+        "Systems and hardware": "related-systems",
+        "Training-free algorithms": "related-training-free",
+        "Trainable and native algorithms": "related-trainable",
     },
-    "Related work": {
-        "related-systems": "Systems and hardware",
-        "related-training-free": "Training-free algorithms",
-        "related-trainable": "Trainable and native algorithms",
-        None: "Benchmarks and background",
+    "Benchmarks and background": {
+        "Evaluation benchmarks": "benchmarks",
+        "Foundational work": "background",
     },
+}
+# The guide leaves background references untagged. EditVerse introduces EditVerseBench.
+HOME_BENCHMARKS = {
+    "T2I-CompBench", "EvalCrafter", "GenEval", "VBench", "T2V-CompBench",
+    "VBench++", "FiVE-Bench", "EditVerse",
 }
 NAVIGATION = (
     ("Home", "README.md"),
@@ -313,75 +326,72 @@ def fold(label, lines, expanded=False):
             "", *lines, "", "</details>"]
 
 
+def homepage_topic(paper):
+    if paper["sections"]:
+        return paper["sections"][0]
+    return "benchmarks" if paper["method"] in HOME_BENCHMARKS else "background"
+
+
+def homepage_entry(p):
+    title = link(p["title"], paper_url(p))
+    if p["method"].casefold() not in p["title"].casefold():
+        title = f"**{cell(p['method'])}** · {title}"
+    entry = f"- {title} · *{venue(p)}*"
+    if release := resource(p):
+        entry += " · " + release
+    return entry
+
+
+def heading_link(title):
+    anchor = re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
+    return f"[{title}](#{anchor})"
+
+
 def homepage_papers(ordered):
-    """List each paper once under its first reading guide topic, newest first."""
+    """Render the directory and paper headings from the same hierarchy."""
     groups = {}
     for p in ordered:
-        topic = p["sections"][0] if p["sections"] else None
-        groups.setdefault(topic, []).append(p)
+        groups.setdefault(homepage_topic(p), []).append(p)
 
-    index = ["| Area | Topics |", "| --- | --- |"]
-    bibliography = []
-    for area, topics in HOME_TOPICS.items():
-        links = []
-        for topic, title in topics.items():
-            group = groups.pop(topic, [])
-            if not group:
-                continue
-            anchor = re.sub(r"[^a-z0-9 -]", "", title.lower()).replace(" ", "-")
-            links.append(f"[{title}](#{anchor}) ({len(group)})")
-            bibliography.extend([f"### {title}", ""])
-            for p in group:
-                title_link = link(p["title"], paper_url(p))
-                if p["method"].casefold() not in p["title"].casefold():
-                    title_link = f"**{cell(p['method'])}** · {title_link}"
-                entry = f"- {title_link} · *{venue(p)}*"
-                if release := resource(p):
-                    entry += " · " + release
-                bibliography.append(entry)
-            bibliography.append("")
-        if links:
-            index.append(f"| **{area}** | {' · '.join(links)} |")
-            bibliography.extend(["[↑ Paper index](#paper-index)", ""])
+    index, bibliography = [], []
+    for number, (area, topics) in enumerate(HOME_TOPICS.items(), 1):
+        heading = f"{number}. {area}"
+        lines, links = [], []
+        count = 0
+        for title, topic in topics.items():
+            nested = isinstance(topic, dict)
+            leaves = topic if nested else {title: topic}
+            rows, subtopics = [], []
+            for name, key in leaves.items():
+                records = groups.pop(key, [])
+                if not records:
+                    continue
+                count += len(records)
+                if nested:
+                    subtopics.append(heading_link(name))
+                    rows.extend([f"#### {name}", ""])
+                rows.extend(homepage_entry(p) for p in records)
+                rows.append("")
+            if rows:
+                links.append(heading_link(title))
+                lines.extend([f"### {title}", ""])
+                if subtopics:
+                    lines.extend(["&nbsp;· ".join(subtopics), ""])
+                lines.extend(rows)
+        if count:
+            label = "paper" if count == 1 else "papers"
+            index.extend([f"**{heading_link(heading)}** · {count} {label}<br>" + "&nbsp;· ".join(links), ""])
+            bibliography.extend([f"## {heading}", ""])
+            if area == "Sparse attention mechanisms":
+                bibliography.extend([
+                    "Static methods use a preset pattern, which can vary by head, layer or step. "
+                    "Dynamic methods choose connections from the current input or generation history.",
+                    "",
+                ])
+            bibliography.extend([*lines, "[↑ Contents](#table-of-contents)", ""])
     if groups:
         raise ValueError(f"Missing homepage topics: {list(groups)}")
-    return index, bibliography[:-1]
-
-
-def homepage_methods(core):
-    """Keep the method summaries readable without opening a second page."""
-    training = {
-        "training-free": "training-free",
-        "native": "native training",
-        "trained": "learned or tuned components",
-        "both": "training-free and tuned options",
-        "unspecified": "training unspecified",
-    }
-    groups = {"Static support": []}
-    groups.update({f"Dynamic support · {t}": [] for t in training.values()})
-    other = "Multiple or unspecified support types"
-    groups[other] = []
-    for p in core:
-        if p["support"] == "dynamic":
-            label = "Dynamic support · " + training[p["training"]]
-        else:
-            label = "Static support" if p["support"] == "static" else other
-        groups[label].append(p)
-
-    lines = []
-    for label, group in groups.items():
-        if not group:
-            continue
-        if lines:
-            lines.append("")
-        rows = ["| Venue | Method and key idea |", "| --- | --- |"]
-        for p in group:
-            info = f"**{cell(p['method'])}**"
-            if p["support"] != "dynamic":
-                info += " · " + training[p["training"]]
-            rows.append(f"| {venue(p)} | {info}<br>{cell(p['summary'])} |")
-        lines.extend(fold(f"{label} ({len(group)})", rows))
-    return lines
+    return index + ["**[Cite the survey](#cite-the-survey)**"], bibliography[:-1]
 
 
 def paper_table(records, featured=False):
@@ -531,8 +541,9 @@ def profile_table(records, systems):
                     ("execution", "Execution"), ("dataflow", "Dataflow")) if p["framework"][key]
             )
         else:
-            method += f" · {p['support']} / {p['training']}"
+            method += f" · {venue(p)} · {p['support']} / {p['training']}"
             details = (
+                f"{cell(p['summary'])}<br>"
                 f"**Source** {tags['source']} · **Evidence** {tags['evidence']}<br>"
                 f"**Unit** {tags['granularity']} · **Selection** {tags['selection']}"
             )
@@ -541,14 +552,17 @@ def profile_table(records, systems):
     return lines
 
 
-def framework_page(core):
+def framework_page(core, taxonomy):
     lines = [
-        "[Support construction](#support-construction) · "
+        "[Survey reading index](#survey-reading-index) · [Support construction](#support-construction) · "
         "[Auxiliary mechanisms and systems](#auxiliary-mechanisms-and-systems)", "",
-        f"Compare **{len(core)} methods** discussed in [§V](../README.md#survey-reading-index) "
-        "by name. Both tables use the same alphabetical groups. A dash marks an undocumented "
-        "or inapplicable dimension. See the [controlled vocabulary](../data/taxonomy.json).",
+        "Find methods by survey section or compare them by name in the two alphabetical tables. "
+        "A dash marks an undocumented or inapplicable dimension. "
+        "See the [controlled vocabulary](../data/taxonomy.json).",
+        "", "## Survey reading index", "",
+        *render_index(core, taxonomy, linked=False),
     ]
+
     def name_range(p):
         initial = p["method"][0].upper()
         for start, end in (("A", "D"), ("E", "K"), ("L", "Q"), ("R", "S"), ("T", "Z")):
@@ -591,8 +605,6 @@ def render_documents(home, guide):
         "topics": topics,
         "bibliography": bibliography,
         "stats": badges(len(ordered), len(core), len(code)),
-        "methods": homepage_methods(core),
-        "recent": paper_table(ordered[:6]),
         "featured": paper_table([p for p in ordered if "featured" in p], featured=True),
         "hunyuanvideo": render_results(papers),
     }
@@ -603,14 +615,12 @@ def render_documents(home, guide):
             tables[section] = fold(f"Browse {len(group)} papers", tables[section])
 
     return {
-        README: render_page(home, papers, dict(
-            tables, nav=[navigation("README.md")], index=render_index(core, taxonomy, linked=False),
-        )),
+        README: render_page(home, papers, dict(tables, nav=[navigation("README.md")])),
         GUIDE: render_page(guide, papers, dict(
             tables, nav=[navigation("docs/guide.md")], index=render_index(core, taxonomy),
         )),
         DOCS / "papers.md": catalog_page(ordered),
-        DOCS / "framework.md": framework_page(core),
+        DOCS / "framework.md": framework_page(core, taxonomy),
         DOCS / "implementations.md": implementations_page(code),
     }
 

@@ -136,34 +136,42 @@ class ReadmeTests(unittest.TestCase):
                 if filename.startswith("docs/"):
                     self.assertIn("<details", doc)
 
-    def test_mobile_bibtex(self):
+    def test_survey_bibtex(self):
         citation = self.home.split("```bibtex\n", 1)[1].split("\n```", 1)[0]
-        # The narrowest tested GitHub code block fits 21 monospace characters.
-        self.assertLessEqual(max(map(len, citation.splitlines())), 21)
-        joined = re.sub(r"}\s*#\s*{", "", citation)
-        self.assertIn("{10.48550/arXiv.2611.21029}", joined)
-        self.assertIn("{https://arxiv.org/abs/2611.21029}", joined)
+        self.assertTrue(citation.startswith("@misc{zhang2026savg,"))
+        self.assertRegex(citation, r"(?m)^\s*doi\s*=\s*\{10\.48550/arXiv\.2611\.21029\}")
+        self.assertRegex(citation, r"(?m)^\s*url\s*=\s*\{https://arxiv\.org/abs/2611\.21029\}")
 
-    def test_survey_jump_precedes_unsized_figures(self):
-        before, index, _ = self.home.partition("## Survey reading index\n")
+    def test_homepage_overview(self):
+        before, index, papers = self.home.partition("## Table of contents\n")
         self.assertTrue(index)
-        self.assertNotIn("![", before)
-        for tag in re.findall(r"<img [^>]+>", before):
-            self.assertRegex(tag, r'height="[1-9]\d*"')
-        self.assertIn("(../README.md#survey-reading-index)", self.docs[renderer.DOCS / "framework.md"])
+        self.assertNotIn("<details", self.home)
+        self.assertIn("[Browse papers](#table-of-contents)", before)
+        self.assertIn("(docs/framework.md#survey-reading-index)", before)
+        for query in ("sort=new", "tab=patterns", "tab=benchmarks"):
+            self.assertIn(f"/?{query})", before)
+        self.assertEqual(re.findall(r"\]\(assets/([^)]+)\)", before), [
+            "sparse-attention-timeline.png", "framework-4plus1plus3.png", "support-patterns.png"
+        ])
+        self.assertNotIn("](assets/", papers)
+        self.assertNotIn("## Recent papers", self.home)
+        self.assertNotIn("## Method summaries", self.home)
 
     def test_compact_comparison_tables(self):
         for page, headings in (
-            (self.home, ["Support", "Task"]),
+            (self.docs[renderer.DOCS / "framework.md"], ["§V"]),
             (self.guide, ["Unit", "Support", "Method"]),
         ):
             for heading in headings:
-                header = next(line for line in page.splitlines() if line.startswith(f"| {heading} |"))
-                self.assertEqual(header.count("|"), 3, header)
+                headers = [line for line in page.splitlines() if line.startswith(f"| {heading} |")]
+                self.assertTrue(headers)
+                for header in headers:
+                    self.assertEqual(header.count("|"), 3, header)
 
-    def test_homepage_survey_index(self):
-        index = next(m["body"] for m in renderer.BLOCK.finditer(self.home)
-                     if m["name"] == "index")
+    def test_profiles_survey_index(self):
+        profiles = self.docs[renderer.DOCS / "framework.md"]
+        index = profiles.split("## Survey reading index\n", 1)[1].split("## Support construction", 1)[0]
+        self.assertNotIn("## Survey reading index", self.home)
         self.assertNotIn("](", index)
         for key, title in self.taxonomy["survey_sections"].items():
             with self.subTest(section=key):
@@ -193,40 +201,56 @@ class ReadmeTests(unittest.TestCase):
         self.assertNotIn("<details", bibliography)
         self.assertEqual(bibliography.count("\n- "), len(self.papers))
         ordered = sorted(self.papers, key=lambda p: (p["first_public"], p["id"]), reverse=True)
-        for topics in renderer.HOME_TOPICS.values():
-            for topic, title in topics.items():
-                expected = [p for p in ordered if next(iter(p["sections"]), None) == topic]
-                if not expected:
-                    continue
-                with self.subTest(topic=title):
-                    self.assertRegex(blocks["topics"],
-                                     rf"\[{re.escape(title)}\]\(#[^)]+\) \({len(expected)}\)")
-                    section = bibliography.split(f"### {title}\n", 1)[1].split("\n### ", 1)[0]
-                    rows = [line for line in section.splitlines() if line.startswith("- ")]
-                    self.assertEqual(len(rows), len(expected))
-                    for p, row in zip(expected, rows):
-                        self.assertIn(renderer.link(p["title"], renderer.paper_url(p)), row)
-                        self.assertIn(renderer.venue(p), row)
-                        if "code" in p:
-                            self.assertIn(renderer.link("Code", p["code"]["url"]), row)
-                        elif "project" in p:
-                            self.assertIn(renderer.link("Project", p["project"]), row)
+        areas = re.split(r"^## (.+)$", bibliography, flags=re.MULTILINE)
+        self.assertEqual(areas[1::2], [f"{i}. {name}" for i, name in enumerate(renderer.HOME_TOPICS, 1)])
+        for name, body in zip(areas[1::2], areas[2::2]):
+            count = body.count("\n- ")
+            self.assertIn(f"**{renderer.heading_link(name)}** · {count} papers", blocks["topics"])
+            for title in re.findall(r"^### (.+)$", body, re.MULTILINE):
+                self.assertIn(renderer.heading_link(title), blocks["topics"])
+            for title in re.findall(r"^#### (.+)$", body, re.MULTILINE):
+                self.assertIn(renderer.heading_link(title), body)
 
-    def test_homepage_method_summaries(self):
-        methods = next(m["body"] for m in renderer.BLOCK.finditer(self.home)
-                       if m["name"] == "methods")
-        core = [p for p in self.papers if "framework" in p]
-        names = re.findall(r"^\| [^|]+ \| \*\*(.+?)\*\*", methods, re.MULTILINE)
-        self.assertCountEqual(names, [renderer.cell(p["method"]) for p in core])
-        self.assertNotIn("](", methods)
-        for p in core:
-            self.assertIn(renderer.cell(p["summary"]), methods)
-        groups = re.findall(r"<details>(.*?)</details>", methods, re.DOTALL)
-        self.assertTrue(groups)
-        for group in groups:
-            count = re.search(r"\((\d+)\)</summary>", group)
-            self.assertIsNotNone(count)
-            self.assertEqual(int(count[1]), len(re.findall(r"^\| [^|]+ \| \*\*", group, re.MULTILINE)))
+        # Only leaf headings have paper rows. Compare every row in release order.
+        leaves = {}
+        for topics in renderer.HOME_TOPICS.values():
+            for title, topic in topics.items():
+                leaves.update(topic if isinstance(topic, dict) else {title: topic})
+        for title, key in leaves.items():
+            with self.subTest(topic=title):
+                expected = [p for p in ordered if renderer.homepage_topic(p) == key]
+                section = bibliography.split(f"### {title}\n", 1)[1].split("\n##", 1)[0]
+                rows = [line for line in section.splitlines() if line.startswith("- ")]
+                self.assertEqual(len(rows), len(expected))
+                for p, row in zip(expected, rows):
+                    self.assertIn(renderer.link(p["title"], renderer.paper_url(p)), row)
+                    self.assertIn(renderer.venue(p), row)
+                    if "code" in p:
+                        self.assertIn(renderer.link("Code", p["code"]["url"]), row)
+                    elif "project" in p:
+                        self.assertIn(renderer.link("Project", p["project"]), row)
+
+    def test_homepage_classification(self):
+        topics = renderer.HOME_TOPICS["Sparse attention mechanisms"]
+        for p in self.papers:
+            key = renderer.homepage_topic(p)
+            if p["sections"]:
+                self.assertEqual(key, p["sections"][0])
+            if key.startswith("mechanism-") and "support" in p:
+                self.assertIn(key, topics[p["support"].capitalize() + " support"].values())
+        benchmarks = [p["method"] for p in self.papers if renderer.homepage_topic(p) == "benchmarks"]
+        self.assertCountEqual(benchmarks, renderer.HOME_BENCHMARKS)
+        self.assertIn("EditVerse", benchmarks)
+        self.assertNotIn("HunyuanVideo", benchmarks)
+
+    def test_profile_summaries(self):
+        profiles = self.docs[renderer.DOCS / "framework.md"]
+        support = profiles.split("## Support construction\n", 1)[1].split("## Auxiliary mechanisms", 1)[0]
+        for p in self.papers:
+            if "framework" in p:
+                expected = (f"{renderer.link(p['method'], renderer.paper_url(p))} · {renderer.venue(p)} · "
+                            f"{p['support']} / {p['training']}<br>{renderer.cell(p['summary'])}<br>")
+                self.assertEqual(support.count(expected), 1, p["method"])
 
     def test_grouped_tables_preserve_order_and_coverage(self):
         def rows(page):
@@ -278,7 +302,7 @@ class ReadmeTests(unittest.TestCase):
 
     def test_reject_invalid_blocks_and_references(self):
         with self.assertRaisesRegex(ValueError, "markers"):
-            renderer.render_documents(self.home.replace("END PAPERS: recent", "END PAPERS: stats"), self.guide)
+            renderer.render_documents(self.home.replace("END PAPERS: topics", "END PAPERS: stats"), self.guide)
         with self.assertRaisesRegex(ValueError, "Unknown paper"):
             renderer.render_documents(self.home + "[missing][paper:arxiv:0000.00000]", self.guide)
 
