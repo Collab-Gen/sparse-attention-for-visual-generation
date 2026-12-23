@@ -63,21 +63,26 @@ function paperLink(button,id,prefix){
   button.onclick=()=>showPaper(p);
 }
 
-const maskColors=["#eff1f3","#365e89","#262f38","#c57239"];
+const darkMask=window.matchMedia("(prefers-color-scheme: dark)");
+const maskPalettes={
+  light:{bg:"#fff",cells:["#eff1f3","#365e89","#262f38","#c57239"],tint:"#c9dcef",stroke:"#173859"},
+  dark:{bg:"#1d1f1d",cells:["#26292d","#5a93cc","#c8d2dc","#e59257"],tint:"#263a4f",stroke:"#9ac5f0"}
+};
 function paintMask(canvas,mask,n,tile,overlay){
   const ctx=canvas.getContext("2d"),step=canvas.width/n;
   const mini=canvas.id!=="mask";
-  ctx.fillStyle="#fff";
+  const palette=darkMask.matches?maskPalettes.dark:maskPalettes.light;
+  ctx.fillStyle=palette.bg;
   ctx.fillRect(0,0,canvas.width,canvas.height);
   for(let i=0;i<mask.cells.length;i++){
     const q=Math.floor(i/n),k=i%n,kind=mask.cells[i];
     const t=Math.floor(q/tile)*mask.tilesPerSide+Math.floor(k/tile);
-    ctx.fillStyle=!kind&&overlay&&mask.touched.has(t)?"#c9dcef":maskColors[kind];
+    ctx.fillStyle=!kind&&overlay&&mask.touched.has(t)?palette.tint:palette.cells[kind];
     const gap=mini?0:2;
     ctx.fillRect(k*step,q*step,step-gap,step-gap);
   }
   if(overlay){
-    ctx.strokeStyle="#173859";
+    ctx.strokeStyle=palette.stroke;
     ctx.lineWidth=3;
     const unit=step*tile;
     for(const t of mask.touched){
@@ -102,16 +107,22 @@ function initPatterns(){
     if(p===current) return;
     update({pattern:p.id,level:""},false);
   }
+  const thumbs=[];
   for(const p of patterns){
     const button=action(p.name,"pattern-option",()=>choose(p));
     const mini=el("canvas");
     mini.width=mini.height=96;
     mini.setAttribute("aria-hidden","true");
     paintMask(mini,buildMask(p.id,32,p.value,4),32,4,false);
+    thumbs.push([mini,p]);
     button.prepend(mini);
     $("patternList").append(button);
     picker.add(new Option(p.name,p.id));
   }
+  darkMask.addEventListener?.("change",()=>{
+    for(const [mini,p] of thumbs) paintMask(mini,buildMask(p.id,32,p.value,4),32,4,false);
+    if(current) draw();
+  });
   picker.onchange=()=>choose(patterns[picker.selectedIndex]);
   $("prevPattern").onclick=()=>choose(patterns[(picker.selectedIndex+patterns.length-1)%patterns.length]);
   $("nextPattern").onclick=()=>choose(patterns[(picker.selectedIndex+1)%patterns.length]);
@@ -207,7 +218,7 @@ function initPatterns(){
     $("tileNote").textContent="The touched tiles span "+capacity+" positions, including "+
       (capacity-kept)+" unselected positions."+
       (current.id==="causal"?" Tile totals cover the full square grid.":"")+
-      ($("footprint").checked?" Light blue marks unused space in these tiles.":"");
+      ($("footprint").checked?(darkMask.matches?" Dark blue shading marks unused space in these tiles.":" Light blue marks unused space in these tiles."):"");
     canvas.setAttribute("aria-label",current.name+", "+n+" queries by "+n+" keys. Use arrow keys to inspect pairs.");
     if(cell) inspect(...cell);
   }

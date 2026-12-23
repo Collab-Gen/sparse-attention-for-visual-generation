@@ -118,7 +118,11 @@ function external(url, label, glyph, full=false) {
 }
 
 // Decorative sparse grid that stays on the right at rest and disperses full-width & downward on scroll (>700px).
-const waveColors = ["#8e8980", "#f48444", "#eb4b15"];
+const wavePalettes = {
+  light: ["#8e8980", "#f48444", "#eb4b15"],
+  dark: ["#9b978f", "#f59256", "#f05e2c"]
+};
+const darkWave = window.matchMedia("(prefers-color-scheme: dark)");
 const waveBuckets = [[], [], []];
 {
   let seed = 2026, dSeed = 4096;
@@ -188,6 +192,7 @@ function drawWave(force=false) {
   const fade = 1 - .66 * progress;
   const shrink = 1 - .14 * progress;
   const edgeFadeH = Math.max(40, h * .18);
+  const waveColors = darkWave.matches ? wavePalettes.dark : wavePalettes.light;
   for (let b=0; b<3; b++) {
     const pts = waveBuckets[b];
     c.fillStyle = waveColors[b];
@@ -217,6 +222,7 @@ window.addEventListener("pageshow", () => drawWave(true));
 opaqueWave.addEventListener?.("change", () => drawWave(true));
 mediumWave.addEventListener?.("change", () => drawWave(true));
 reducedMotion.addEventListener?.("change", () => drawWave(true));
+darkWave.addEventListener?.("change", () => drawWave(true));
 
 // Hash routing also lets a downloaded copy filter papers without a server.
 const offline = location.protocol === "file:";
@@ -518,14 +524,73 @@ function saveButton(p){
   refreshBookmark(btn);
   return btn;
 }
-function meta(p) {
+function searchTerms() {
+  const raw=(state.get("q")||"").trim();
+  if(!raw) return [];
+  return [...new Set(raw.split(/\s+/).map(t=>{
+    const lower=t.toLowerCase();
+    const arxiv=lower.match(/^(?:(?:https?:\/\/)?(?:www\.|export\.)?arxiv\.org\/(?:abs|pdf|html)\/|arxiv:)?(\d{4}\.\d{4,5})(?:v\d+)?(?:\.pdf)?\/?(?:[?#].*)?$/);
+    if(arxiv) return arxiv[1];
+    if(/^https?:\/\//.test(lower)) return linkKey(lower);
+    const sec=lower.match(/^§?v-([a-z]\d*)$/);
+    if(sec) return "§v-"+sec[1];
+    return t;
+  }).filter(t=>t.length>=2))].sort((a,b)=>b.length-a.length);
+}
+function excerptText(text, terms, maxLen=140) {
+  const value=String(text ?? "");
+  if(value.length<=maxLen) return value;
+  const lower=value.toLowerCase();
+  let firstIdx=-1, matchEnd=0;
+  for(const t of terms){
+    const idx=lower.indexOf(t.toLowerCase());
+    if(idx!==-1 && (firstIdx===-1 || idx<firstIdx)){
+      firstIdx=idx;
+      matchEnd=idx+t.length;
+    }
+  }
+  if(firstIdx===-1) return value.slice(0,maxLen).trimEnd()+"…";
+  let start=Math.max(0,firstIdx-45);
+  let end=Math.min(value.length,Math.max(start+maxLen,matchEnd));
+  if(end===value.length) start=Math.max(0,end-maxLen);
+  if(start>0){
+    const sp=value.indexOf(" ",start);
+    if(sp!==-1 && sp<firstIdx) start=sp+1;
+  }
+  if(end<value.length){
+    const sp=value.lastIndexOf(" ",end);
+    if(sp>matchEnd) end=sp;
+  }
+  return (start>0?"…":"")+value.slice(start,end)+(end<value.length?"…":"");
+}
+function highlight(text, terms) {
+  const value=String(text ?? "");
+  if(!terms?.length || !value) return document.createTextNode(value);
+  const pattern=new RegExp(terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),"gi");
+  const frag=document.createDocumentFragment();
+  let last=0;
+  for(const match of value.matchAll(pattern)){
+    if(match.index>last) frag.append(value.slice(last,match.index));
+    frag.append(el("mark","hit",match[0]));
+    last=match.index+match[0].length;
+  }
+  if(last<value.length) frag.append(value.slice(last));
+  return frag;
+}
+function meta(p, terms=[]) {
   const line=el("div","meta");
-  line.append(p.venue,el("span","dot"),String(p.year));
-  if(p.featured) line.append(el("span","dot"),el("span","featured-badge","Featured"));
+  const venue=el("span"), year=el("span");
+  venue.append(highlight(p.venue,terms));
+  year.append(highlight(String(p.year),terms));
+  line.append(venue,el("span","dot"),year);
+  if(p.featured){
+    const badge=el("span","featured-badge");
+    badge.append(highlight("Featured",terms));
+    line.append(el("span","dot"),badge);
+  }
   return line;
 }
-function tags(p,all=false) {
-  const group=el("div","tags");
+function tagNames(p,all=false) {
   const names = p.sections.map(k=>labels[k]||k);
   if(!all){
     const primary = p.sections.find(s=>topics[state.get("category")]?.includes(s))
@@ -536,22 +601,97 @@ function tags(p,all=false) {
   if(p.support && p.support!=="unspecified") names.push(titleCase(p.support));
   if(all && p.training) names.push(titleCase(p.training));
   if(!names.length) names.push(fallbackTag(p));
-  for (const text of names) group.append(el("span","tag",text));
+  return names;
+}
+function tags(p,all=false,terms=[]) {
+  const group=el("div","tags");
+  for (const text of tagNames(p,all)) {
+    const pill=el("span","tag");
+    pill.append(highlight(text,terms));
+    group.append(pill);
+  }
   return group;
 }
-function card(p){
+function matchHint(p, missing, terms, shownTags) {
+  if(!missing.length) return null;
+  const shownSet=new Set(shownTags);
+  const missingLower=missing.map(t=>t.toLowerCase());
+  const candidates=[
+    ["ID",p.id,false],
+    ["First public",p.first_public,false],
+    p.training?["Training",titleCase(p.training),false]:null
+  ];
+  const extraTopics=p.sections.map(k=>labels[k]||k)
+    .filter(lbl=>!shownSet.has(lbl) && missingLower.some(t=>lbl.toLowerCase().includes(t)));
+  if(extraTopics.length) candidates.push(["Topic",extraTopics.join(", "),false]);
+  const secLabels=(p.survey_sections||[]).map(sectionLabel)
+    .filter(lbl=>missingLower.some(t=>lbl.toLowerCase().includes(t)));
+  if(secLabels.length) candidates.push(["Section",secLabels.join(" · "),false]);
+  if(p.framework){
+    for(const [key,dimLabel] of Object.entries(dimensions)){
+      const vals=p.framework[key];
+      if(!vals?.length) continue;
+      const hitVals=vals.filter(v=>missingLower.some(t=>v.toLowerCase().includes(t)));
+      if(hitVals.length) candidates.push([dimLabel,hitVals.join(", "),false]);
+      else if(missingLower.some(t=>vals.join(", ").toLowerCase().includes(t))){
+        candidates.push([dimLabel,vals.join(", "),false]);
+      }
+    }
+  }
+  if(p.featured?.name && p.featured.name.toLowerCase()!==p.method.toLowerCase()){
+    candidates.push(["Featured",p.featured.name,false]);
+  }
+  if(p.code?.label) candidates.push(["Code",p.code.label,false]);
+  for(const u of [p.url,p.code?.url,p.project].filter(Boolean)){
+    candidates.push(["Link",u,false]);
+  }
+  if(p.summary) candidates.push(["Summary",p.summary,true]);
+  if(p.featured?.note) candidates.push(["Note",p.featured.note,true]);
+  if(p.publication_note) candidates.push(["Publication",p.publication_note,true]);
+  let remaining=[...missing];
+  const picked=[];
+  for(const item of candidates){
+    if(!item || !remaining.length || picked.length>=2) continue;
+    const [label,text,isProse]=item;
+    const lower=String(text).toLowerCase();
+    const matched=remaining.filter(t=>lower.includes(t.toLowerCase()));
+    if(!matched.length) continue;
+    picked.push([label,isProse?excerptText(text,matched):text]);
+    remaining=remaining.filter(t=>!lower.includes(t.toLowerCase()));
+  }
+  if(!picked.length) return null;
+  const note=el("p","match-hint");
+  picked.forEach(([label,snippet],idx)=>{
+    if(idx>0) note.append(" · ");
+    note.append(el("span","match-hint-label",label+": "),highlight(snippet,terms));
+  });
+  return note;
+}
+function card(p, terms=[]){
   const result=el("article","card"),head=el("div","card-head"),identity=el("div","identity");
-  const h=el("h2");
-  h.append(action(p.method,"open",()=>showPaper(p)));
+  const h=el("h2"), open=action("","open",()=>showPaper(p));
+  open.append(highlight(p.method,terms));
+  h.append(open);
   result.dataset.id=p.id;
-  identity.append(h,meta(p));
+  identity.append(h,meta(p,terms));
   head.append(identity,saveButton(p));
   const foot=el("div","card-foot"),links=el("div","links");
   links.append(external(p.url,"Read "+p.method,"file"));
   if(p.code) links.append(external(p.code.url,p.method+" · "+p.code.label,"github"));
   else if(p.project) links.append(external(p.project,p.method+" project","arrow"));
-  foot.append(tags(p),links);
-  result.append(head,el("p","title",p.title),foot);
+  const shownTags=tagNames(p,false);
+  foot.append(tags(p,false,terms),links);
+  const body=el("div","card-body");
+  const title=el("p","title");
+  title.append(highlight(p.title,terms));
+  body.append(title);
+  if(terms.length){
+    const visible=[p.method,p.venue,p.year,p.featured?"Featured":"",p.title,...shownTags].join(" ").toLowerCase();
+    const missing=terms.filter(t=>!visible.includes(t.toLowerCase()));
+    const hint=matchHint(p,missing,terms,shownTags);
+    if(hint) body.append(hint);
+  }
+  result.append(head,body,foot);
   return result;
 }
 
@@ -659,7 +799,8 @@ function render() {
   $("copySaved").hidden=$("exportSaved").hidden=!matches.length;
   $("clear").hidden=!active;
   $("results").classList.toggle("list",list);
-  $("results").replaceChildren(...matches.slice(start,start+pageSize).map(card));
+  const terms=searchTerms();
+  $("results").replaceChildren(...matches.slice(start,start+pageSize).map(p=>card(p,terms)));
   if(!matches.length){
     const empty=el("div","empty");
     const firstSave=onlySaved&&!saved.size;
@@ -684,12 +825,15 @@ function closeDetail(){
   }
 }
 function detailView(p){
-  const dialog=$("detail"), content=$("content");
+  const dialog=$("detail"), content=$("content"), terms=searchTerms();
   const head=el("div","detail-head"), identity=el("div","identity");
-  identity.append(el("div","method",p.method),meta(p));
+  const method=el("div","method");
+  method.append(highlight(p.method,terms));
+  identity.append(method,meta(p,terms));
   head.append(identity,saveButton(p),action("Close","close",closeDetail,"close"));
-  const title=el("h2","",p.title);
+  const title=el("h2");
   title.id="paperTitle";
+  title.append(highlight(p.title,terms));
   const actions=el("div","actions");
   const paper=external(p.url,"Read paper","file",true);
   paper.className="primary";
@@ -713,28 +857,41 @@ function detailView(p){
   const nodes=[head,title];
   if(p.featured?.note){
     const note=el("p","featured-note");
-    note.append(el("span","featured-label","Featured"),p.featured.note);
+    note.append(el("span","featured-label","Featured"),highlight(p.featured.note,terms));
     nodes.push(note);
   }
-  nodes.push(el("p","",p.summary),tags(p,true),actions);
+  const summary=el("p");
+  summary.append(highlight(p.summary,terms));
+  nodes.push(summary,tags(p,true,terms),actions);
   content.replaceChildren(...nodes);
   dialog.setAttribute("aria-labelledby",title.id);
-  content.append(el("p","meta","First public "+p.first_public+" · "+p.id));
-  if(p.publication_note) content.append(el("p","",p.publication_note));
+  const pubMeta=el("p","meta"), pubText=el("span");
+  pubText.append(highlight("First public "+p.first_public+" · "+p.id,terms));
+  pubMeta.append(pubText);
+  content.append(pubMeta);
+  if(p.publication_note){
+    const pubNote=el("p");
+    pubNote.append(highlight(p.publication_note,terms));
+    content.append(pubNote);
+  }
   if(p.framework){
     const profile=el("section"), dl=el("dl");
     for(const [key,label] of Object.entries(dimensions)) {
-      dl.append(el("dt","",label),el("dd","",p.framework[key].join(", ")||"—"));
+      const dd=el("dd");
+      dd.append(highlight(p.framework[key].join(", ")||"—",terms));
+      dl.append(el("dt","",label),dd);
     }
     profile.append(el("h3","","4+1+3 method profile"),dl,el("h3","","Explore the same survey section"));
     for(const key of p.survey_sections){
-      profile.append(action(sectionLabel(key),"",()=>{
+      const btn=action("","",()=>{
         dialog.close();
         state=new URLSearchParams();
         update({section:key});
         setPanel(true);
         $("tools").scrollIntoView();
-      }));
+      });
+      btn.append(highlight(sectionLabel(key),terms));
+      profile.append(btn);
     }
     content.append(profile);
   }

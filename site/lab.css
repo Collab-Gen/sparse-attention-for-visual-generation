@@ -2,9 +2,34 @@
   --blue: #365e89;
   --rust: #b73d17;
   --hairline: #e7e8e4;
+  --mask-primary: #365e89;
+  --mask-struct: #262f38;
+  --mask-aux: #c57239;
+  --mask-skip: #eff1f3;
+  --plot-dot: #515853;
+  --plot-label-bg: #ffffffdf;
+  --row-a: #fff3eb;
+  --row-b: #eff5fb;
+  --lab-hover: #ebede7;
   font-size: 14px;
   margin-bottom: 48px;
   font-variant-numeric: tabular-nums;
+}
+@media (prefers-color-scheme: dark) {
+  .lab {
+    --blue: #7db0e3;
+    --rust: #ff8b5e;
+    --hairline: #282b27;
+    --mask-primary: #5a93cc;
+    --mask-struct: #c8d2dc;
+    --mask-aux: #e59257;
+    --mask-skip: #26292d;
+    --plot-dot: #a8afa6;
+    --plot-label-bg: #1d1f1ddf;
+    --row-a: #33211a;
+    --row-b: #1a2836;
+    --lab-hover: #2b2e2b;
+  }
 }
 .lab-header, .panel-title, .source-row, .range-label {
   display: flex;
@@ -18,14 +43,14 @@
 .lab-card {
   border: 1px solid var(--border);
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
   padding: 24px 26px;
   min-width: 0;
 }
 .lab-card h2 { font-size: 21px; letter-spacing: -.7px; }
 .lab-note { color: var(--muted); font-size: 13px; line-height: 1.55; margin: 16px 0 0; }
 .lab-button, .compact-picker button, .lab-select select {
-  display: block; background: white; border: 1px solid var(--border); border-radius: 9px;
+  display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
   font-size: 14px; height: 40px; padding: 0 12px; color: var(--ink);
 }
 .lab-select { position: relative; display: block; min-width: 0; }
@@ -43,7 +68,7 @@
 }
 .pattern-option canvas { width: 30px; height: 30px; border-radius: 3px; }
 .pattern-option[aria-pressed=true], .source-tabs button[aria-pressed=true] {
-  background: var(--ink); color: white; font-weight: 500;
+  background: var(--ink); color: var(--ink-inv); font-weight: 500;
 }
 .compact-picker { display: none; }
 .pattern-card .panel-title { border-bottom: 1px solid var(--hairline); padding-bottom: 16px; }
@@ -56,9 +81,9 @@
 .axis-y { writing-mode: vertical-rl; grid-row: 2; }
 .matrix-plot { position: relative; }
 #mask { width: 100%; display: block; cursor: crosshair; }
-#cellMarker { position: absolute; outline: 2px solid #c24915; box-shadow: inset 0 0 0 1px white; pointer-events: none; }
+#cellMarker { position: absolute; outline: 2px solid var(--orange); box-shadow: inset 0 0 0 1px var(--surface); pointer-events: none; }
 #cellReadout { min-height: 18px; }
-#maskInfo { font-size: 15px; color: #444944; line-height: 1.55; }
+#maskInfo { font-size: 15px; color: var(--body); line-height: 1.55; }
 .mask-controls { margin: 20px 0; padding: 18px 0; border-block: 1px solid var(--hairline); }
 .control-pair, .key { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .control-pair label, .range-label { font-size: 13px; font-weight: 500; }
@@ -68,10 +93,10 @@
 #level { display: block; width: 100%; height: 24px; margin: 2px 0 12px; accent-color: var(--orange); cursor: pointer; }
 .key { font-size: 13px; color: var(--muted); gap: 9px; }
 .key span { display: flex; gap: 8px; align-items: center; }
-.key i { height: 11px; width: 11px; background: var(--blue); border-radius: 2px; }
-.key span:nth-child(2) i { background: #262f38; }
-.key span:nth-child(3) i { background: #c57239; }
-.key span:nth-child(4) i { background: #eff1f3; border: 1px solid var(--border); }
+.key i { height: 11px; width: 11px; background: var(--mask-primary); border-radius: 2px; }
+.key span:nth-child(2) i { background: var(--mask-struct); }
+.key span:nth-child(3) i { background: var(--mask-aux); }
+.key span:nth-child(4) i { background: var(--mask-skip); border: 1px solid var(--border); }
 .mask-stats { display: grid; grid-template-columns: repeat(3,1fr); color: var(--muted); font-size: 13px; padding: 16px 0; background: var(--paper); border-radius: 10px; }
 .mask-stats div { padding: 0 20px; }
 .mask-stats div+div { border-left: 1px solid var(--border); }
@@ -96,13 +121,13 @@
 .x-line span, .y-line span { position: absolute; }
 .x-line span { top: calc(100% + 6px); transform: translateX(-50%); }
 .y-line span { right: calc(100% + 9px); transform: translateY(-50%); }
-.dot-point { position: absolute; transform: translate(-50%,-50%); width: 36px; height: 36px; border-radius: 50%; color: #515853; }
-.dot-point:before { content: ""; position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%); width: 12px; height: 12px; background: currentColor; border-radius: 50%; box-shadow: 0 0 0 2px white; }
+.dot-point { position: absolute; transform: translate(-50%,-50%); width: 36px; height: 36px; border-radius: 50%; color: var(--plot-dot); }
+.dot-point:before { content: ""; position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%); width: 12px; height: 12px; background: currentColor; border-radius: 50%; box-shadow: 0 0 0 2px var(--surface); }
 .dot-point[data-series="a"], #compareOptions label:first-child b, .compare-grid b:nth-child(2) { color: var(--rust); }
 .dot-point[data-series="b"], #compareOptions label:nth-child(2) b, .compare-grid b:nth-child(3) { color: var(--blue); }
 .dot-point[data-series="a"]:before { outline: 2px solid currentColor; outline-offset: 3px; }
 .dot-point[data-series="b"]:before { border-radius: 2px; }
-.point-label { position: absolute; font-size: 12px; font-weight: 600; white-space: nowrap; line-height: 1.25; background: #ffffffdf; }
+.point-label { position: absolute; font-size: 12px; font-weight: 600; white-space: nowrap; line-height: 1.25; background: var(--plot-label-bg); }
 .dot-point:hover { z-index: 1; }
 /* Split close pairs into two flags without moving either data coordinate. */
 .dot-point.paired { transform: translate(calc(0px - var(--anchor)),-9px); border-radius: 6px; }
@@ -116,7 +141,7 @@
 .paired .point-label {
   left: calc(var(--anchor) + var(--shift) - 31px); top: 31px;
   width: 62px; padding: 5px 0; text-align: center; border-radius: 7px;
-  background: white; box-shadow: inset 0 0 0 1px currentColor;
+  background: var(--surface); box-shadow: inset 0 0 0 1px currentColor;
 }
 .paired[data-series="a"] .point-label { box-shadow: inset 0 0 0 2px currentColor; }
 .paired .point-label:after { content: attr(data-value); display: block; font-weight: 400; }
@@ -137,10 +162,10 @@
 #measurements th:first-child,#measurements td:nth-child(2),#measurements th:nth-child(2) { text-align: left; }
 #measurements thead th { color: var(--muted); font-size: 13px; }
 #measurements button { font-weight: 600; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 4px; }
-#measurements [data-series="a"] { background: #fff3eb; }
-#measurements [data-series="b"] { background: #eff5fb; }
+#measurements [data-series="a"] { background: var(--row-a); }
+#measurements [data-series="b"] { background: var(--row-b); }
 @media (hover:hover) {
-  .pattern-option[aria-pressed=false]:hover, .source-tabs button[aria-pressed=false]:hover, .lab-button:hover, .compact-picker button:hover { background: #ebede7; }
+  .pattern-option[aria-pressed=false]:hover, .source-tabs button[aria-pressed=false]:hover, .lab-button:hover, .compact-picker button:hover { background: var(--lab-hover); }
   #measurements button:hover { color: var(--rust); }
 }
 @media(max-width:1100px){
